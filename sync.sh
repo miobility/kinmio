@@ -28,6 +28,15 @@ cd "$REPO"
 echo "→ Récupération de ce qui est déjà sur GitHub…"
 git pull --rebase --autostash origin main
 
+# --- 1 bis. Version « fil » en ligne (7 déc. 2026) -------------------------------------------------
+# Le site publie désormais index-feed.html (construit par feed-sources/build_feed.py). Ce script copie
+# encore l'app sans le fil : on s'arrête avant d'écraser la version en ligne, --force compris.
+if grep -q 'id="feedEntry"' "$REPO/index.html" && ! grep -q 'id="feedEntry"' "$SRC/index.html"; then
+  echo "ARRÊT — le site publie la version avec le fil d'exercices ; ce script la remplacerait par l'ancienne."
+  echo "Publication : reconstruire (feed-sources/build_feed.py), copier index-feed.html en kinmio-repo/index.html, commit, push."
+  exit 1
+fi
+
 # --- 2. Garde-fou : le fichier de travail défait-il du travail déjà poussé ? ----------------------
 # On prend les lignes ajoutées par les 5 derniers commits et on vérifie qu'elles sont toujours dans
 # le fichier de travail. Les lignes courtes (accolades, balises isolées) sont écartées : elles
