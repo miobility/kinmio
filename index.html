@@ -1339,6 +1339,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedPanel .ftile.on .ck{border:0;background:var(--brand-fixed);color:#0A0A0F}
 #feedPanel .ftile .ck svg{width:15px;height:15px}
 #feedPanel .fpn-ok{width:100%;height:48px;margin-top:12px;margin-bottom:8px;border:0;border-radius:24px;background:var(--brand-fixed);color:#0A0A0F;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:16px;cursor:pointer}
+#feedPanel .ftile .manque{display:block;font-size:12px;font-weight:600;color:#EDEFF2;margin-top:6px;line-height:1.3}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -26236,22 +26237,28 @@ function feedScore(ex, done){
   s-=(P[ex.id]||0)*2.5;
   s-=(done[ex.id]||0)*1.2;
   if(feedPrefs.kept.includes(ex.id)) s+=0.6;
+  if(feedPrefs.onb && (EXO_MEDIA[ex.id]||{}).video) s+=3;   // prototype : à choix égal, l'exercice filmé d'abord
+  if(!onbNiveauOk(ex)) s-=20;   // habitude : ces exercices viennent après les autres
   if(feedLastEx){ if(feedSameSetup(ex,feedLastEx)) s+=1.4; if(ex.id===feedLastEx.id) s-=3; }
   return s;
 }
+/* Dosage selon l'objectif ; plusieurs positions cochées : 3 exercices dans la même avant d'en changer. */
 function feedBuild(n){
-  const done=feedDoneToday();
-  const pool=getExercicesCompatibles().filter(e=>!feedQueue.includes(e.id));
-  const ranked=pool.map(e=>({e,s:feedScore(e,done)})).sort((a,b)=>b.s-a.s);
-  const out=[]; if(!feedQueue.length){ const sb=ranked.find(r=>r.e.id==='EX-S01'); if(sb) out.push(sb.e.id); }   // prototype : la seule vidéo réelle ouvre le feed
-  let lastType=feedQueue.length?(feedExById(feedQueue[feedQueue.length-1])||{}).type:null, run=1;
-  for(const r of ranked){
-    if(out.length>=n) break;
-    if(out.includes(r.e.id)) continue;
-    if(r.e.type===lastType && run>=2) continue;      // jamais plus de deux du même type d'affilée
-    run = r.e.type===lastType ? run+1 : 1; lastType=r.e.type; out.push(r.e.id);
+  const done=feedDoneToday(), dose=onbDose(), P=onbPositions();
+  const left=getExercicesCompatibles().filter(e=>!feedQueue.includes(e.id)).map(e=>({e,s:feedScore(e,done)})).sort((a,b)=>b.s-a.s).map(r=>r.e);
+  const out=[]; let pos=P[0], run=0;
+  for(let i=feedQueue.length-1;i>=0;i--){ const p=feedPosMap[feedQueue[i]]; if(!p) break; if(!run) pos=p; if(p!==pos) break; run++; }
+  const take=(ex,p)=>{ left.splice(left.indexOf(ex),1); out.push(ex.id); feedPosMap[ex.id]=p; if(p===pos) run++; else { pos=p; run=1; } };
+  if(!feedQueue.length && !feedPrefs.onb){ const sb=left.find(e=>e.id==='EX-S01' && onbNiveauOk(e)); if(sb) take(sb,onbPosFor(sb,P[0])); }   // prototype : la seule vidéo réelle ouvre le feed
+  while(out.length<n && left.length){
+    const want=dose[(feedQueue.length+out.length)%dose.length];
+    let k=Math.max(0,P.indexOf(pos)); if(run>=3) k=(k+1)%P.length;
+    const order=P.map((_,i)=>P[(k+i)%P.length]);
+    const p=order.find(q=>left.some(e=>onbSupports(e,q) && onbNiveauOk(e))) || order.find(q=>left.some(e=>onbSupports(e,q))) || P[0];
+    let c=left.filter(e=>onbSupports(e,p)); if(!c.length) c=left;
+    const nv=c.filter(onbNiveauOk); if(nv.length) c=nv;
+    take(c.find(e=>e.type===want) || c[0], p);
   }
-  ranked.forEach(r=>{ if(out.length<n && !out.includes(r.e.id)) out.push(r.e.id); });
   return out;
 }
 function feedPickNext(cur){
@@ -26260,13 +26267,14 @@ function feedPickNext(cur){
   let pool=all.filter(e=>feedSameSetup(e,cur));
   if(!pool.length) pool=all.filter(e=>e.equipement===cur.equipement);
   if(!pool.length) pool=all;
-  const ranked=pool.map(e=>({e,s:feedScore(e,done)+((e.zones||[]).some(z=>(cur.zones||[]).includes(z))?-0.8:0.6)})).sort((a,b)=>b.s-a.s);
+  if(!pool.some(onbNiveauOk) && all.some(onbNiveauOk)) pool=all.filter(onbNiveauOk);
+  const ranked=pool.map(e=>({e,s:feedScore(e,done)+(e.type===onbDose()[0]?0.6:0)+((e.zones||[]).some(z=>(cur.zones||[]).includes(z))?-0.8:0.6)})).sort((a,b)=>b.s-a.s);
   return ranked.length ? ranked[0].e : null;
 }
 function feedReasons(ex){
   const r=[];
   if(feedLastEx && feedSameSetup(ex,feedLastEx) && ex.id!==feedLastEx.id) r.push(FT('même set-up que le précédent','same set-up as the last one'));
-  else r.push(userProfileData.position==='Assis' ? FT('assis','seated') : userProfileData.position==='Allongé' ? FT('allongé','lying down') : FT('debout','standing'));
+  else { const p=onbPosFor(ex,feedPosMap[ex.id]); r.push(p==='Assis' ? FT('assis','seated') : p==='Allongé' ? FT('allongé','lying down') : FT('debout','standing')); }
   r.push(ex.equipement==='Aucun' ? FT('sans matériel','no equipment') : FT('avec ta barre','with your bar'));
   const L=feedPrefs.liked; if((L['t:'+ex.type]||0)>=2) r.push(FT('tu aimes ce genre','you like this kind'));
   return r.join(', ');
@@ -26322,7 +26330,7 @@ function renderFeed(){
   const list=scr.querySelector('.feed-list');
   feedRefreshChips();
   if(!feedQueue.length) feedQueue=feedBuild(10);
-  if(!feedQueue.length){ list.innerHTML='<div class="fempty">'+FT('Aucun exercice ne correspond à ton profil pour l’instant. Change ton set-up ou ton équipement dans ton profil.','No exercise matches your profile right now. Change your set-up or equipment in your profile.')+'</div>'; return; }
+  if(!feedQueue.length){ list.innerHTML=onbEmptyHtml(); return; }
   const h=list.clientHeight||600;
   const head=feedHeadSlides();
   list.innerHTML=head+feedQueue.map(id=>feedCardHtml(feedExById(id))).join('');
@@ -26676,7 +26684,7 @@ function feedLibExos(){
   else if(c==='assis') l=l.filter(e=>(e.positions||[]).includes('Assis'));
   else if(c==='sol') l=l.filter(e=>(e.positions||[]).includes('Allongé'));
   else if(c==='aucun') l=l.filter(e=>e.equipement==='Aucun');
-  return l.sort((a,b)=>(exerciceMatchesProfile(b)?1:0)-(exerciceMatchesProfile(a)?1:0));
+  return l.sort((a,b)=>(onbZoneHit(a).length?1:0)-(onbZoneHit(b).length?1:0) || (exerciceMatchesProfile(b)?1:0)-(exerciceMatchesProfile(a)?1:0));
 }
 function feedLibSess(){ return feedAllSessions().filter(s=>feedLibMatch(feedSessHay(s),feedLibQ)); }
 function feedLibFavs(){
@@ -26697,8 +26705,8 @@ function feedSessRow(s){
 }
 function feedExRow(e){
   const on=feedPrefs.kept.includes(e.id);
-  const pos=(e.positions||[]).includes(userProfileData.position)?userProfileData.position:(e.positions||[''])[0];
-  const meta=feedNature(e)+' · '+feedGoLabel(e)+' · '+feedPosTxt(pos)+(e.equipement==='Aucun'?'':' · '+FT('Barre','Bar'));
+  const pos=onbPosFor(e), hit=onbZoneHit(e);
+  const meta=feedNature(e)+' · '+feedGoLabel(e)+' · '+feedPosTxt(pos)+(e.equipement==='Aucun'?'':' · '+FT('Barre','Bar'))+(hit.length?'<br><span class="onb-avoid">'+onbZoneCourt(hit)+FT(' : à éviter',': to avoid')+'</span>':'');
   return '<div class="flib-row" onclick="feedPlayExercise(\''+e.id+'\')"><div class="th" style="background-image:url(\''+exoPhotoFor(e)+'\')"></div><div class="tx"><div class="n">'+e.nom+'</div><div class="m">'+meta+'</div></div>'
     +'<button class="mk'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="event.stopPropagation();feedToggleKeepEx(\''+e.id+'\',this)">'+feedMark(on)+'</button></div>';
 }
@@ -26745,8 +26753,9 @@ function feedLibRender(){
   const clr=document.getElementById('flibX'); if(clr) clr.style.display=q?'flex':'none';
 }
 /* ---- Toucher un exercice : il passe en tête du feed ---- */
-function feedPlayExercise(id){
+function feedPlayExercise(id,force){
   if(!feedExById(id)) return;
+  if(!force && onbZoneHit(feedExById(id)).length){ onbConfirmEx(id); return; }
   feedPlaylist=null; feedQueue=[id]; feedLastEx=null;
   feedBuild(9).forEach(i=>{ if(!feedQueue.includes(i)) feedQueue.push(i); });
   feedActiveIdx=0; go('home'); setTimeout(renderFeed,60);
@@ -26754,23 +26763,23 @@ function feedPlayExercise(id){
 /* ---- Toucher une séance : fiche, puis lecture dans le feed ---- */
 function feedOpenSession(id){
   const s=feedSessById(id); if(!s) return;
-  const ex=(s.exercices||[]).map(feedExById).filter(Boolean), on=feedKeptSess().includes(id);
+  const plan=onbSessionPlan(s), ex=plan.ids.map(feedExById).filter(Boolean), on=feedKeptSess().includes(id);
   showModal(
     '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;"><div><div style="font-size:20px;font-weight:800;color:var(--white);">'+s.nom+'</div>'
     +'<div style="font-size:13px;color:var(--gray);margin-top:3px;">'+s.duree+' min · '+(s.accroche||'')+' · '+(s.positions||[]).map(feedPosTxt).join(', ')+'</div></div>'
     +'<button class="flib-mkbig'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="feedToggleKeepSess(\''+id+'\',this)">'+feedMark(on)+'</button></div>'
     +(s.description?'<div style="font-size:14px;color:var(--gray);line-height:1.5;margin:12px 0 4px;">'+(currentLang==='fr'?s.description:(s.description_en||s.description))+'</div>':'')
     +'<div style="font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray);margin:14px 0 6px;">'+ex.length+' '+FT('exercices','exercises')+'</div>'
-    +ex.map((e,i)=>'<div style="display:flex;gap:10px;padding:7px 0;font-size:14.5px;color:var(--white);"><span style="color:var(--gray);width:18px;">'+(i+1)+'</span>'+e.nom+'</div>').join('')
+    +ex.map((e,i)=>{ const w=plan.swaps.find(x=>x.to===e.id); return '<div style="display:flex;gap:10px;padding:7px 0;font-size:14.5px;color:var(--white);"><span style="color:var(--gray);width:18px;">'+(i+1)+'</span><span>'+feedNom(e.nom)+(w?'<span style="display:block;font-size:12px;color:var(--gray);">'+FT('à la place de ','instead of ')+feedNom(feedExById(w.from).nom)+'</span>':'')+'</span></div>'; }).join('')+onbSwapNote(plan)
     +'<button class="btn btn-orange" style="width:100%;margin-top:16px;" onclick="feedPlaySession(\''+id+'\')">'+FT('Lancer la séance','Start the session')+'</button>'
   );
 }
 function feedPlaySession(id){
   const s=feedSessById(id); if(!s) return;
-  const ids=(s.exercices||[]).filter(i=>feedExById(i));
+  const plan=onbSessionPlan(s), ids=plan.ids;
   if(!ids.length) return;
   closeModal();
-  feedPlaylist={id:s.id, nom:s.nom, ids:ids.slice(), duree:s.duree, series:s.series||null, count:{}};
+  feedPlaylist={id:s.id, nom:s.nom, ids:ids.slice(), duree:s.duree, series:plan.series, count:{}};
   feedQueue=ids.slice(); feedLastEx=null; feedActiveIdx=0; go('home'); setTimeout(renderFeed,60);
 }
 function feedEndPlaylist(rebuild){
@@ -27106,7 +27115,7 @@ function feedNbSeries(ex){ if(feedPlaylist && feedPlaylist.series && feedPlaylis
    pour les points de l'accueil, la jauge du live et la pause. */
 function feedLevel(ex){
   const p=getParamsExercice(ex), mine=(feedPrefs.level||{})[ex.id];
-  let n = mine || p.jauge || p.resistance || 3;
+  let n = mine || (feedPrefs.auto||{})[ex.id] || p.jauge || p.resistance || 3;
   if(feedCap!=null) n=Math.min(n,feedCap); else if(feedUp && !mine) n=n+1;
   if(typeof feedLight!=='undefined' && feedLight>0) n-=feedLight;
   return Math.max(1,Math.min(5,n));
@@ -27161,11 +27170,23 @@ function feedRefreshChips(){
 const FEED_KI=d=>'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 function feedKpiHtml(k){
   const S=(ico,v,u,lab)=>'<span class="k" role="img" aria-label="'+lab+'">'+ico+'<b>'+v+'</b>'+(u?'<i>'+u+'</i>':'')+'</span>';
-  if(k==='min'){ const n=feedDayMin(0); return S(FEED_KI('<circle cx="12" cy="13" r="7.5"/><path d="M12 13V9M10 2.8h4"/>'),n,'min',n+' '+feedTileName(k)); }
   if(k==='kcal'){ const n=feedDayKcal(0); return S(FEED_KI('<path d="M12 3c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 .9-3.3 2-4.3 0 1.6.8 2.4 1.7 2.6C9.8 8.5 10.4 5.5 12 3Z"/>'),'≈ '+n,'kcal',n+' '+feedTileName(k)); }
   if(k==='days'){ const n=feedRythme().current; return S(FEED_KI('<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M8.5 13.5l2.4 2.4 4.6-4.6"/>'),n,FT('jours','days'),n+' '+feedTileName(k)); }
-  const m=feedMix7(); return S('<span class="mx"><u style="flex:'+Math.max(m.c,.1)+'"></u><u class="r" style="flex:'+Math.max(m.r,.1)+'"></u></span>',m.c+' / '+m.r,'',feedTileName(k)+' : '+m.c+' / '+m.r);
+  if(k==='reps'){ const n=feedRepsDay(); return S(FEED_KI('<path d="M5 11a7 7 0 0 1 12-4.5L19 9M19 4v5h-5M19 13a7 7 0 0 1-12 4.5L5 15M5 20v-5h5"/>'),n,FT('rép.','reps'),n+' '+feedTileName(k)); }
+  const z=feedZones7(); return S(FEED_KI('<circle cx="12" cy="5" r="2.2"/><path d="M5.5 9.5h13M12 9.5v5M12 14.5 8.5 21M12 14.5 15.5 21"/>'),z.n+'/'+z.total,'zones',z.n+FT(' zones sur ',' areas of ')+z.total);
 }
+/* Six grandes zones, d'après les exercices faits sur 7 jours. « Corps entier » compte pour jambes et abdos. */
+const FEED_GROUPES=[['jambes','Jambes','Legs',['Jambes','Quadriceps','Ischio-jambiers','Adducteurs','Fessiers','Fléchisseurs hanche','Corps entier']],
+  ['dos','Dos','Back',['Dos','Grands dorsaux','Rhomboïdes','Trapèzes']], ['pecs','Pectoraux','Chest',['Pectoraux']],
+  ['epaules','Épaules','Shoulders',['Épaules','Deltoïdes','Deltoïdes avant','Rotateurs']], ['bras','Bras','Arms',['Bras','Biceps','Triceps','Avant-bras']],
+  ['abdos','Abdos','Core',['Abdos','Obliques','Corps entier']]];
+function feedZones7(){
+  const vues=new Set();
+  for(let o=0;o<7;o++) feedDayEntries(o).forEach(h=>(h.exoIds||[]).forEach(id=>{ const e=feedExById(id); (e&&e.zones||[]).forEach(z=>vues.add(z)); }));
+  const manque=FEED_GROUPES.filter(g=>!g[3].some(z=>vues.has(z))).map(g=>FT(g[1],g[2]).toLowerCase());
+  return {n:FEED_GROUPES.length-manque.length, total:FEED_GROUPES.length, manque};
+}
+function feedRepsDay(){ return Math.round(feedDayEntries(0).reduce((a,h)=>a+(h.reps||0),0)); }
 function feedKpiLine(){
   const hd=document.querySelector('#feed .fhd'); if(!hd) return;
   let el=document.getElementById('fkpi');
@@ -27176,16 +27197,17 @@ function feedKpiLine(){
 
 /* ---------- Le panneau : les chiffres au choix, l'explication, l'objectif ---------- */
 let feedPanelMode='tiles';
-const FEED_TILES=['min','kcal','days','mix'];
+const FEED_TILES=['kcal','days','reps','zones'];
 function feedTilesOn(){ return FEED_TILES.filter(k=>(feedPrefs.home||[]).includes(k)); }
-function feedTileName(k){ return k==='min'?FT('Minutes aujourd’hui','Minutes today'):k==='kcal'?FT('Kcal aujourd’hui','Calories today'):k==='days'?FT('Jours sans coupure','Days without a break'):FT('Cardio / renfo sur 7 jours','Cardio / strength over 7 days'); }
+function feedTileName(k){ return k==='kcal'?FT('kcal aujourd’hui','kcal today'):k==='days'?FT('jours sans coupure','days without a break'):k==='reps'?FT('répétitions aujourd’hui','reps today'):FT('zones sur 7 jours','areas over 7 days'); }
 function feedTileHtml(k){
   const on=feedTilesOn().includes(k);
   const T=(v,l,x)=>'<button class="ftile '+(on?'on':'off')+'" aria-pressed="'+on+'" onclick="feedTileToggle(\''+k+'\')"><span class="ck">'+(on?FEED_CHECK:'+')+'</span><span class="v">'+v+'</span><span class="l">'+l+'</span>'+(x||'')+'</button>';
-  if(k==='min') return T(feedDayMin(0),FT('minutes aujourd’hui','minutes today'));
-  if(k==='kcal') return T('≈ '+feedDayKcal(0),FT('kcal aujourd’hui','kcal today'));
-  if(k==='days') return T(feedRythme().current,FT('jours sans coupure','days without a break'));
-  const m=feedMix7(); return T(m.c+'<small> / </small>'+m.r,FT('cardio / renfo, min sur 7 jours','cardio / strength, min over 7 days'),'<span class="bar"><i style="flex:'+Math.max(m.c,.1)+'"></i><i class="r" style="flex:'+Math.max(m.r,.1)+'"></i></span>');
+  if(k==='kcal') return T('≈ '+feedDayKcal(0),feedTileName(k));
+  if(k==='days') return T(feedRythme().current,feedTileName(k));
+  if(k==='reps') return T(feedRepsDay(),feedTileName(k));
+  const z=feedZones7(), m=z.manque.length>2 ? z.manque.slice(0,2).join(', ')+'…' : z.manque.join(', ');
+  return T(z.n+'<small> / '+z.total+'</small>',feedTileName(k),'<span class="manque">'+(z.manque.length?FT('Il manque : ','Missing: ')+m:FT('Tout y est','All covered'))+'</span>');
 }
 function feedOpenWeek(){
   const scr=document.getElementById('feed'); if(!scr) return;
@@ -27207,7 +27229,7 @@ function feedPanelRender(){
   let h='<button class="fpn-h" onclick="feedPanelClose()">'+feedDots(o,11)+feedObjTitle(o)+'</button>'
     +'<div class="fpn-s">'+o.done+FT(' sur ',' of ')+o.goal+FT(' min en 3 jours',' min over 3 days')+'</div>';
   if(feedPanelMode==='goal'){
-    h+='<div class="fpn-t">'+FT('Mes minutes sur 3 jours','My minutes over 3 days')+'</div><div class="fpn-goals">'+[20,30,45,60].map(t=>'<button class="'+(t===o.goal?'on':'')+'" onclick="feedSetGoal('+t+')">'+t+'</button>').join('')+'</div>'
+    h+='<div class="fpn-t">'+FT('Mes minutes sur 3 jours','My minutes over 3 days')+'</div><div class="fpn-goals">'+[20,30,45,65].map(t=>'<button class="'+(t===o.goal?'on':'')+'" onclick="feedSetGoal('+t+')">'+t+'</button>').join('')+'</div>'
       +'<button class="fpn-link" onclick="feedPanelSet(\'tiles\')">'+FT('Revenir','Back')+'</button>';
   } else {
     h+='<div class="fpn-t">'+FT('Touche pour afficher sur l’accueil','Tap to show on the home screen')+'</div>'
@@ -27350,7 +27372,7 @@ function feedCoAutoName(){
 }
 function feedCoPool(){
   let l=getExercicesCompatibles();
-  if(feedCo.f==='fav') l=feedAllEx().filter(e=>feedPrefs.kept.includes(e.id));
+  if(feedCo.f==='fav') l=feedAllEx().filter(e=>feedPrefs.kept.includes(e.id) && !onbZoneHit(e).length);
   else if(feedCo.f==='cardio') l=l.filter(e=>e.type==='Cardio');
   else if(feedCo.f==='renfo') l=l.filter(e=>e.type!=='Cardio');
   l=l.filter(e=>feedLibMatch(feedExHay(e),feedCo.q));
@@ -27403,8 +27425,10 @@ function feedCoFill(){
   const o=feedObjectif(), target=(o.held||o.pause||o.dayOk) ? 10 : Math.max(5,Math.min(20,o.left));
   const pool=getExercicesCompatibles().slice(), items=[]; let prev=null, guard=0;
   while(pool.length && feedCoMin(items)<target && guard++<12){
-    const autre=prev ? pool.filter(e=>(e.type==='Cardio')!==(prev.type==='Cardio')) : [];
-    const scored=(autre.length?autre:pool).map(e=>({e, s:(feedPrefs.kept.includes(e.id)?2.5:0)+(prev&&feedSameSetup(prev,e)?1.6:0)+Math.random()*1.8})).sort((a,b)=>b.s-a.s);
+    const dose=onbDose(), want=dose[items.length%dose.length];
+    let cand=pool.filter(onbNiveauOk); if(!cand.length) cand=pool;
+    const bon=cand.filter(e=>e.type===want); if(bon.length) cand=bon;
+    const scored=cand.map(e=>({e, s:(feedPrefs.kept.includes(e.id)?2.5:0)+(prev&&feedSameSetup(prev,e)?1.6:0)+Math.random()*1.8})).sort((a,b)=>b.s-a.s);
     const ex=scored[0].e; pool.splice(pool.indexOf(ex),1);
     let s=getParamsExercice(ex).series||3;
     while(s>1 && feedCoMin(items.concat({id:ex.id,s}))>target+2) s--;
@@ -27415,7 +27439,7 @@ function feedCoFill(){
 function feedCoSession(){
   const c=feedCo, ids=c.items.map(i=>i.id), series={}; c.items.forEach(i=>series[i.id]=i.s);
   const nom=((c.named&&c.nom.trim())||feedCoAutoName()).replace(/[<>]/g,'');
-  const pos=[...new Set(ids.map(id=>{ const e=feedExById(id), p=e.positions||[]; return p.includes(userProfileData.position)?userProfileData.position:p[0]; }))];
+  const pos=[...new Set(ids.map(id=>{ const e=feedExById(id), p=e.positions||[]; return onbPosFor({positions:p}); }))];
   return {id:'MINE-'+Date.now(), nom, exercices:ids, series, duree:feedCoMin(c.items), positions:pos, accroche:FT('Composée par toi','Built by you'), tags:[], objectif:[], description:'', mine:true};
 }
 function feedCoStart(){
@@ -27443,7 +27467,7 @@ function feedPlayVideo(el){ const v=el&&el.querySelector('video'); if(v){ try{ v
 function feedSetupOpen(ex, prev){
   clearInterval(feedSetupT); window._feedPendingEx=ex;
   const p=getParamsExercice(ex);
-  const pos=(ex.positions||[]).includes(userProfileData.position) ? userProfileData.position : (ex.positions||['Debout'])[0];
+  const pos=onbPosFor(ex,feedPosMap[ex.id]);
   const rows=[];
   rows.push({k:'pos', t: pos==='Assis'?FT('Assis','Seated'):pos==='Allongé'?FT('Au sol','On the floor'):FT('Debout','Standing'),
     s: pos==='Assis'?FT('Dos droit, pieds à plat','Back straight, feet flat'):pos==='Allongé'?FT('Sur le dos, tapis sous toi','On your back, mat under you'):FT('Pieds largeur d’épaules','Feet shoulder-width apart')});
@@ -27850,8 +27874,9 @@ function feedCommitSet(){
   if(userSessionHistory.length>before){
     const h=userSessionHistory[0];
     Object.assign(h,{date:r.set.ts, sec:Math.round(sec), cardio, duree:Math.max(1,Math.round(sec/60)), dureeCardio:cardio?Math.max(1,Math.round(sec/60)):0, dureeRenfo:cardio?0:Math.max(1,Math.round(sec/60)),
-      kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall)), effort:r.eff||null, douleur:r.pain||0});
+      kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall)), effort:r.eff||null, douleur:r.pain||0, reps:r.set.reps});
   }
+  onbTune(r.ex, r.set, r.eff, r.pain);
 }
 function feedRestClear(){ clearInterval(feedRestTimer); feedRest=null; const el=document.getElementById('flRest'); if(el) el.classList.remove('show'); document.querySelectorAll('#feed .frest,#feed .frest-go').forEach(e=>e.remove()); document.querySelectorAll('#feed .fcard.rest').forEach(e=>e.classList.remove('rest')); }
 function feedRestStart(byUser){
@@ -27902,6 +27927,362 @@ function feedRestDecorate(){
 (function(){ const g=window.go; window.go=function(id){ if(feedRest && feedRest.where==='home' && !['home','feed','feedSetup','feedLive'].includes(id)){ feedCommitSet(); feedRestClear(); } return g.apply(this,arguments); }; })();
 window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} });
 </script>
+<style id="onbCss">
+.onb-hero{display:flex;align-items:center;gap:12px;margin:12px 0 28px;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:20px;cursor:pointer;}
+.onb-hero .n{font-size:48px;font-weight:800;line-height:1;letter-spacing:-1.5px;color:var(--brand-fixed);}
+.onb-hero .n span{font-size:16px;font-weight:700;letter-spacing:0;margin-left:8px;color:var(--white);}
+.onb-hero .s{font-size:14px;margin-top:9px;color:var(--gray2);}
+.onb-ey{font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--gray);}
+.onb-card{display:flex;align-items:center;gap:14px;margin-top:10px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:13px 16px;cursor:pointer;}
+.onb-card svg.ki{width:22px;height:22px;flex:none;color:var(--brand-fixed);}
+.onb-card small{display:block;font-size:12px;color:var(--gray);margin-bottom:2px;}
+.onb-card b{display:block;font-size:15.5px;color:var(--white);}
+.onb-card.warn{border-color:var(--vigilance);}
+.onb-card.warn b{color:var(--vigilance);}
+.onb-chev{margin-left:auto;flex:none;font-style:normal;font-size:22px;color:var(--gray);}
+.onb-lab{display:block;font-size:13px;font-weight:700;color:var(--white);margin:0 0 8px;}
+.onb-lab span{font-weight:500;color:var(--gray);}
+.onb-field{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:0 16px;margin-bottom:20px;}
+.onb-field input{flex:1;min-width:0;background:none;border:0;outline:0;padding:15px 0;font-size:17px;font-weight:700;color:var(--white);font-family:inherit;}
+.onb-field em{font-style:normal;font-size:14px;color:var(--gray);}
+.onb-sexe{display:flex;flex-wrap:wrap;gap:8px;}
+.onb-sexe button{flex:1 0 auto;background:var(--bg2);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--white);cursor:pointer;}
+.onb-sexe button.on{border-color:var(--brand-fixed);background:rgba(var(--brand-fixed-rgb),.12);}
+.onb-avoid{color:var(--vigilance);font-weight:700;}
+.onb-note{font-size:13px;line-height:1.45;color:var(--vigilance);margin:12px 0 2px;}
+</style>
+<script id="onbScript">
+/* ============================================================================================
+   ONBOARDING (7 déc. 2026) — validé question par question. Personne seule uniquement : le parcours
+   centre (centreMode) garde ses écrans. 5 questions : objectif, positions, habitude, zone, temps par
+   semaine ; puis « À propos de toi » (âge, poids, sexe — PAS la taille) et le récapitulatif.
+   Et ce que chaque réponse change dans le feed :
+     objectif  → dosage cardio / renfo (oriente, ne bloque pas)
+     positions → toutes les cochées comptent, 3 exercices dans la même avant d'en changer
+     habitude  → exercices proposés d'abord + réglage du seuil sur les 2 premières séries de chaque exercice
+     zone      → écartée du feed, remplacée dans les séances, signalée dans la recherche
+     temps     → objectif sur 3 jours
+   Les réponses sont gardées sur l'appareil (feedPrefs.onb).
+   ============================================================================================ */
+const ONB_SEMAINE={45:20, 75:30, 105:45, 150:65};   // minutes par semaine → minutes sur 3 jours
+const ONB_DOSE={endurance:['Cardio','Cardio','Renforcement'], renforcement:['Renforcement','Renforcement','Cardio'], tonicite:['Cardio','Renforcement'], reprise:['Cardio','Renforcement']};
+const ONB_POS={debout:{fr:'Debout',en:'Standing'}, assis:{fr:'Assis',en:'Seated'}, allonge:{fr:'Allongé',en:'Lying down'}};
+const ONB_ZONE={epaule:{en:'Shoulder(s)',fr:'Épaules',aff:['Épaule(s)','Shoulder(s)']}, dos:{en:'Back / lower back',fr:'Dos',aff:['Dos / lombaires','Back / lower back']},
+  genou:{en:'Knee(s)',fr:'Genoux',aff:['Genou(x)','Knee(s)']}, poignet:{en:'Wrist(s) / arms',fr:'Poignets',aff:['Poignet(s) / bras','Wrist(s) / arms']},
+  sauts:{en:'Avoid jumping',fr:'Sauts',aff:['Éviter les sauts','Avoid jumping']}, grossesse:{en:'Pregnancy',fr:'Grossesse',aff:['Grossesse','Pregnancy']}, postpartum:{en:'Postpartum',fr:'Post-partum',aff:['Post-partum','Postpartum']}};
+const ONB_HAB={debute:['Je débute','I’m just starting'], occasionnel:['De temps en temps','Now and then'], habitude:['J’ai l’habitude','Used to training'], intensif:['Plusieurs fois par semaine','Several times a week']};
+function onbNew(){ return !!window.FEED_ON && !(typeof centreMode!=='undefined' && centreMode); }
+/* Les libellés arrivent en français ou en anglais selon la langue : on les ramène à une clé. */
+function onbPosKey(t){ t=String(t||'').toLowerCase(); return /stand|debout/.test(t)&&!/toutes|all/.test(t)?'debout' : /seat|assis/.test(t)?'assis' : /lying|allong/.test(t)?'allonge' : null; }
+function onbZoneKey(t){ t=String(t||'').toLowerCase(); return /shoulder|épaule/.test(t)?'epaule' : /wrist|poignet/.test(t)?'poignet' : /jump|saut/.test(t)?'sauts' : /partum/.test(t)?'postpartum' : /pregnan|grossesse/.test(t)?'grossesse' : /knee|genou/.test(t)?'genou' : /back|dos/.test(t)?'dos' : null; }
+function onbList(a){ return a.length<2 ? (a[0]||'') : a.slice(0,-1).join(', ')+FT(' et ',' and ')+a[a.length-1]; }
+
+/* ---------- Positions ---------- */
+function onbPositions(){
+  const P=userProfileData.positions;
+  return (P && P.length && P.includes(userProfileData.position)) ? P : [userProfileData.position];
+}
+function onbSupports(ex,p){ const l=ex.positions||[]; return l.includes(p) || l.includes('Toutes'); }
+function onbPosFor(ex,prefer){
+  const P=onbPositions();
+  if(prefer && P.includes(prefer) && onbSupports(ex,prefer)) return prefer;
+  return P.find(p=>onbSupports(ex,p)) || (ex.positions||['Debout'])[0];
+}
+let feedPosMap={};
+const onbCompatBase=getExercicesCompatibles;
+getExercicesCompatibles=function(){
+  const P=onbPositions();
+  if(P.length<2) return onbCompatBase();
+  const keep=userProfileData.position, seen=new Set(), out=[];
+  P.forEach(p=>{ userProfileData.position=p; onbCompatBase().forEach(e=>{ if(!seen.has(e.id)){ seen.add(e.id); out.push(e); } }); });
+  userProfileData.position=keep; return out;
+};
+const onbMatchBase=exerciceMatchesProfile;
+exerciceMatchesProfile=function(e){
+  const P=onbPositions();
+  if(P.length<2) return onbMatchBase(e);
+  const keep=userProfileData.position;
+  const ok=P.some(p=>{ userProfileData.position=p; return onbMatchBase(e); });
+  userProfileData.position=keep; return ok;
+};
+
+/* ---------- Objectif et habitude ---------- */
+function onbDose(){ return ONB_DOSE[(userProfileData.objectifs||[])[0]] || ONB_DOSE.tonicite; }
+function onbNiveaux(){   // niveaux d'exercice proposés D'ABORD ; null = tous
+  if((userProfileData.objectifs||[])[0]==='reprise') return ['Débutant'];
+  let h=userProfileData.habitude; if(!h) return null;
+  if(userProfileData.reprise) h = h==='intensif' ? 'habitude' : h==='habitude' ? 'occasionnel' : h;
+  return h==='debute' ? ['Débutant'] : h==='occasionnel' ? ['Débutant','Intermédiaire'] : null;
+}
+function onbNiveauOk(ex){ const n=onbNiveaux(); return !n || n.includes(ex.niveau_difficulte); }
+
+/* Après chacune des deux premières séries d'un exercice : un cran de plus ou de moins.
+   Le cran choisi à la main prime toujours. */
+function onbTune(ex,set,eff,pain){
+  if(!feedSolo() || (feedPrefs.level||{})[ex.id] || feedCap!=null) return;
+  const T=feedPrefs.tuned=feedPrefs.tuned||{}; if((T[ex.id]||0)>=2) return;
+  const timed=feedFmt(ex)==='s', part=set.wall>0 ? set.effort/set.wall : 1;
+  let d=0;
+  if(eff==='maximum' || (pain||0)>=4 || (timed && part<0.5)) d=-1;
+  else if((eff==='tres_facile'||eff==='facile') && (!timed || part>=0.85)) d=1;
+  T[ex.id]=(T[ex.id]||0)+1;
+  const A=feedPrefs.auto=feedPrefs.auto||{}, p=getParamsExercice(ex);
+  const base=A[ex.id] || p.jauge || p.resistance || 3, to=Math.max(1,Math.min(5,base+d));
+  if(to!==base){ A[ex.id]=to; toast(to>base ? FT('Réglé sur toi : un cran de plus la prochaine fois.','Tuned to you: one notch up next time.') : FT('Réglé sur toi : un cran de moins la prochaine fois.','Tuned to you: one notch down next time.')); }
+  feedSave();
+}
+const onbReglageBase=applyReglageSeance;   // l'ancien réglage « 2 premières séances » ne s'applique pas au feed
+applyReglageSeance=function(){ return feedSolo() ? 0 : onbReglageBase(); };
+
+/* ---------- Zones à ménager ---------- */
+function onbZoneHit(ex){ const z=userProfileData.zones_eviter||[]; return (ex.contre_indications||[]).filter(c=>z.includes(c)); }
+function onbZoneCourt(hit){
+  const M={'Épaules':FT('Épaules','Shoulders'),'Dos':FT('Dos','Back'),'Lombaires':FT('Dos','Back'),'Genoux':FT('Genoux','Knees'),'Poignets':FT('Poignets','Wrists'),'Éviter les sauts':FT('Sauts','Jumps')};
+  return [...new Set(hit.map(c=>M[c]||c))].join(', ');
+}
+function onbZonePour(hits){
+  const M={'Épaules':FT('tes épaules','your shoulders'),'Dos':FT('ton dos','your back'),'Lombaires':FT('ton dos','your back'),'Genoux':FT('tes genoux','your knees'),'Poignets':FT('tes poignets','your wrists'),'Éviter les sauts':FT('éviter les sauts','avoiding jumps')};
+  return onbList([...new Set(hits.map(c=>M[c]||c))]);
+}
+/* Une séance reste entière : l'exercice concerné est remplacé par le plus proche. */
+function onbSessionPlan(s){
+  const ok=getExercicesCompatibles(), used=new Set(s.exercices||[]), ids=[], swaps=[];
+  const series=s.series ? Object.assign({},s.series) : null;
+  (s.exercices||[]).forEach(id=>{
+    const e=feedExById(id); if(!e) return;
+    const hit=onbZoneHit(e);
+    if(!hit.length){ ids.push(id); return; }
+    const best=ok.filter(x=>!used.has(x.id)).map(x=>({x, s:(x.type===e.type?4:0)+((x.positions||[]).some(p=>(e.positions||[]).includes(p))?3:0)
+      +((x.zones||[]).some(z=>(e.zones||[]).includes(z))?6:0)+(x.equipement===e.equipement?1:0)+((x.accroche||'')===(e.accroche||'')?1:0)}))
+      .sort((a,b)=>b.s-a.s || a.x.id.localeCompare(b.x.id))[0];
+    if(best){ used.add(best.x.id); ids.push(best.x.id); if(series && series[id]!=null) series[best.x.id]=series[id]; }
+    swaps.push({from:id, to:best?best.x.id:null, hit, loin:!best || !(best.x.zones||[]).some(z=>(e.zones||[]).includes(z))});
+  });
+  return {ids, series, swaps};
+}
+function onbSwapNote(plan){
+  if(!plan.swaps.length) return '';
+  const hits=plan.swaps.flatMap(w=>w.hit), r=plan.swaps.filter(w=>w.to).length, o=plan.swaps.length-r, t=[];
+  if(r) t.push(r+FT(r>1?' exercices remplacés':' exercice remplacé', r>1?' exercises swapped':' exercise swapped'));
+  if(o) t.push(o+FT(o>1?' exercices retirés':' exercice retiré', o>1?' exercises removed':' exercise removed'));
+  const loin=plan.swaps.filter(w=>w.loin).length>plan.ids.length/2;
+  return '<div class="onb-note">'+onbList(t)+FT(' pour ',' for ')+onbZonePour(hits)+'.'
+    +(loin?'<br>'+FT('Peu d’équivalents pour les mêmes muscles : la séance change beaucoup.','Few equivalents for the same muscles: the session changes a lot.'):'')+'</div>';
+}
+function onbConfirmEx(id){
+  const e=feedExById(id), hit=onbZoneHit(e);
+  showModal('<div style="font-size:19px;font-weight:800;color:var(--white);">'+feedNom(e.nom)+'</div>'
+    +'<div class="onb-note" style="margin:8px 0 16px;">'+onbZoneCourt(hit)+FT(' : à éviter, d’après ton profil.',': to avoid, from your profile.')+'</div>'
+    +'<button class="btn btn-orange" style="width:100%;" onclick="closeModal()">'+FT('Je choisis autre chose','I pick something else')+'</button>'
+    +'<button class="btn-ghost" style="width:100%;margin-top:8px;color:var(--gray2);" onclick="closeModal();feedPlayExercise(\''+id+'\',true)">'+FT('Je le fais quand même','I do it anyway')+'</button>');
+}
+/* Rien à proposer : on le dit, et on propose une position de plus sans l'ajouter à la place de la personne. */
+function onbEmptyHtml(){
+  const P=onbPositions(), keep={p:userProfileData.positions, q:userProfileData.position};
+  const add=['Assis','Debout','Allongé'].filter(p=>!P.includes(p)).find(p=>{ userProfileData.positions=P.concat(p); userProfileData.position=P[0]; return getExercicesCompatibles().length>0; });
+  userProfileData.positions=keep.p; userProfileData.position=keep.q;
+  const M={'Assis':FT('la position assise','the seated position'),'Debout':FT('la position debout','the standing position'),'Allongé':FT('la position allongée','the lying position')};
+  const z=userProfileData.zones_eviter||[];
+  return '<div class="fempty" style="flex-direction:column;"><div>'+FT('Aucun exercice ne correspond à tes réglages','No exercise matches your settings')+(z.length?FT(' en ménageant ',' while protecting ')+onbZonePour(z):'')+'.</div>'
+    +(add?'<button class="btn btn-orange" style="margin-top:16px;" onclick="onbAddPosition(\''+add+'\')">'+FT('J’ajoute ','I add ')+M[add]+'</button>':'')+'</div>';
+}
+function onbAddPosition(p){
+  userProfileData.positions=onbPositions().concat(p); userProfileData.position=userProfileData.positions[0];
+  if(Array.isArray(profile.pos)){ const k=onbPosKey(p); if(k && !profile.pos.includes(ONB_POS[k].en)) profile.pos=profile.pos.concat(ONB_POS[k].en); }
+  if(feedPrefs.onb){ feedPrefs.onb.positions=userProfileData.positions; feedSave(); }
+  feedQueue=[]; feedActiveIdx=0; renderFeed();
+}
+
+/* ---------- Réponses : synchronisation et mémoire ---------- */
+function onbStore(){
+  feedPrefs.onb={ positions:userProfileData.positions||null, objectifs:userProfileData.objectifs||[], habitude:userProfileData.habitude||null, reprise:!!userProfileData.reprise,
+    zones:userProfileData.zones_eviter||[], zonesUI:profile.zones||[], niveau:userProfileData.niveau, naissance:userProfileData.dateNaissance||'' };
+  feedSave();
+}
+const onbSyncBase=syncUserProfileDataFromOnboarding;
+syncUserProfileDataFromOnboarding=function(){
+  // La base ne reconnaît que les libellés anglais : en français, les zones cochées étaient perdues.
+  const z=(profile.zones||[]).map(onbZoneKey).filter(Boolean), p=[...new Set((profile.pos||[]).map(onbPosKey).filter(Boolean))];
+  profile.zones=z.map(k=>ONB_ZONE[k].en);
+  if(p.length) profile.pos=p.map(k=>ONB_POS[k].en);
+  onbSyncBase();
+  if(p.length){ userProfileData.positions=p.map(k=>ONB_POS[k].fr); userProfileData.position=userProfileData.positions[0]; }
+  if(profile.habitude){ userProfileData.habitude=profile.habitude; userProfileData.reprise=!!profile.reprise; }
+  feedQueue=[]; feedActiveIdx=0; feedLastEx=null; feedPosMap={};
+  onbStore();
+};
+function onbRestore(){
+  const o=feedPrefs.onb; if(!o) return;
+  if(o.positions && o.positions.length){ userProfileData.positions=o.positions.slice(); userProfileData.position=o.positions[0]; profile.pos=o.positions.map(v=>(ONB_POS[onbPosKey(v)]||{}).en).filter(Boolean); }
+  if(o.objectifs && o.objectifs.length) userProfileData.objectifs=o.objectifs.slice();
+  if(o.habitude){ userProfileData.habitude=profile.habitude=o.habitude; userProfileData.reprise=profile.reprise=!!o.reprise; }
+  userProfileData.zones_eviter=(o.zones||[]).slice(); profile.zones=(o.zonesUI||[]).slice();
+  if(o.niveau){ userProfileData.niveau=o.niveau; userNiveau = o.niveau==='Avancé'?4 : o.niveau==='Intermédiaire'?3 : 2; }
+  userProfileData.dateNaissance=o.naissance||'';
+}
+
+/* ---------- Réponses lues à l'écran ---------- */
+function onbSel(box){ return [...document.querySelectorAll('#'+box+' .ob-opt.sel')].map(o=>o.getAttribute('data-val')); }
+function onbSemaine(){
+  if(profile.semaine) return profile.semaine;
+  const h=profile.habitude;
+  if(profile.reprise || obObjectifsChoisis[0]==='reprise' || !h || h==='debute') return 45;
+  return h==='occasionnel' ? 75 : h==='habitude' ? 105 : 150;
+}
+
+/* ---------- Navigation ---------- */
+function onbReturn(){ window._onbEdit=false; back(); }
+function onbNext(id){ if(window._onbEdit) return onbReturn(); go(id); }
+function onbEdit(id){ window._onbEdit=true; go(id); }
+function onbAfterZone(){ if(window._onbEdit) return onbReturn(); if(onbNew()) go('ob_temps'); else { renderObDaysChips(); go('ob7'); } }
+function onbAfterProof(){ go(onbNew()?'ob_projection':'ob_commit'); }
+function onbAfterAbout(){ go('preuve_sociale'); renderTestimonialCarousel(0); }
+const onbOb1Base=nextIfOb1;
+nextIfOb1=function(){ if(window._onbEdit && posSelections.size) return onbReturn(); return onbOb1Base(); };
+
+/* ---------- Écran « temps par semaine » ---------- */
+function onbTempsRender(){
+  const el=document.getElementById('obTempsBody'); if(!el) return;
+  const cur=onbSemaine(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  el.innerHTML='<h2 class="gap8">'+FT('Combien de temps veux-tu bouger par semaine ?','How long do you want to move each week?')+'</h2>'
+    +'<p class="sub gap20">'+FT('Tu pourras en changer quand tu veux.','You can change it whenever you want.')+'</p>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">'
+    +Object.keys(ONB_SEMAINE).map(Number).map(w=>'<div class="ob-opt'+(w===cur?' sel':'')+'" onclick="onbPickSemaine('+w+')" data-val="'+w+'"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-clock"/></svg></div>'
+      +'<div style="flex:1"><div class="ob-label">'+w+' min</div><div class="ob-desc">'+FT('soit ','that is ')+ONB_SEMAINE[w]+FT(' min sur 3 jours',' min over 3 days')+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>').join('')
+    +'</div>';
+  document.getElementById('obTempsNext').textContent=FT('Continuer →','Continue →');
+}
+function onbPickSemaine(w){ profile.semaine=w; onbTempsRender(); }
+
+/* ---------- Écran « À propos de toi » ---------- */
+function onbAgeOk(){ const a=+profile.age; return a>=10 && a<=100; }
+function onbAboutRender(){
+  const el=document.getElementById('obAboutBody'); if(!el) return;
+  const opt=' <span>'+FT('· facultatif','· optional')+'</span>';
+  el.innerHTML='<h2 class="gap8">'+FT('À propos de toi','About you')+'</h2>'
+    +'<p class="sub gap20">'+FT('Pour que les calories et les repères cardiaques soient les tiens.','So calories and heart-rate markers are your own.')+'</p>'
+    +'<label class="onb-lab" for="obAge">'+FT('Ton âge','Your age')+'</label><div class="onb-field"><input id="obAge" inputmode="numeric" maxlength="3" autocomplete="off" value="'+(profile.age||'')+'" oninput="onbAboutSet(\'age\',this)"><em>'+FT('ans','years')+'</em></div>'
+    +'<label class="onb-lab" for="obPoids">'+FT('Ton poids','Your weight')+opt+'</label><div class="onb-field"><input id="obPoids" inputmode="numeric" maxlength="3" autocomplete="off" value="'+(profile.poids||'')+'" oninput="onbAboutSet(\'poids\',this)"><em>kg</em></div>'
+    +'<div class="onb-lab">'+FT('Ton sexe','Your sex')+opt+'</div><div class="onb-sexe">'
+    +[['F',FT('Femme','Woman')],['H',FT('Homme','Man')],['',FT('Je ne réponds pas','Prefer not to say')]].map(o=>'<button class="'+(profile.sexe===o[0]?'on':'')+'" onclick="onbAboutSexe(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
+  const b=document.getElementById('obAboutNext'); b.textContent=FT('Continuer →','Continue →'); b.disabled=!onbAgeOk();
+}
+function onbAboutSet(k,input){ input.value=input.value.replace(/\D/g,''); profile[k]=input.value; document.getElementById('obAboutNext').disabled=!onbAgeOk(); }
+function onbAboutSexe(s){ profile.sexe=s; onbAboutRender(); }
+
+/* ---------- Récapitulatif ---------- */
+function onbCard(icon,label,value,screen,warn){
+  return '<div class="onb-card'+(warn?' warn':'')+'" onclick="onbEdit(\''+screen+'\')"><svg class="ki"><use href="#'+icon+'"/></svg><div><small>'+label+'</small><b>'+value+'</b></div><i class="onb-chev">›</i></div>';
+}
+function onbRecapRender(){
+  const scr=document.getElementById('ob_projection'); if(!scr) return;
+  const old=scr.querySelector('.scroll:not(#obRecap)'), box=document.getElementById('obRecap');
+  old.style.display = onbNew() ? 'none' : 'flex'; box.style.display = onbNew() ? 'block' : 'none';
+  if(!onbNew()) return;
+  const w=onbSemaine(), obj=PROGRAMME_OBJECTIFS.find(o=>o.key===obObjectifsChoisis[0]);
+  const pos=onbSel('pos_opts').filter(v=>ONB_POS[v]).map(v=>FT(ONB_POS[v].fr,ONB_POS[v].en));
+  const zones=onbSel('zone_opts').filter(v=>ONB_ZONE[v]).map(v=>FT(ONB_ZONE[v].aff[0],ONB_ZONE[v].aff[1]));
+  const h=ONB_HAB[profile.habitude], none=FT('Pas précisé','Not set');
+  box.innerHTML='<div class="onb-ey" style="color:var(--brand-fixed)">'+FT('C’est prêt','All set')+'</div>'
+    +'<div class="onb-hero" onclick="onbEdit(\'ob_temps\')"><div><div class="n">'+w+' min<span>'+FT('par semaine','a week')+'</span></div><div class="s">'+FT('soit ','that is ')+ONB_SEMAINE[w]+FT(' min sur 3 jours',' min over 3 days')+'</div></div><i class="onb-chev">›</i></div>'
+    +'<div class="onb-ey">'+FT('Ce qu’on a compris de toi','What we understood about you')+'</div>'
+    +onbCard('ki-ob-pulse', FT('Mon objectif','My goal'), obj?trDyn(obj.lbl):none, 'ob_objectif')
+    +onbCard('ki-ob-standing', FT('Mes positions','My positions'), pos.length?pos.join(' · '):FT('À vérifier, touche pour choisir','To check, tap to choose'), 'ob1', !pos.length)
+    +onbCard('ki-ob-dumbbell', FT('Mon habitude','My habit'), h?FT(h[0],h[1])+(profile.reprise?FT(' · je reprends',' · coming back'):''):none, 'ob_habitude')
+    +onbCard('ki-ob-shield', FT('Zone à ménager','Area to protect'), zones.length?zones.join(' · '):FT('Aucune','None'), 'ob6');
+}
+
+/* ---------- Écrans : ajout et mise à niveau ---------- */
+const ONB_NUM={ob_objectif:1, ob1:2, ob_habitude:3, ob6:4, ob_temps:5};
+function onbDecorate(id){
+  const scr=document.getElementById(id); if(!scr) return;
+  const n=ONB_NUM[id];
+  if(n){
+    const lab=id==='ob_temps' ? document.getElementById('obTempsNum') : [...scr.querySelectorAll('div')].find(d=>!d.children.length && /^Question \d/.test(d.textContent.trim()));
+    if(lab){
+      const total=onbNew()?5:7;
+      lab.textContent=FT('Question '+n+' sur '+total,'Question '+n+' of '+total);
+      const bar=lab.nextElementSibling && lab.nextElementSibling.firstElementChild;
+      if(bar) bar.style.width=Math.round(n/total*100)+'%';
+    }
+  }
+  if(id==='ob_habitude'){
+    const sub=scr.querySelector('p.sub'); if(sub && onbNew()) sub.textContent=FT('Pour régler l’intensité de tes premiers exercices.','To set the intensity of your first exercises.');
+    renderObHabitude();
+  }
+  if(id==='ob_temps') onbTempsRender();
+  if(id==='ob_about') onbAboutRender();
+  if(id==='ob_projection') onbRecapRender();
+  if(id==='ob_consent' && onbNew()){
+    const t=document.querySelector('#obSummaryNotifBanner > div');
+    if(t) t.textContent=FT('Active les rappels : on te fait signe après 2 jours sans bouger','Turn on reminders: we nudge you after 2 days without moving');
+  }
+}
+const onbHabBase=renderObHabitude;
+renderObHabitude=function(){
+  onbHabBase();
+  const e=document.getElementById('habEcho');
+  if(!onbNew() || !e || !profile.habitude || !e.firstElementChild) return;
+  e.firstElementChild.textContent = profile.reprise
+    ? FT('On démarre un cran sous ton habitude. Chaque exercice se règle sur tes deux premières séries.','We start one notch below your usual level. Each exercise tunes itself on your first two sets.')
+    : FT('Chaque exercice se règle sur tes deux premières séries.','Each exercise tunes itself on your first two sets.');
+};
+const onbEchoBase=renderOb6Echo;
+renderOb6Echo=function(){
+  onbEchoBase();
+  const b=document.querySelector('#ob6Echo b');
+  if(onbNew() && b) b.parentElement.innerHTML='<b style="color:var(--white);">'+b.textContent+'</b> — '+FT('les exercices concernés sont écartés, et remplacés dans les séances.','the matching exercises are left out, and swapped inside sessions.');
+};
+(function(){
+  const head=(num,w)=>'<div class="topnav"><button class="btn-back" onclick="back()"><svg class="ki"><use href="#ki-back"/></svg></button><div class="topnav-r"></div></div>'
+    +'<div style="padding:2px 20px 10px;flex-shrink:0;"><div'+(num?' id="obTempsNum"':'')+' style="font-size:12px;color:var(--gray);font-weight:600;"></div>'
+    +'<div style="height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:8px;"><div style="height:100%;width:'+w+'%;background:var(--brand-fixed);border-radius:2px;"></div></div></div>';
+  const foot=(id,click)=>'<div style="padding:12px 20px calc(24px + env(safe-area-inset-bottom));flex-shrink:0;background:var(--bg);"><button class="btn btn-brand-fixed" id="'+id+'" onclick="'+click+'"></button></div>';
+  const ref=document.getElementById('ob_projection');
+  const mk=(id,html)=>{ const d=document.createElement('div'); d.className='screen ob-light'; d.id=id; d.setAttribute('data-notranslate',''); d.innerHTML=html; ref.parentElement.insertBefore(d,ref); return d; };
+  mk('ob_temps', head(true,100)+'<div class="scroll px pt pb" id="obTempsBody"></div>'+foot('obTempsNext',"onbNext('ob_about')")).style.setProperty('--ob-x','40%');
+  mk('ob_about', head(false,100)+'<div class="scroll px pt pb" id="obAboutBody"></div>'+foot('obAboutNext','onbAfterAbout()')).style.setProperty('--ob-x','44%');
+  const box=document.createElement('div'); box.className='scroll px pt pb'; box.id='obRecap'; box.setAttribute('data-notranslate',''); box.style.display='none';
+  ref.querySelector('.scroll').after(box);
+  const btn=(scr,sel,click)=>{ const b=document.querySelector('#'+scr+' '+sel); if(b) b.setAttribute('onclick',click); else console.warn('onboarding : bouton introuvable',scr,sel); };
+  btn('ob_objectif','#obObjectifNext',"onbNext('ob1')");
+  btn('ob_habitude','#obHabNext',"onbNext('ob6')");
+  btn('ob6','button.btn-brand-fixed','onbAfterZone()');
+  btn('preuve_sociale','button.btn-brand-fixed','onbAfterProof()');
+  // « Mon profil d'entraînement » : mêmes libellés dans les deux langues, et plus de fréquence ni de durée (le feed ne les lit pas).
+  const zf=TP_FIELDS.find(f=>f.key==='zones'); if(zf && !zf.opts.includes('Avoid jumping')) zf.opts.push('Avoid jumping');
+})();
+const onbTpValueBase=tpValue;
+tpValue=function(f){ if(f.multi && (profile[f.key]||[]).length) return profile[f.key].map(trDyn).join(' · '); return onbTpValueBase(f); };
+const onbTpBase=renderTrainingProfile;
+renderTrainingProfile=function(){
+  onbTpBase();
+  if(feedSolo()) ['freq','jours','duree'].forEach(k=>{ const r=document.querySelector('#mpe_list [onclick="editTrainingField(\''+k+'\')"]'); if(r) r.style.display='none'; });
+};
+const onbGoBase=go;
+go=function(id){ const r=onbGoBase.apply(this,arguments); if(/^(ob|preuve)/.test(id)) setTimeout(()=>onbDecorate(id),80); return r; };
+const onbBackBase=back;
+back=function(){ onbBackBase(); const id=hist[hist.length-1]; if(/^ob/.test(id)){ if(id==='ob_projection') window._onbEdit=false; setTimeout(()=>onbDecorate(id),80); } };
+
+/* ---------- Fin du parcours ---------- */
+const onbAfterBase=goAfterSummary;
+goAfterSummary=function(){
+  if(onbNew()){
+    const w=onbSemaine();
+    feedPrefs.semaine=w; feedPrefs.goal3=ONB_SEMAINE[w];
+    feedPrefs.level={}; feedPrefs.auto={}; feedPrefs.tuned={};   // nouveau profil : les réglages repartent de lui
+    const pr=Object.assign({},feedPrefs.profil||{});
+    if(+profile.poids>=30 && +profile.poids<=250) pr.poids=+profile.poids; else delete pr.poids;
+    pr.sexe=profile.sexe||''; feedPrefs.profil=pr;
+    userProfileData.dateNaissance = onbAgeOk() ? '01/01/'+(new Date().getFullYear()-(+profile.age)) : '';
+    if(!obObjectifsChoisis.length) userProfileData.objectifs=[];
+    userProfileData.positions=null; userProfileData.habitude=null; userProfileData.reprise=false;
+    feedPlaylist=null; feedSave();
+  }
+  onbAfterBase();
+};
+onbRestore();
+</script>
 
 <script id="feedDemoSeed">
 /* ============================================================================================
@@ -27938,7 +28319,7 @@ window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} });
     const sc={}; ex.forEach((e,j)=>{ sc[e.id]= e.mode==='INTENSITE' ? Math.round((prog+4-j)*(e.id==='EX-S01'?1:0.8)) : Math.round(10+(o+80)/80*5-j); });
     const now=Date.now(); let date=dayAt(o,18,30); if(o===0) date=Math.round(T0().getTime()+(now-T0().getTime())/2);
     return { date, nom:sess.nom_marketing||sess.nom, sessionId:sess.id, exoIds:ex.map(e=>e.id), exercices:ex.length, duree:minutes, dureeCardio:dC, dureeRenfo:dR,
-      cardioScore:Math.round(dC*2*f), renfoScore:Math.round(dR*4.5*f), effort:EFF[i%EFF.length], douleur:PAIN[wdOf(o)], reps:Math.round(dR*2.4), exoScores:sc, exoReps:Object.assign({},sc),
+      cardioScore:Math.round(dC*2*f), renfoScore:Math.round(dR*4.5*f), effort:EFF[i%EFF.length], douleur:PAIN[wdOf(o)], reps:Math.round(dR*2.4+dC*14), exoScores:sc, exoReps:Object.assign({},sc),
       zoneDuration:{dos:0,epaules:0,bras:0,jambes:0,corps_entier:minutes*6}, zoneMin:Math.round(dC*.7), avecCoach:false, dureeAttendue:minutes, repSource:'sensor', demoGatesSkipped:false,
       recup: o>=-6?32:(o>=-13?27:25), douleurExoMax:null, demo:true };
   }
@@ -28030,7 +28411,7 @@ window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} });
   const build=window.feedBuild;
   window.feedBuild=function(n){
     const out=build.apply(this,arguments);
-    if(!window.FEED_DEMO || feedQueue.length) return out;
+    if(!window.FEED_DEMO || feedQueue.length || feedPrefs.onb) return out;   // profil répondu : le dosage décide
     const ok=getExercicesCompatibles().map(e=>e.id), tete=['EX-S01','EX-E12','EX-E15','EX-E18','EX-E11','EX-E03'].filter(id=>ok.includes(id));
     return tete.concat(out.filter(id=>!tete.includes(id))).slice(0,Math.max(n,tete.length));
   };
@@ -28069,6 +28450,7 @@ window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} });
 </script>
 
 <script id="feedEntry">
+if(/[?&]onboarding(=|&|$)/.test(location.search)) window.addEventListener('load',()=>{ let n=0; const t=setInterval(()=>{ const a=document.querySelector('.screen.active'); if((a&&a.id==='screen2')||++n>40){ clearInterval(t); currentRole='user'; userParcours='A'; obExpress=false; majOb1Express(); go('ob_intro'); } },200); });
 if(/[?&]feed(=|&|$)/.test(location.search)) window.addEventListener('load',()=>{ let n=0; const t=setInterval(()=>{ const a=document.querySelector('.screen.active'); if((a&&a.id==='screen2')||++n>40){ clearInterval(t); try{ currentRole='user'; go('home'); }catch(e){ console.error(e); } } },200); });
 </script>
 </body>
