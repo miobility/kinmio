@@ -1836,22 +1836,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
   </div>
 </div>
 
-<!-- PREUVE SOCIALE : interstitiel de confiance entre ob1 et ob6 (pas une question, pas de barre de progression) -->
-<div class="screen ob-light" id="preuve_sociale" style="--ob-x:90%;">
-  <div class="topnav"><button class="btn-back" onclick="back()"><svg class="ki"><use href="#ki-back"/></svg></button><div class="topnav-r"></div></div>
-  <div class="scroll px pt pb" style="display:flex;flex-direction:column;justify-content:center;flex:1;">
-    <div style="text-align:center;margin-bottom:24px;">
-      <div style="width:64px;height:64px;border-radius:20px;background:rgba(var(--brand-fixed-rgb),.12);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;"><svg class="ki"><use href="#ki-ob-shield-check"/></svg></div>
-      <div class="eyebrow" style="color:var(--brand-fixed);margin-bottom:10px;">Designed with pros, used by everyone</div>
-    </div>
-    <div id="testimonialCard"></div>
-    <div style="display:flex;justify-content:center;gap:6px;margin-top:18px;" id="testimonialDots"></div>
-  </div>
-  <div style="padding:12px 20px calc(24px + env(safe-area-inset-bottom));flex-shrink:0;">
-    <button class="btn btn-brand-fixed" onclick="go('ob_commit')">Continue →</button>
-  </div>
-</div>
-
 <div class="screen ob-light" id="ob6" style="--ob-x:32%;">
   <div class="topnav"><button class="btn-back" onclick="back()"><svg class="ki"><use href="#ki-back"/></svg></button><div class="topnav-r"></div></div>
   <div style="padding:2px 20px 10px;flex-shrink:0;">
@@ -1930,7 +1914,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
     </div>
   </div>
   <div style="padding:12px 20px calc(24px + env(safe-area-inset-bottom));flex-shrink:0;background:var(--bg);">
-    <button class="btn btn-brand-fixed" id="ob8next" onclick="if(!profile.duree){profile.duree=30;ob8Selected=30;}go('preuve_sociale');renderTestimonialCarousel(0);">Continue →</button>
+    <button class="btn btn-brand-fixed" id="ob8next" onclick="if(!profile.duree){profile.duree=30;ob8Selected=30;}go('ob_commit');">Continue →</button>
   </div>
 </div>
 
@@ -14439,9 +14423,6 @@ const EN_FR = {
   "4 weeks": "4 semaines",
   "8 weeks": "8 semaines",
   "kinmio member": "membre kinmio",
-  "kinmio gives my clients real structure between sessions — intensity that's actually measured, not guessed.": "kinmio donne à mes clients une vraie structure entre les séances — une intensité vraiment mesurée, pas devinée.",
-  "I kept the exact same programme after leaving the centre — same bar, same referent checking in. That continuity is what kept me going.": "J'ai gardé exactement le même programme en quittant le centre — même barre, même référent qui prend des nouvelles. C'est cette continuité qui m'a fait tenir.",
-  "I'm not an athlete. I just wanted a real workout I could trust — 20 minutes, no gym, no guesswork.": "Je ne suis pas une athlète. Je voulais juste un vrai entraînement fiable — 20 minutes, pas de salle, pas de doute.",
   "Skip ›": "Passer ›",
   "Skip the questions": "Passer les questions",
   "You missed a session. Catch it up?": "Tu as manqué une séance. La rattraper ?",
@@ -14589,7 +14570,6 @@ const EN_FR = {
   "Designed with pros": "Conçu avec des pros",
   "Built alongside physiotherapists and coaches": "Conçu avec des kinésithérapeutes et des coachs",
   "Every exercise and programme structure is reviewed by movement professionals.": "Chaque exercice et chaque structure de programme est revu par des professionnels du mouvement.",
-  "\"kinmio gives my clients real structure between sessions — intensity that's actually measured, not guessed.\"": "« kinmio donne à mes clients une vraie structure entre les séances — une intensité vraiment mesurée, pas devinée. »",
   // ob4
   "Your main goal?": "Ton objectif principal ?",
   "You can add more once you get started.": "Tu pourras en ajouter d'autres une fois lancé.",
@@ -17364,46 +17344,6 @@ function advanceObDemo(){
   if(obDemoStepIdx < OB_DEMO_STEPS.length-1){ obDemoStepIdx++; renderObDemoStep(); }
   else if(obDemoReviewMode){ obDemoReviewMode=false; go('mon_equipement'); }
   else go('ob_consent');
-}
-
-// Carrousel de témoignages — remplace l'ancien témoignage unique statique. Fictifs, à valider avant
-// usage public (cf artefact stratégique) : un coach (crédibilité pro), un membre sorti de centre
-// (continuité), un membre grand public (porte l'inclusivité, pas que PMR).
-const TESTIMONIALS = [
-  { quote: "kinmio gives my clients real structure between sessions — intensity that's actually measured, not guessed.", name: 'Martin Dupont', role: 'Coach', photo: 'male1.jpg', initial: 'M', color: 'var(--brand-fixed)' },
-  { quote: "I kept the exact same programme after leaving the centre — same bar, same referent checking in. That continuity is what kept me going.", name: 'Julie M.', role: 'kinmio member', photo: 'female1.jpg', initial: 'J', color: '#529CFE' },
-  { quote: "I'm not an athlete. I just wanted a real workout I could trust — 20 minutes, no gym, no guesswork.", name: 'Karim B.', role: 'kinmio member', photo: null, initial: 'K', color: '#A87EFD' }
-];
-let testimonialIdx = 0;
-function renderTestimonialCarousel(idx){
-  testimonialIdx = ((idx % TESTIMONIALS.length) + TESTIMONIALS.length) % TESTIMONIALS.length;
-  const t = TESTIMONIALS[testimonialIdx];
-  const avatar = t.photo
-    ? '<img src="'+t.photo+'" style="width:100%;height:100%;object-fit:cover;" onerror="var p=this.parentElement;p.innerHTML=\''+t.initial+'\';p.style.cssText+=\'display:flex;align-items:center;justify-content:center;font-weight:800;color:#0A0A0F;background:'+t.color+';\';">'
-    : '';
-  const card = document.getElementById('testimonialCard');
-  if(card){
-    card.innerHTML = '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:20px;touch-action:pan-y;" id="testimonialSwipeArea">'
-      + '<div style="font-size:15px;color:var(--white);line-height:1.5;font-style:italic;margin-bottom:14px;">"'+trDyn(t.quote)+'"</div>'
-      + '<div style="display:flex;align-items:center;gap:10px;">'
-      // 36 px pour un visage, c'était une pastille : un témoignage sans visage lisible n'est qu'une
-      // citation. Les fichiers existaient déjà, c'était de la mise en page.
-      + '<div style="width:56px;height:56px;border-radius:50%;overflow:hidden;flex-shrink:0;background:'+(t.photo?'var(--bg3)':t.color)+';display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#0A0A0F;">'+avatar+(t.photo?'':t.initial)+'</div>'
-      + '<div><div style="font-size:13px;font-weight:700;color:var(--white);">'+t.name+'</div><div style="font-size:12px;color:var(--gray);">'+trDyn(t.role)+'</div></div>'
-      + '</div></div>';
-    let touchX=null;
-    const area=document.getElementById('testimonialSwipeArea');
-    area.addEventListener('touchstart', e=>{ touchX=e.touches[0].clientX; }, {passive:true});
-    area.addEventListener('touchend', e=>{
-      if(touchX==null) return;
-      const dx=e.changedTouches[0].clientX-touchX;
-      if(dx<-40) renderTestimonialCarousel(testimonialIdx+1);
-      else if(dx>40) renderTestimonialCarousel(testimonialIdx-1);
-      touchX=null;
-    }, {passive:true});
-  }
-  const dots = document.getElementById('testimonialDots');
-  if(dots) dots.innerHTML = TESTIMONIALS.map((_,i)=>'<div onclick="renderTestimonialCarousel('+i+')" style="cursor:pointer;width:'+(i===testimonialIdx?'18px':'6px')+';height:6px;border-radius:3px;background:'+(i===testimonialIdx?'var(--brand-fixed)':'var(--border)')+';transition:width .15s;"></div>').join('');
 }
 
 // Q6 zone à protéger
@@ -28135,8 +28075,7 @@ function onbReturn(){ window._onbEdit=false; back(); }
 function onbNext(id){ if(window._onbEdit) return onbReturn(); go(id); }
 function onbEdit(id){ window._onbEdit=true; go(id); }
 function onbAfterZone(){ if(window._onbEdit) return onbReturn(); if(onbNew()) go('ob_temps'); else { renderObDaysChips(); go('ob7'); } }
-function onbAfterProof(){ go(onbNew()?'ob_projection':'ob_commit'); }
-function onbAfterAbout(){ go('preuve_sociale'); renderTestimonialCarousel(0); }
+function onbAfterAbout(){ go('ob_projection'); }
 const onbOb1Base=nextIfOb1;
 nextIfOb1=function(){ if(window._onbEdit && posSelections.size) return onbReturn(); return onbOb1Base(); };
 
@@ -28248,7 +28187,6 @@ renderOb6Echo=function(){
   btn('ob_objectif','#obObjectifNext',"onbNext('ob1')");
   btn('ob_habitude','#obHabNext',"onbNext('ob6')");
   btn('ob6','button.btn-brand-fixed','onbAfterZone()');
-  btn('preuve_sociale','button.btn-brand-fixed','onbAfterProof()');
   // « Mon profil d'entraînement » : mêmes libellés dans les deux langues, et plus de fréquence ni de durée (le feed ne les lit pas).
   const zf=TP_FIELDS.find(f=>f.key==='zones'); if(zf && !zf.opts.includes('Avoid jumping')) zf.opts.push('Avoid jumping');
 })();
@@ -28260,7 +28198,7 @@ renderTrainingProfile=function(){
   if(feedSolo()) ['freq','jours','duree'].forEach(k=>{ const r=document.querySelector('#mpe_list [onclick="editTrainingField(\''+k+'\')"]'); if(r) r.style.display='none'; });
 };
 const onbGoBase=go;
-go=function(id){ const r=onbGoBase.apply(this,arguments); if(/^(ob|preuve)/.test(id)) setTimeout(()=>onbDecorate(id),80); return r; };
+go=function(id){ const r=onbGoBase.apply(this,arguments); if(/^ob/.test(id)) setTimeout(()=>onbDecorate(id),80); return r; };
 const onbBackBase=back;
 back=function(){ onbBackBase(); const id=hist[hist.length-1]; if(/^ob/.test(id)){ if(id==='ob_projection') window._onbEdit=false; setTimeout(()=>onbDecorate(id),80); } };
 
