@@ -28060,6 +28060,31 @@ function onbRestore(){
   if(o.niveau){ userProfileData.niveau=o.niveau; userNiveau = o.niveau==='Avancé'?4 : o.niveau==='Intermédiaire'?3 : 2; }
   userProfileData.dateNaissance=o.naissance||'';
 }
+/* Rouvrir le lien : « J'ai déjà un compte » mène au fil, « Je découvre kinmio » relance les questions,
+   déjà remplies avec les réponses gardées (une zone à ménager ne se perd pas en repassant). */
+function onbFait(){ return !!(feedPrefs.onbDone || feedPrefs.semaine); }
+function onbPrefill(){
+  if(!feedPrefs.onb) return;
+  const mark=(box,keys)=>document.querySelectorAll('#'+box+' .ob-opt[data-val]').forEach(o=>{
+    const on=keys.includes(o.getAttribute('data-val')); o.classList.toggle('sel',on);
+    const c=o.querySelector('.ob-check'); if(c) c.innerHTML=on?'<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>':'';
+  });
+  const pos=(profile.pos||[]).map(onbPosKey).filter(Boolean);
+  if(pos.length){
+    mark('pos_opts', pos.length===3 ? pos.concat('toutes') : pos);
+    posSelections.clear(); pos.forEach(k=>posSelections.add(k));
+    const b=document.getElementById('ob1next'); if(b) b.disabled=false;
+  }
+  const z=(profile.zones||[]).map(onbZoneKey).filter(Boolean);
+  mark('zone_opts', z.length ? z : ['none']);
+  obObjectifsChoisis=(feedPrefs.onb.objectifs||[]).slice(0,1);
+  profile.semaine=+Object.keys(ONB_SEMAINE).find(w=>ONB_SEMAINE[w]===feedPrefs.goal3) || feedPrefs.semaine || null;
+  const an=+String(userProfileData.dateNaissance||'').split('/')[2]; if(an) profile.age=String(new Date().getFullYear()-an);
+  const pr=feedPrefs.profil||{}; if(pr.poids) profile.poids=String(pr.poids); profile.sexe=pr.sexe||'';
+}
+function onbReprendre(){ if(!onbFait()) return; onbRestore(); onbPrefill(); onboardingComplete=true; }
+const onbResetBase=resetDemoState;   // « Se déconnecter » : le profil reste, comme sur un vrai compte
+resetDemoState=function(){ onbResetBase(); onbReprendre(); };
 
 /* ---------- Réponses lues à l'écran ---------- */
 function onbSel(box){ return [...document.querySelectorAll('#'+box+' .ob-opt.sel')].map(o=>o.getAttribute('data-val')); }
@@ -28207,7 +28232,7 @@ const onbAfterBase=goAfterSummary;
 goAfterSummary=function(){
   if(onbNew()){
     const w=onbSemaine();
-    feedPrefs.semaine=w; feedPrefs.goal3=ONB_SEMAINE[w];
+    feedPrefs.semaine=w; feedPrefs.goal3=ONB_SEMAINE[w]; feedPrefs.onbDone=true;
     feedPrefs.level={}; feedPrefs.auto={}; feedPrefs.tuned={};   // nouveau profil : les réglages repartent de lui
     const pr=Object.assign({},feedPrefs.profil||{});
     if(+profile.poids>=30 && +profile.poids<=250) pr.poids=+profile.poids; else delete pr.poids;
@@ -28220,6 +28245,7 @@ goAfterSummary=function(){
   onbAfterBase();
 };
 onbRestore();
+onbReprendre();
 </script>
 
 <script id="feedDemoSeed">
