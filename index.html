@@ -1374,21 +1374,23 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLive .fl-center{position:absolute;left:0;right:0;top:130px;height:172px}
 #feedLive .fl-center.gauge{top:0;bottom:0;height:auto;pointer-events:none}
 #feedLive .fg{position:absolute;left:50%;margin-left:-278px;bottom:0;overflow:visible;pointer-events:none}
-#feedLive .fg path{fill:none;stroke-linecap:round;stroke-width:30}
-#feedLive .fg .tr{stroke:#1B1F23}
-#feedLive .fg .low{stroke:#0B5E5B}
-#feedLive .fg .high{stroke:var(--brand-fixed);stroke-linecap:butt}
-#feedLive .fg .th{stroke:#EDEFF2;stroke-width:5}
+#feedLive .fg path{fill:none;stroke-linecap:round;stroke-width:20}
+#feedLive .fg .tr{stroke:#23272C}
+#feedLive .fg .fill{stroke:var(--brand-fixed)}
+#feedLive .fg .th{stroke:#EDEFF2;stroke-width:6}
 #feedLive .fg .handle{fill:#EDEFF2}
-#feedLive .fg .thtxt{fill:#EDEFF2;font-size:14px;font-weight:700}
 #feedLive .fg .dot{fill:var(--brand-fixed);stroke:#0A0A0F;stroke-width:5}
-#feedLive .fg .sec{fill:#EDEFF2;text-anchor:middle;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:86px;letter-spacing:-3px;font-variant-numeric:tabular-nums}
-#feedLive .fg .lab{fill:#A8A7B8;text-anchor:middle;font-size:14px;font-weight:600}
+#feedLive .fg .sec{fill:var(--brand-fixed);text-anchor:middle;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:112px;letter-spacing:-4px;font-variant-numeric:tabular-nums}
 #feedLive .fg .hit{stroke:transparent;stroke-width:80;pointer-events:stroke;touch-action:none;cursor:pointer}
-#feedLive .fg.under .low{stroke:#4A4F57}
+#feedLive .fg.under .fill{stroke:#5A5F67}
 #feedLive .fg.under .dot{fill:#8F8E9E}
 #feedLive .fg.under .sec{fill:#6E6D7A}
-#feedLive .fl-main.gz .fl-title{left:170px;right:0;text-align:right}
+#feedLive .fl-main.gz .fl-title{left:auto;right:4px;top:28px;text-align:right}
+#feedLive .fl-main.gz .fl-name{display:none}
+#feedLive .fl-main.gz .fl-sub{margin:0}
+#feedLive .fl-dots{display:flex;gap:9px}
+#feedLive .fl-dots i{width:13px;height:13px;border-radius:50%;box-sizing:border-box;border:2px solid #6E727A}
+#feedLive .fl-dots i.on{border:0;background:var(--brand-fixed)}
 #feedLive .fr-n{position:absolute;left:0;right:0;top:-34px;text-align:center;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:168px;line-height:1;letter-spacing:-6px;font-variant-numeric:tabular-nums}
 #feedLive .fr-seg,#feedLive .fr-bar{position:absolute;left:40px;right:40px;top:148px;height:14px}
 #feedLive .fr-seg{display:flex;gap:5px}
@@ -1398,6 +1400,14 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLive .fr-bar i{display:block;height:100%;background:var(--brand-fixed)}
 #feedLive .fl-cue{position:absolute;left:0;bottom:24px;max-width:calc(100% - 86px);min-height:56px;box-sizing:border-box;padding:8px 22px;border-radius:28px;background:rgba(237,239,242,.08);border:1px solid rgba(237,239,242,.2);display:flex;align-items:center;font-size:17px;line-height:1.25;font-weight:600}
 #feedLive .fl-pause{position:absolute;right:0;bottom:18px;width:68px;height:68px;border-radius:50%;background:rgba(237,239,242,.12);border:1px solid rgba(237,239,242,.28);color:#EDEFF2;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+/* Écran chronométré allégé (7 déc. 2026) : vidéo bord à bord, icônes, conseil écrit sans cadre */
+#feedLive .fl-stage.gz .fl-video{left:0;top:0;bottom:0;width:250px;border-radius:0}
+#feedLive .fl-main.gz .fl-kcal{left:16px;top:22px;display:flex;gap:26px;font-size:24px;font-weight:700;line-height:28px;font-variant-numeric:tabular-nums}
+#feedLive .fl-main.gz .fl-kcal span{display:flex;align-items:center;gap:8px}
+#feedLive .fl-main.gz .fl-kcal svg{width:28px;height:28px;color:#A8A7B8}
+#feedLive .fl-main.gz .fl-cue{left:74px;right:74px;bottom:20px;max-width:none;height:58px;min-height:0;padding:0;background:none;border:0;justify-content:center;gap:12px;text-align:center;font-size:21px;line-height:1.2}
+#feedLive .fl-main.gz .fl-cue svg{width:30px;height:30px;flex:none}
+#feedLive .fl-main.gz .fl-pause{background:none;border:0}
 #feedLive .fl-ov{position:absolute;inset:0 -26px 0 0;padding-right:26px;box-sizing:border-box;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0A0A0F;z-index:5}
 #feedLive .fl-ov.show{display:flex}
 #feedLive .fl-cn{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:150px;line-height:1;color:var(--brand-fixed)}
@@ -27504,7 +27514,10 @@ function feedLiveBegin(){
   document.getElementById('flBg').innerHTML=feedMediaHtml(ex,'fl-media');
   document.getElementById('flName').textContent=ex.nom;
   const total=feedNbSeries(ex), n=feedSetsDone(ex.id)+1;
-  document.getElementById('flSub').textContent=(feedPlaylist ? feedPlaylist.nom+' · ' : '')+FT('Série ','Set ')+n+(n>total?'':FT(' sur ',' of ')+total);
+  const serieTxt=FT('Série ','Set ')+n+(n>total?'':FT(' sur ',' of ')+total), sub=document.getElementById('flSub');
+  if(sec) sub.innerHTML='<span class="fl-dots" role="img" aria-label="'+serieTxt+'">'+Array.from({length:Math.max(n,total)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>';
+  else sub.textContent=(feedPlaylist ? feedPlaylist.nom+' · ' : '')+serieTxt;
+  document.getElementById('flStage').classList.toggle('gz',!!sec);
   feedLiveCenterBuild(feedLive);
   ['flPause','flRest'].forEach(i=>document.getElementById(i).classList.remove('show'));
   if(!document.getElementById('feedLive').classList.contains('active')) go('feedLive');
@@ -27514,7 +27527,7 @@ function feedLiveBegin(){
   feedLiveRender();
 }
 /* La jauge de kinmio : un demi-cercle, UN seuil (le niveau 1 à 5), aucun plafond. */
-const FG={cx:278, cy:296, r:180};
+const FG={cx:278, cy:296, r:200};
 function fgPt(t,r){ const a=Math.PI*(1-t); return [+(FG.cx+r*Math.cos(a)).toFixed(1), +(FG.cy-r*Math.sin(a)).toFixed(1)]; }
 function fgArc(t0,t1){ if(t1-t0<.004) return ''; const a=fgPt(t0,FG.r), b=fgPt(t1,FG.r); return 'M'+a[0]+' '+a[1]+'A'+FG.r+' '+FG.r+' 0 0 1 '+b[0]+' '+b[1]; }
 function feedLiveCenterBuild(f){
@@ -27522,9 +27535,9 @@ function feedLiveCenterBuild(f){
   c.classList.toggle('gauge',f.sec); c.parentElement.classList.toggle('gz',f.sec);
   if(f.sec){
     c.innerHTML='<svg class="fg" id="fg" viewBox="0 0 556 390" width="556" height="390">'
-      +'<path class="tr" d="'+fgArc(0,1)+'"/><path id="fgLow" class="low"/><path id="fgHigh" class="high"/>'
-      +'<path id="fgTh" class="th"/><circle id="fgHandle" class="handle" r="12"/><text id="fgThTxt" class="thtxt">'+FT('ton seuil','your threshold')+'</text>'
-      +'<circle id="fgDot" class="dot" r="19"/><text id="fgSec" class="sec" x="278" y="272"></text><text id="fgLab" class="lab" x="278" y="302"></text>'
+      +'<path class="tr" d="'+fgArc(0,1)+'"/><path id="fgFill" class="fill"/>'
+      +'<path id="fgTh" class="th"/><circle id="fgHandle" class="handle" r="11"/>'
+      +'<circle id="fgDot" class="dot" r="16"/><text id="fgSec" class="sec" x="278" y="290"></text>'
       +'<path class="hit" d="'+fgArc(0,1)+'"/></svg>';
     const g=document.getElementById('fg'); let drag=false;
     const move=e=>{
@@ -27550,15 +27563,15 @@ function feedGaugeRender(f){
   const el=id=>document.getElementById(id); if(!el('fg')) return;
   const th=f.lo/100, v=feedClamp(f.int/100,0,1), under=f.int<f.lo;
   el('fg').classList.toggle('under',under);
-  el('fgLow').setAttribute('d',fgArc(0,Math.min(v,th)));
-  el('fgHigh').setAttribute('d',under?'':fgArc(th,v));
-  const a=fgPt(th,FG.r-24), b=fgPt(th,FG.r+26), p=fgPt(v,FG.r), t=el('fgThTxt');
+  el('fgFill').setAttribute('d',fgArc(0,v));
+  const a=fgPt(th,FG.r-20), b=fgPt(th,FG.r+22), h=fgPt(th,FG.r+30), p=fgPt(v,FG.r);
   el('fgTh').setAttribute('d','M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]);
-  el('fgHandle').setAttribute('cx',b[0]); el('fgHandle').setAttribute('cy',b[1]);
-  t.setAttribute('x',th>=.5?b[0]+19:b[0]-19); t.setAttribute('y',b[1]+5); t.setAttribute('text-anchor',th>=.5?'start':'end');
+  el('fgHandle').setAttribute('cx',h[0]); el('fgHandle').setAttribute('cy',h[1]);
   el('fgDot').setAttribute('cx',p[0]); el('fgDot').setAttribute('cy',p[1]);
-  el('fgSec').textContent=Math.max(0,Math.ceil(FEED_SEC-f.effort));
-  el('fgLab').textContent=under?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('secondes','seconds');
+  const sec=Math.max(0,Math.ceil(FEED_SEC-f.effort));
+  el('fgSec').textContent=sec;
+  el('fg').setAttribute('role','img');
+  el('fg').setAttribute('aria-label',sec+FT(' secondes, ',' seconds, ')+(under?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('au-dessus de ton seuil','above your threshold')));
 }
 function feedLiveSetLevel(n){
   const f=feedLive; if(!f) return; n=Math.max(1,Math.min(5,n)); if(n===f.level) return;
@@ -27604,15 +27617,22 @@ function feedLiveStep(f,dt){
   }
   if(f.sec ? (f.effort>=FEED_SEC || f.wall>=90) : (f.reps>=f.goalReps || f.wall>=90)) feedLiveFinish('done');
 }
+const FEED_PLUS_VITE=()=>FT('Un peu plus vite','A little faster');
+const FEED_ICO_LIVE={
+  flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 .9-3.3 2-4.3 0 1.6.8 2.4 1.7 2.6C9.8 8.5 10.4 5.5 12 3Z"/></svg>',
+  pulse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12l6-6 6 6M6 18l6-6 6 6"/></svg>'
+};
 function feedLiveCue(f){
   const tip=feedFiche(f.ex)[3];
   const base=(FEED_LIVE_CUES[f.ex.id]&&FT(FEED_LIVE_CUES[f.ex.id][0],FEED_LIVE_CUES[f.ex.id][1])) || tip || FT('Mouvement propre, continue','Clean movement, keep going');
   let c=base, fix=false;
   if(f.wall<8){ /* d'abord le conseil, pas de correction */ }
-  else if(f.sec){ if(f.int<f.lo){ c=FT('Un peu plus vite','A little faster'); fix=true; } }   // aucun plafond : plus fort n'est jamais corrigé
+  else if(f.sec){ if(f.int<f.lo){ c=FEED_PLUS_VITE(); fix=true; } }   // aucun plafond : plus fort n'est jamais corrigé
   else if(!f.cardio && f.lastDesc && f.lastDesc<1.15){ c=FT('Descends plus lentement','Lower more slowly'); fix=true; }
   else if(!f.cardio && f.lastAmp && f.lastAmp<.86){ c=FT('Va jusqu’au bout du mouvement','Go all the way through'); fix=true; }
-  if(c!==f.cue && (f.wall-f.cueT>3.5 || !f.cue)){
+  const perime=f.sec && f.int>=f.lo && f.cue===FEED_PLUS_VITE();
+  if(c!==f.cue && (f.wall-f.cueT>3.5 || !f.cue || perime)){
     f.cue=c; f.cueT=f.wall;
     if(fix && f.wall-f.alertT>7){ f.alertT=f.wall; try{ if(navigator.vibrate) navigator.vibrate([70,40,70]); }catch(e){} feedSay(c); }
   }
@@ -27622,7 +27642,10 @@ function feedLiveRender(){
   const f=feedLive; if(!f) return;
   const pr=feedProfil();
   const kc=Math.round(f.kcal0 + (f.n ? feedSetKcal(f.cardio,f.intSum/f.n,f.wall) : 0));
-  document.getElementById('flKcal').innerHTML=(pr.calories!==false ? '<div class="v">≈ '+kc+'</div><div class="l">'+FT('kcal aujourd’hui','kcal today')+'</div>' : '')+(pr.hr ? '<div class="hr">'+Math.round(f.hr)+' <i>bpm</i></div>' : '');
+  const hr=Math.round(f.hr);
+  document.getElementById('flKcal').innerHTML = f.sec
+    ? (pr.calories!==false ? '<span role="img" aria-label="'+FT('Environ '+kc+' kilocalories aujourd’hui','About '+kc+' kcal today')+'">'+FEED_ICO_LIVE.flame+'≈ '+kc+'</span>' : '')+(pr.hr ? '<span role="img" aria-label="'+FT(hr+' battements par minute',hr+' beats per minute')+'">'+FEED_ICO_LIVE.pulse+hr+'</span>' : '')
+    : (pr.calories!==false ? '<div class="v">≈ '+kc+'</div><div class="l">'+FT('kcal aujourd’hui','kcal today')+'</div>' : '')+(pr.hr ? '<div class="hr">'+hr+' <i>bpm</i></div>' : '');
   document.getElementById('flBig').innerHTML = f.sec ? '' : '<div class="v sm">'+f.goalReps+'</div><div class="l">'+FT('objectif','goal')+'</div>';
   if(f.sec){
     feedGaugeRender(f);
@@ -27631,14 +27654,16 @@ function feedLiveRender(){
     const s=document.getElementById('frSeg'); if(s) [...s.children].forEach((e,i)=>e.classList.toggle('on',i<f.reps));
     const b=document.getElementById('frBar'); if(b) b.style.width=Math.min(100,f.reps/f.goalReps*100)+'%';
   }
-  document.getElementById('flCue').textContent=f.cue||feedFiche(f.ex)[3]||'';
+  const cue=document.getElementById('flCue'), txt=f.cue||feedFiche(f.ex)[3]||'';
+  const fleches=f.sec && f.int<f.lo && txt===FEED_PLUS_VITE();
+  if(cue.dataset.k!==txt+fleches){ cue.dataset.k=txt+fleches; cue.textContent=txt; if(fleches) cue.insertAdjacentHTML('afterbegin',FEED_ICO_LIVE.up); }
 }
 
 /* ---------- Pause : la vidéo reste, deux boutons ---------- */
 function feedPauseRender(){
   const el=document.getElementById('flPause'), f=feedLive; if(!el||!f) return;
   const dots=[1,2,3,4,5].map(i=>'<i class="'+(i<=f.level?'on':'')+'"></i>').join('');
-  el.innerHTML='<div class="fl-ph">'+FT('En pause','Paused')+'</div>'
+  el.innerHTML='<div class="fl-ph">'+FT('En pause','Paused')+'</div>'+(f.sec?'<div class="fl-cl">'+f.ex.nom+'</div>':'')
     +'<div class="pz-main"><button class="fl-pb" onclick="feedLiveResume()">'+FT('Je reprends','I resume')+'</button><button class="fl-pg" onclick="feedLiveStopNow()">'+FT('J’arrête','I stop')+'</button></div>'
     +'<div class="pz-opts">'+(f.sec?'<span class="chip">'+FT('Seuil','Threshold')+'<button onclick="feedLiveSetLevel(feedLive.level-1)" aria-label="'+FT('Moins','Less')+'">−</button><span class="d">'+dots+'</span><button onclick="feedLiveSetLevel(feedLive.level+1)" aria-label="'+FT('Plus','More')+'">+</button></span>':'')
     +'<button class="chip" onclick="feedLiveToggleVoice()">'+FT('Voix : ','Voice: ')+(feedPrefs.voiceOff?FT('non','off'):FT('oui','on'))+'</button>'
