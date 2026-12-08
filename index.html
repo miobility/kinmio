@@ -1049,7 +1049,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #feed .frail button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;color:#EDEFF2;width:48px;cursor:pointer}
 #feed .frail .c{width:46px;height:46px;border-radius:50%;background:rgba(10,10,15,.55);display:flex;align-items:center;justify-content:center;border:1px solid rgba(237,239,242,.18)}
 #feed .frail button.on .c svg{fill:currentColor}
-#feed .frail button.on .c{background:rgba(var(--orange-rgb),.22);border-color:var(--orange);color:var(--orange)}
+#feed .frail button.on .c{border:2px solid #EDEFF2;color:#fff}
 #feed .finfo{position:absolute;left:20px;right:84px;z-index:3;display:flex;flex-direction:column;gap:10px}
 #feed .fkind{font-size:11.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--orange)}
 #feed .fname{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:32px;line-height:1.05;letter-spacing:-.6px;color:#EDEFF2}
@@ -1058,7 +1058,6 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #feed .fwhy a{color:#EDEFF2;font-weight:600;text-decoration:underline;cursor:pointer}
 #feed .fchips{display:flex;gap:8px;flex-wrap:wrap}
 #feed .fchip{height:28px;padding:0 12px;border-radius:14px;background:rgba(237,239,242,.14);border:1px solid rgba(237,239,242,.16);color:#EDEFF2;font-size:12.5px;font-weight:600;display:flex;align-items:center}
-#feed .fgo{position:absolute;left:20px;right:20px;z-index:3;height:56px;border-radius:28px;background:var(--orange);border:0;color:var(--ink-on-accent);font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
 #feed .fempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px;color:#A8A7B8;font-size:15px;line-height:1.5}
 .fm-tier{display:flex;gap:8px;margin-top:12px}
 .fm-tier button{flex:1;height:40px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--white);font-weight:700;font-size:14px;cursor:pointer}
@@ -1169,7 +1168,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #feedback.feedrun>.topnav,#feedback.feedrun #fbRecapStats{display:none!important}
 #feedback.feedrun .scroll>div:first-child:not(#fbFeedForm){display:none}
 /* ===== ACCUEIL, 7 déc. 2026 ===== */
-#feed{--fgo-b:94px}
+#feed{--fgo-b:calc(94px + env(safe-area-inset-bottom,0px))}   /* au-dessus des onglets, zone basse du téléphone comprise */
 #feed .ftop{padding:calc(env(safe-area-inset-top,0px) + 10px) 0 0;transition:background .2s}
 #feed.attop .ftop{background:#0A0A0F;padding-bottom:8px}
 #feed .fhd{position:relative;height:44px;display:flex;align-items:center;justify-content:center}
@@ -1182,7 +1181,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #feed b.warn,#feedPanel b.warn{color:var(--vigilance)}
 #feed .fbub{display:none;gap:6px;margin-top:8px;padding:0 6px;height:104px}
 #feed.attop .fbub{display:flex}
-#feed .fcard:first-child[data-id] .fbg{top:calc(env(safe-area-inset-top,0px) + 156px);height:calc(100% - env(safe-area-inset-top,0px) - 156px)}
+#feed .fcard:first-child[data-id] .fbg{top:calc(env(safe-area-inset-top,0px) + 162px);height:calc(100% - env(safe-area-inset-top,0px) - 162px)}
 #feed.playing .fcard:first-child[data-id] .fbg{top:0;height:100%}
 #feed .fb{width:86px;gap:6px;padding:0}
 #feed .fb .rg{width:76px;height:76px;padding:3px;box-sizing:border-box}
@@ -1191,21 +1190,15 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #feed .fb .av{font-size:22px}
 #feed .fb .nm{max-width:84px;font-weight:500;font-size:12px}
 #feed .fb .plus{position:absolute;right:4px;top:52px;width:24px;height:24px;border-radius:50%;background:#fff;color:#0A0A0F;border:3px solid #0A0A0F;font:700 18px/21px Inter,sans-serif;text-align:center}
-#feed .frail{bottom:calc(var(--fgo-b) + 72px);gap:14px}
-#feed .finfo{bottom:calc(var(--fgo-b) + 72px);gap:7px}
+#feed .frail{bottom:calc(var(--fgo-b) + 2px);gap:14px}
+#feed .finfo{bottom:calc(var(--fgo-b) + 2px);gap:7px}
 #feed .fname{font-size:25px;line-height:1.15;letter-spacing:-.4px}
 #feed .fmeta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:13.5px;font-weight:600;color:#EDEFF2}
 #feed .fmeta em{font-style:normal;font-weight:700;font-size:12px;border:1px solid rgba(237,239,242,.45);border-radius:10px;padding:2px 8px}
 #feed .fmeta b{font-weight:700;color:var(--brand-fixed)}
 #feed .fmeta i{font-style:normal;font-weight:500;color:#B4B3C0}
-#feed .frail button.in .c{background:var(--brand-fixed);border-color:var(--brand-fixed);color:#06231A}
-#feed .fdraft{align-self:stretch;flex:none;display:flex;align-items:center;gap:10px;height:44px;margin-bottom:6px;padding:0 16px;border-radius:14px;background:rgba(30,33,39,.94);border:1px solid rgba(var(--brand-fixed-rgb),.5);color:#EDEFF2;font-size:14px;font-family:Inter,sans-serif;text-align:left;cursor:pointer;white-space:nowrap}
-#feed .fdraft b{font-weight:700}
-#feed .fdraft span{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#B4B3C0;font-weight:600}
-#feed .fdraft u{flex:none;margin-left:auto;text-decoration:none;color:var(--brand-fixed);font-weight:700}
-@media (max-width:359px){ #feed .fdraft{gap:7px;padding:0 11px;font-size:13px} }
-#feed.resting .fdraft,#feed.playing .fdraft,#feed.playing .frail .fadd{display:none}
-#feed .fgo{bottom:var(--fgo-b)}
+#feed .frail button.in .c{border:2px solid #EDEFF2;color:#fff}
+#feed.playing .frail .fadd{display:none}
 #feed .fck{bottom:var(--fgo-b)}
 /* Barre du bas flottante, icônes seules */
 #feed .bnav{position:absolute;left:0;right:0;bottom:0;z-index:7}
@@ -1248,9 +1241,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedPanel .ftile .bar i{height:7px;border-radius:4px;background:var(--brand-fixed)}
 #feedPanel .ftile .bar i.r{background:#EDEFF2}
 #feedPanel .fpn-link{background:none;border:0;color:#EDEFF2;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:14px 8px 6px;cursor:pointer}
-#feedPanel .fpn-i{display:flex;gap:8px;text-align:left;font-size:12.5px;line-height:1.5;color:#A8A7B8;margin-top:6px;padding-top:12px;border-top:1px solid #26292E}
-#feedPanel .fpn-i svg{flex:none;margin-top:1px}
-#feedPanel .fpn-i button{background:none;border:0;padding:0;color:#EDEFF2;font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer}
 #feedPanel .fpn-list{display:flex;flex-direction:column;gap:8px}
 #feedPanel .fpn-opt{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 16px;border-radius:14px;background:#1E2127;border:0;color:#EDEFF2;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left}
 #feedPanel .fpn-opt i{width:20px;height:20px;border-radius:50%;border:2px solid #5A5E66;box-sizing:border-box;flex:none}
@@ -1332,8 +1322,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedPanel .ftile .ck{position:absolute;right:10px;top:10px;width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #8F8E9E;font-size:18px;font-weight:700;line-height:1}
 #feedPanel .ftile.on .ck{border:0;background:var(--brand-fixed);color:#0A0A0F}
 #feedPanel .ftile .ck svg{width:15px;height:15px}
-#feedPanel .fpn-ok{width:100%;height:48px;margin-top:12px;margin-bottom:8px;border:0;border-radius:24px;background:var(--brand-fixed);color:#0A0A0F;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:16px;cursor:pointer}
-#feedPanel .ftile .manque{display:block;font-size:12px;font-weight:600;color:#EDEFF2;margin-top:6px;line-height:1.3}
 /* Objectif sur 3 jours : une cible, deux lignes, la couleur dit où on en est */
 .fobj{display:inline-flex;align-items:center;gap:9px;text-align:left;line-height:1.15}
 .fobj>span{display:flex;flex-direction:column}
@@ -1349,7 +1337,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLib .flib-new{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:5;height:50px;padding:0 20px 0 15px;border-radius:25px;border:0;background:var(--brand-fixed);color:#06231A;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #feedLib .flib-body{padding-bottom:80px}
 /* Haut de l'accueil, version B (8 déc. 2026) */
-#feed .ftop{padding:calc(env(safe-area-inset-top,0px) + 8px) 0 0}
+#feed .ftop{padding:calc(env(safe-area-inset-top,0px) + 14px) 0 0}
 #feed.attop .ftop{padding-bottom:6px}
 #feed:not(.attop):not(.playing) .ftop{background:linear-gradient(rgba(10,10,15,.8),rgba(10,10,15,.55) 55%,rgba(10,10,15,0));padding-bottom:14px}
 #feed .fhd{height:36px;justify-content:space-between;gap:10px;padding:0 16px}
@@ -1373,7 +1361,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed .fb .nm{max-width:68px}
 #feed .fb .plus{right:2px;top:38px;width:22px;height:22px;font-size:16px;line-height:18px}
 #feed .fb .bdg{right:1px;top:-2px}
-@media (max-width:359px){ #feed .fhd{padding:0 10px;gap:6px} #feed .fobj1{gap:5px} #feed .fobj1 b{font-size:15px} #feed .fobj1>span{font-size:12px} #feed .fkpi{gap:8px} }
+@media (max-width:365px){ #feed .fhd{padding:0 10px;gap:6px} #feed .fobj1{gap:5px} #feed .fobj1 b{font-size:15px} #feed .fobj1>span{font-size:12px} #feed .fkpi{gap:8px} }
 /* Repos sur l'accueil : la carte reste normale, une bulle flotte et la question se pose au-dessus du titre */
 #feed.resting .finfo{left:12px;right:12px}
 #feed.resting .fname,#feed.resting .fmeta{padding-left:8px}
@@ -1381,7 +1369,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed .frest-strip .rs-q .h{padding:0 4px;margin-bottom:8px}
 #feed .frest-strip .rs-eff button{height:48px;font-size:11px;gap:6px}
 #feed .frest-strip .rs-pain button{height:48px}
-#feed .fzz{position:absolute;right:14px;top:168px;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#feed .fzz{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 174px);z-index:20;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 #feed .fzz-m{display:none;flex-direction:column;gap:8px;width:150px}
 #feed.zzopen .fzz-m{display:flex}
 #feed.zzopen .frail{visibility:hidden}
@@ -1405,6 +1393,41 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 .fsig-s{margin-top:6px;font-size:13.5px;line-height:1.45;color:var(--gray2)}
 .fsig-go{width:100%;height:48px;margin-top:14px;border-radius:24px;border:1px solid rgba(var(--brand-fixed-rgb),.5);background:transparent;color:var(--brand-fixed);font-size:15px;font-weight:700;cursor:pointer}
 .frap-go{margin-top:10px;height:40px;padding:0 18px;border-radius:20px;border:0;background:var(--brand-fixed);color:var(--ink-on-accent);font-size:14px;font-weight:700;cursor:pointer}
+
+/* ---------- Revue sur téléphone (8 déc.) ---------- */
+/* Seul le bouton « lancer » est turquoise dans la colonne de droite. */
+#feed .frail .fgo .c{background:var(--brand-fixed);border-color:var(--brand-fixed);color:#06231A}
+#feed .frail .fgo svg{width:19px;height:19px;margin-left:3px}
+#feed .fmeta{flex-wrap:nowrap}
+#feed .fmeta em,#feed .fmeta b,#feed .fmeta .fdose{flex:none;white-space:nowrap}
+#feed .fmeta .fdose{font-weight:800;color:#fff}
+#feed .fmeta i{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#feed .fobj1 .fchev{flex:none;color:#B9BDC6}
+@media (max-width:385px){ #feed .fobj1{gap:5px} #feed .fobj1>span{font-size:13px} #feed .fkpi{gap:10px} }
+@media (max-width:365px){ #feed .fobj1{gap:4px} #feed .fobj1>span{font-size:12px} #feed .fobj1 .fci{width:17px} #feed .fobj1 .fchev{width:11px} #feed .fkpi{gap:7px} }
+@media (max-width:340px){ #feed .fobj1 .fci,#feed .fobj1 .fchev{display:none} #feed .fobj1>span{font-size:11.5px} }
+#feed .fkpi .fload{color:#EDEFF2}
+#feed .fkpi .fload.hi,#feedPanel .ftile .fload.hi{color:var(--vigilance)}
+.bnav-item .fdn{position:absolute;top:7px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#EDEFF2;color:#14171A;font:800 11px Inter,sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:none}
+:root[data-theme="light"] body.feedsolo .screen:not(#feed) .bnav .fdn{background:#14171A;color:#fff}
+.bnav > .bnav-item{position:relative}
+#feedPanel .fpn{touch-action:none}
+#feedPanel .fpn-h span b{color:var(--brand-fixed)}
+#feedPanel .fpn-h.warn span b{color:var(--vigilance)}
+#feedPanel .fpn-h .fci{flex:none;color:var(--brand-fixed)}
+#feedPanel .fpn-h.warn .fci{color:var(--vigilance)}
+#feedPanel .fpn-h span{font-weight:800}
+#feedPanel .fpn-grid{margin-top:4px;grid-template-columns:repeat(3,1fr);gap:8px}
+#feedPanel .fpn-grid.n2{grid-template-columns:1fr 1fr}
+#feedPanel button.ftile{align-items:center;justify-content:flex-end;text-align:center;min-height:0;height:112px;padding:12px 4px}
+#feedPanel .ftile .v{display:flex;align-items:baseline;justify-content:center;gap:3px;font-size:24px;white-space:nowrap}
+#feedPanel .ftile .v small{font-size:17px}
+#feedPanel .ftile .l{font-size:12px;white-space:nowrap}
+#feedPanel .ftile .ck{width:22px;height:22px;right:8px;top:8px;font-size:15px}
+#feedPanel .fpn-f{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+#feedPanel .fpn-obj{background:none;border:0;padding:6px 2px;color:#EDEFF2;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#feedPanel .fpn-q{background:none;border:0;padding:6px;color:#A8A7B8;display:flex;cursor:pointer}
+#feedPanel .fpn-x{text-align:left;font-size:12.5px;line-height:1.5;color:#A8A7B8;margin-top:6px;padding-top:10px;border-top:1px solid #26292E}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -1417,29 +1440,10 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 :is(#feedSetup,#flSetup) .fs-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center 30%}
 :is(#feedSetup,#flSetup) .fs-video.port{height:340px}
 :is(#feedSetup,#flSetup) .fs-video.port .fs-media{object-fit:contain}
-:is(#feedSetup,#flSetup) .fs-tabs{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;padding:4px;border-radius:22px;background:rgba(10,10,15,.72);z-index:2}
-:is(#feedSetup,#flSetup) .fs-tabs button{height:34px;padding:0 14px;border-radius:17px;border:0;background:none;color:#EDEFF2;font-size:13px;font-weight:700;cursor:pointer}
-:is(#feedSetup,#flSetup) .fs-tabs button.on{background:#EDEFF2;color:#0A0A0F}
-:is(#feedSetup,#flSetup) .fs-soon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--gray2);font-size:13.5px}
-:is(#feedSetup,#flSetup) .fs-soon b{color:var(--white);font-size:16px}
-:is(#feedSetup,#flSetup) .fs-fiche{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--bg2);border:1px solid var(--border);font-size:14.5px;line-height:1.4;color:var(--white)}
-:is(#feedSetup,#flSetup) .fs-fiche span{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--brand-fixed);margin-bottom:2px}
-:is(#feedSetup,#flSetup) .fs-again{margin-top:10px;background:none;border:0;padding:4px 0;color:var(--gray2);font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer}
-:is(#feedSetup,#flSetup) .fs-h{font-family:var(--font-head);font-weight:800;font-size:22px;letter-spacing:-.4px;color:var(--white);margin:16px 0 10px}
-:is(#feedSetup,#flSetup) .fs-rows{display:flex;flex-direction:column;gap:8px}
-:is(#feedSetup,#flSetup) .fs-row{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:16px;background:var(--bg2);border:1px solid var(--border);color:var(--white);text-align:left;cursor:pointer;width:100%;flex:none}
-:is(#feedSetup,#flSetup) .fs-row.next{border-color:var(--brand-fixed)}
-:is(#feedSetup,#flSetup) .fs-row.fs-res{padding:0 10px 0 0;cursor:default}
-:is(#feedSetup,#flSetup) .fs-tog{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:11px 0 11px 14px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font-family:inherit}
 :is(#feedSetup,#flSetup) .fs-stp{display:flex;gap:8px;flex:none}
 :is(#feedSetup,#flSetup) .fs-stp button{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--white);font-size:20px;font-weight:600;cursor:pointer;padding:0}
 :is(#feedSetup,#flSetup) .fs-stp button:disabled{opacity:.3;cursor:default}
-:is(#feedSetup,#flSetup) .fs-ring{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;border:2px solid var(--gray)}
-:is(#feedSetup,#flSetup) .fs-row.on .fs-ring{background:var(--brand-fixed);border-color:var(--brand-fixed);color:var(--ink-on-accent)}
-:is(#feedSetup,#flSetup) .fs-row b{display:block;font-size:15px;font-weight:600}
-:is(#feedSetup,#flSetup) .fs-row span.s{display:block;font-size:12.5px;color:var(--gray);margin-top:1px}
 :is(#feedSetup,#flSetup) .fs-foot{flex:none;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:10px;align-items:center}
-:is(#feedSetup,#flSetup) .fs-note{font-size:12.5px;color:var(--gray2);text-align:center}
 :is(#feedSetup,#flSetup) .fs-go{width:100%;height:56px;border-radius:28px;background:var(--orange);border:0;color:var(--ink-on-accent);font-family:var(--font-head);font-weight:800;font-size:17px;cursor:pointer}
 
 /* ===== LIVE PAYSAGE : scène de 390 px de haut, mise à l'échelle et tournée par feedLiveLayout() =====
@@ -1479,12 +1483,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLive .fl-dots i{width:13px;height:13px;border-radius:50%;box-sizing:border-box;border:2px solid #6E727A}
 #feedLive .fl-dots i.on{border:0;background:var(--brand-fixed)}
 #feedLive .fr-n{position:absolute;left:0;right:0;top:-34px;text-align:center;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:168px;line-height:1;letter-spacing:-6px;font-variant-numeric:tabular-nums}
-#feedLive .fr-seg,#feedLive .fr-bar{position:absolute;left:40px;right:40px;top:138px;height:14px}
-#feedLive .fr-seg{display:flex;gap:5px}
-#feedLive .fr-seg i{flex:1;border-radius:7px;background:#2A2E35}
-#feedLive .fr-seg i.on{background:var(--brand-fixed)}
-#feedLive .fr-bar{border-radius:7px;background:#2A2E35;overflow:hidden}
-#feedLive .fr-bar i{display:block;height:100%;background:var(--brand-fixed)}
 #feedLive .fl-cue{position:absolute;left:0;bottom:32px;max-width:calc(100% - 86px);min-height:56px;box-sizing:border-box;padding:8px 22px;border-radius:28px;background:rgba(237,239,242,.08);border:1px solid rgba(237,239,242,.2);display:flex;align-items:center;font-size:17px;line-height:1.25;font-weight:600}
 #feedLive .fl-pause{position:absolute;right:0;bottom:32px;width:68px;height:68px;border-radius:50%;background:rgba(237,239,242,.12);border:1px solid rgba(237,239,242,.28);color:#EDEFF2;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 /* Écran chronométré allégé (7 déc. 2026) : vidéo bord à bord, icônes, conseil écrit sans cadre */
@@ -1682,15 +1680,10 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLive .fl-setup{--bg2:#14171A;--bg3:#1D2126;--border:#26292E;--white:#EDEFF2;--gray:#A8A7B8;--gray2:#A8A7B8}
 #feedLive #flSetup .fs-video{position:absolute;inset:0;height:auto;border-radius:0}
 #feedLive #flSetup .fs-media{object-fit:cover}
-#feedLive #flSetup .fs-tabs{left:50%;transform:translateX(-50%);white-space:nowrap}
 #feedLive #flSetup .fs-back{position:absolute;left:10px;top:10px;z-index:3;background:rgba(10,10,15,.7)}
 #feedLive #flSetup #fsVoice{left:auto;right:10px}
 #feedLive .ls-col{position:absolute;left:290px;right:26px;top:32px;bottom:32px;display:flex;flex-direction:column;gap:6px}
-#feedLive #flSetup .fs-title{text-align:left;font-size:13.5px;line-height:18px;flex:none}
-#feedLive #flSetup .fs-rows{gap:6px;min-height:0;overflow-y:auto;flex:0 1 auto}
-#feedLive #flSetup .fs-row{padding-top:7px;padding-bottom:7px;min-height:50px}
-#feedLive #flSetup .fs-row.fs-res{padding:0 10px 0 0}
-#feedLive #flSetup .fs-tog{padding-top:7px;padding-bottom:7px}
+#feedLive #flSetup .fs-title{text-align:left;font-size:18px;line-height:24px;flex:none}
 #feedLive #flSetup .fs-stp button{width:38px;height:38px}
 #feedLive #flSetup .fs-dur{margin:0;flex:none}
 #feedLive #flSetup .fs-go{margin-top:auto;height:52px;flex:none}
@@ -1704,6 +1697,55 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLive .fm-ring>div{width:182px;height:182px;border-radius:50%;background:#0A0A0F;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #feedLive .fm-ring b{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 #feedLive .fm-ring small{font-size:16px;color:#A8A7B8;margin-top:8px}
+/* Installe-toi : deux onglets, du texte (8 déc.) */
+:is(#feedSetup,#flSetup) .fs-title{font-family:var(--font-head);font-size:17px;font-weight:800;color:var(--white)}
+:is(#feedSetup,#flSetup) .fs-seg{display:flex;gap:4px;padding:4px;margin-top:14px;border-radius:24px;background:var(--bg2);border:1px solid var(--border);flex:none}
+:is(#feedSetup,#flSetup) .fs-seg button{flex:1;height:38px;border-radius:19px;border:0;background:none;color:var(--gray2);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+:is(#feedSetup,#flSetup) .fs-seg button.on{background:var(--white);color:var(--bg)}
+:is(#feedSetup,#flSetup) .fs-txt{padding:18px 4px 0;color:var(--white)}
+:is(#feedSetup,#flSetup) .fs-geste{margin:0;font-size:19px;line-height:1.4;font-weight:600}
+:is(#feedSetup,#flSetup) .fs-att{display:flex;gap:10px;margin:16px 0 0;font-size:15px;line-height:1.4;color:var(--gray2)}
+:is(#feedSetup,#flSetup) .fs-att svg{flex:none;margin-top:1px}
+:is(#feedSetup,#flSetup) .fs-same{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;font-weight:700;color:var(--brand-fixed)}
+:is(#feedSetup,#flSetup) .fs-list{list-style:none;margin:0;padding:0}
+:is(#feedSetup,#flSetup) .fs-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-top:1px solid var(--border)}
+:is(#feedSetup,#flSetup) .fs-list li:first-child{border-top:0}
+:is(#feedSetup,#flSetup) .fs-list b{display:block;font-size:15.5px;font-weight:700}
+:is(#feedSetup,#flSetup) .fs-list small{display:block;font-size:13px;color:var(--gray2);margin-top:2px}
+#feedLive .fl-setup{--bg:#0A0A0F}
+#feedLive #flSetup .fs-seg{margin:6px 0 0}
+#feedLive #flSetup .fs-seg button{height:34px}
+#feedLive #flSetup .fs-txt{flex:1;min-height:0;overflow-y:auto;padding:12px 4px 0}
+#feedLive #flSetup .fs-geste{font-size:18px}
+/* À l'horizontale : les quatre lignes sur deux colonnes, durée et bouton sur la même ligne */
+#feedLive .ls-col{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:10px}
+#feedLive .ls-col > .fs-title,#feedLive .ls-col > .fs-seg,#feedLive .ls-col > .fs-txt{grid-column:1/-1}
+#feedLive #flSetup .fs-list{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+#feedLive #flSetup .fs-list li{min-height:56px}
+#feedLive #flSetup .fs-list li:nth-child(2){border-top:0}
+#feedLive #flSetup .fs-dur{width:auto;gap:6px;align-self:end}
+#feedLive #flSetup .fs-dur button{flex:none;width:58px;height:52px;border-radius:26px}
+#feedLive #flSetup .fs-go{margin:0;align-self:end}
+#feedLive #flSetup .fs-dur:empty + .fs-go{grid-column:1/-1}
+/* La voix, en direct et à la pause */
+#feedLive .fl-son{position:absolute;left:0;bottom:32px;width:68px;height:68px;border-radius:50%;background:none;border:0;color:#EDEFF2;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:6}
+#feedLive .fl-son svg{width:28px;height:28px}
+#feedLive .fl-main:has(#flRest.show) .fl-son{display:none}
+#feedLive .fl-stage.cam .fl-son{left:14px}
+#feedLive.camon .fl-main.gz .fl-cue{left:92px}
+#feedLive .fl-stage.mob .fl-son{left:-8px}
+/* Aux répétitions, l'objectif garde sa place en haut à droite */
+#feedLive .fl-main.gz.reps .fl-title{right:112px}
+/* « Changer d'exercice » : la carte de l'accueil, tournée */
+#feedLive .lf-top{left:290px;right:112px;top:auto;bottom:32px}
+#feedLive .lf-meta i{font-style:normal;font-weight:500;color:#B4B3C0}
+#feedLive .lf-meta .fdose{color:#EDEFF2}
+#feedLive .lf-acts{left:auto;right:26px;bottom:32px;flex-direction:column;gap:12px}
+#feedLive .lf-ic{width:58px;height:58px}
+#feedLive .lf-ic.on,#feedLive .lf-ic.in{background:rgba(237,239,242,.1);border:2px solid #EDEFF2;color:#fff}
+#feedLive .lf-go{flex:none;width:64px;height:64px;padding:0;border-radius:50%}
+#feedLive .lf-go svg{width:24px;height:24px;margin-left:4px}
+#feedLive .lf-zz{right:auto;left:290px;top:32px}
 </style>
 
 </head>
@@ -2849,11 +2891,10 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
   </div>
   <div class="fs-scroll" id="fsScroll">
     <div class="fs-video" id="fsVideo"></div>
-    <div id="fsFiche"></div>
-    <div class="fs-h">Installe-toi</div>
-    <div class="fs-rows" id="fsRows"></div>
+    <div class="fs-seg" id="fsTabs"></div>
+    <div class="fs-txt" id="fsTxt"></div>
   </div>
-  <div class="fs-foot"><div class="fs-dur" id="fsDur"></div><div class="fs-note" id="fsNote"></div><button class="fs-go" id="fsGo" onclick="feedSetupGo()">Je suis prêt</button></div>
+  <div class="fs-foot"><div class="fs-dur" id="fsDur"></div><button class="fs-go" id="fsGo" onclick="feedSetupGo()">Je suis prêt</button></div>
 </div>
 
 <!-- ================= LIVE PAYSAGE ================= -->
@@ -2868,6 +2909,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
       <div class="fl-center" id="flCenter"></div>
       <div class="fl-cue" id="flCue"></div>
       <button class="fl-pause" onclick="feedLiveAskStop()" aria-label="Pause"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1.5"/><rect x="14" y="4" width="4.5" height="16" rx="1.5"/></svg></button>
+      <button class="fl-son" id="flSon" onclick="feedToggleVoice()"></button>
       <div class="fl-ov" id="flCount"><div class="fl-cn" id="flCn">3</div><div class="fl-cl" id="flCl"></div><button class="fl-rot" onclick="feedLiveFlip()" aria-label="Retourner l’écran"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg></button></div>
       <div class="fl-ov fl-pz" id="flPause"></div>
       <div class="fl-ov fl-rest" id="flRest"></div>
@@ -26311,7 +26353,9 @@ function feedScore(ex, done){
   s-=(P[ex.id]||0)*2.5;
   s-=(done[ex.id]||0)*1.2;
   if(feedPrefs.kept.includes(ex.id)) s+=0.6;
-  if(feedPrefs.onb && (EXO_MEDIA[ex.id]||{}).video) s+=3;   // prototype : à choix égal, l'exercice filmé d'abord
+  const z7=feedZones7();   // une zone pas travaillée depuis 7 jours passe devant, sans le dire
+  if(z7.n && z7.manque.some(g=>g[3].includes((ex.zones||[])[0]))) s+=1.2;
+  if(feedPrefs.onb && feedFilme(ex.id)) s+=3;   // prototype : à choix égal, l'exercice filmé d'abord
   if(!onbNiveauOk(ex)) s-=20;   // habitude : ces exercices viennent après les autres
   if(feedLastEx){ if(feedSameSetup(ex,feedLastEx)) s+=1.4; if(ex.id===feedLastEx.id) s-=3; }
   return s;
@@ -26324,6 +26368,7 @@ function feedBuild(n){
   for(let i=feedQueue.length-1;i>=0;i--){ const p=feedPosMap[feedQueue[i]]; if(!p) break; if(!run) pos=p; if(p!==pos) break; run++; }
   const take=(ex,p)=>{ left.splice(left.indexOf(ex),1); out.push(ex.id); feedPosMap[ex.id]=p; if(p===pos) run++; else { pos=p; run=1; } };
   if(!feedQueue.length && !feedPrefs.onb){ const sb=left.find(e=>e.id==='EX-S01' && onbNiveauOk(e)); if(sb) take(sb,onbPosFor(sb,P[0])); }   // prototype : la seule vidéo réelle ouvre le feed
+  const vid=id=>(EXO_MEDIA[id]||{}).video;
   while(out.length<n && left.length){
     const rang=feedQueue.length+out.length, want = rang%6===5 ? 'Mobilité' : dose[rang%dose.length];   // une carte de mobilité sur six
     let k=Math.max(0,P.indexOf(pos)); if(run>=3) k=(k+1)%P.length;
@@ -26331,10 +26376,11 @@ function feedBuild(n){
     const p=order.find(q=>left.some(e=>onbSupports(e,q) && onbNiveauOk(e))) || order.find(q=>left.some(e=>onbSupports(e,q))) || P[0];
     let c=left.filter(e=>onbSupports(e,p)); if(!c.length) c=left;
     const nv=c.filter(onbNiveauOk); if(nv.length) c=nv;
-    take(c.find(e=>e.type===want) || c.find(e=>e.type!=='Mobilité') || c[0], p);
+    const avant=vid(out.length ? out[out.length-1] : feedQueue[feedQueue.length-1]), neuf=e=>vid(e.id)!==avant;   // pas deux fois la même vidéo de suite
+    take(c.find(e=>e.type===want && neuf(e)) || c.find(e=>e.type===want) || c.find(e=>e.type!=='Mobilité' && neuf(e)) || c.find(e=>e.type!=='Mobilité') || c[0], p);
   }
   // À l'arrivée, une vraie vidéo : le premier exercice filmé passe en tête.
-  const filme=id=>!!(EXO_MEDIA[id]||{}).video;
+  const filme=feedFilme;
   if(!feedQueue.length && out.length && !filme(out[0])){
     let id=out.find(filme);
     if(!id){ const f=left.filter(e=>filme(e.id)), x=f.find(onbNiveauOk)||f[0]; if(x){ id=x.id; feedPosMap[id]=onbPosFor(x,P[0]); } }
@@ -26566,7 +26612,7 @@ function feedProgHomeHtml(){
   const m7=offs.map(feedDayMin), tot7=m7.reduce((a,b)=>a+b,0);
   const big=(v,u)=>'<div style="font-family:var(--font-head);font-weight:800;font-size:16px;color:var(--white)">'+v+'<span style="font-weight:600;font-size:13px;color:var(--gray2)"> '+u+'</span></div>';
   h+=card(H(FT('Tes 7 derniers jours','Your last 7 days'),big(tot7,'min'))+bars7(m7,i=>i>=6-o7.jour)
-    +'<div style="font-size:12.5px;color:var(--gray);margin-top:10px">'+(o7.held ? FT('Objectif tenu : ','Goal met: ')+o7.done+' min' : o7.done+FT(' sur ',' of ')+o7.goal+' min '+feedEcheance(o7))+'</div>');
+    +'<div style="font-size:12.5px;color:var(--gray);margin-top:10px">'+(o7.held ? FT('Objectif tenu : ','Goal met: ')+o7.done+' min' : FT('Encore ','')+o7.left+' min'+FT(' ',' left ')+feedQuand(o7))+'</div>');
   if(feedProfil().calories!==false){
     const k7=offs.map(feedDayKcal), totk=k7.reduce((a,b)=>a+b,0);
     h+=card(H(FT('Calories','Calories'),big('≈ '+totk,'kcal'))+bars7(k7,i=>i===6)+'<div style="font-size:12.5px;color:var(--gray);margin-top:10px">'+FT('Sur 7 jours. Une estimation, à 20 à 30 % près.','Over 7 days. An estimate, give or take 20 to 30%.')+'</div>');
@@ -26954,7 +27000,7 @@ function feedBilanOpen(fromBanner){
   if(!fromBanner){ feedPrefs.lastBilan={ts:Date.now(), sets:sets.map(s=>Object.assign({},s))}; feedSave(); window._feedBilanLive=true; } else window._feedBilanLive=false;
   const pl=(n,a,b)=>n+' '+(n>1?b:a);
   let h='<div class="fbl-hero"><div class="fbl-ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 12.6l4.2 4.2 8.6-9.4"/></svg></div><div class="fbl-h">'+FT('Séance faite','Session done')+'</div>'
-    +'<div class="fbl-s">'+(sm.n>1 ? sm.n+FT(' exercices enchaînés · ',' exercises chained · ') : sm.nom+' · ')+sm.min+' '+FT(sm.min>1?'minutes':'minute',sm.min>1?'minutes':'minute')+'<br>'+(function(){ const o=feedObjectif(); return o.held ? FT('Objectif tenu : ','Goal met: ')+o.done+' min' : o.done+FT(' sur ',' of ')+o.goal+' minutes '+feedEcheance(o); })()+'</div></div>';
+    +'<div class="fbl-s">'+(sm.n>1 ? sm.n+FT(' exercices enchaînés · ',' exercises chained · ') : sm.nom+' · ')+sm.min+' '+FT(sm.min>1?'minutes':'minute',sm.min>1?'minutes':'minute')+'<br>'+(function(){ const o=feedObjectif(); return o.held ? FT('Objectif tenu : ','Goal met: ')+o.done+' min' : FT('Encore ','')+o.left+' min'+FT(' ',' left ')+feedQuand(o); })()+'</div></div>';
   const kpi=[]; if(pr.calories) kpi.push(['≈ '+feedKcal(sets), FT('calories, estimation','calories, estimate')]);
   kpi.push([sm.charge, FT('charge de la séance','session load')]);
   const gestes=sets.filter(s=>!s.mob);   // la mobilité n'a ni intensité ni cadence à juger
@@ -27194,6 +27240,8 @@ const FEED_FICHE={
 /* Shadow boxing : la version 4K pesait 28 Mo et la photo d'attente montrait une autre personne. */
 EXO_MEDIA['EX-S01']={photo:'shadow-feed-net.jpg', video:'shadow-feed-net.mp4', port:true};
 ['EX-E03','EX-E11','EX-E12','EX-E15','EX-E18'].forEach(id=>{ EXO_MEDIA[id]={photo:id+'-net.jpg', video:id+'-net.mp4', port:true}; });
+/* Filmé pour de vrai : sa propre vidéo (pas celle empruntée à un voisin, cf. catalogue). */
+function feedFilme(id){ const m=EXO_MEDIA[id]; return !!(m && m.video && !m.pretee); }
 /* Une série chronométrée : 30, 45 ou 60 s. Proposée selon l'habitude, gardée par exercice. */
 const FEED_DUREES=[30,45,60];
 function feedSecDefaut(){
@@ -27294,14 +27342,10 @@ function feedEcheance(o){
   return FT('d’ici '+feedJourNom(o.start+2),'by '+feedJourNom(o.start+2));
 }
 const FEED_CIBLE_ICO='<svg class="fci" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
-function feedObjTitle(o){
-  let cls='ok', t, s;
-  if(o.held){ t=FT('Objectif tenu','Goal met'); const n=o.restants===1 ? FT('demain','tomorrow') : feedJourNom(o.start+3); s=FT('on repart '+n,'fresh start '+n); }
-  else if(o.dayOk){ t=FT('C’est bon pour aujourd’hui','Done for today'); s=FT('reste '+o.left+' min '+feedEcheance(o), o.left+' min left '+feedEcheance(o)); }
-  else { if(o.retard) cls='warn'; t=o.left+' min '+feedEcheance(o);
-    s=o.restants===1 ? FT('dernier jour','last day') : FT('environ '+o.today+' aujourd’hui','about '+o.today+' today'); }
-  return '<span class="fobj '+cls+'">'+FEED_CIBLE_ICO+'<span><b class="'+cls+'">'+t+'</b><small>'+s+'</small></span></span>';
-}
+/* « Encore 27 min en 2 jours » : le verbe dit que c'est à faire, pas déjà fait. */
+function feedQuand(o){ return o.restants===1 ? FT('ce soir','tonight') : FT('en '+o.restants+' jours','in '+o.restants+' days'); }
+function feedRepart(o){ const n=o.restants===1 ? FT('demain','tomorrow') : feedJourNom(o.start+3); return FT('on repart '+n,'fresh start '+n); }
+const FEED_CHEVRON='<svg class="fchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 /* Régularité : fenêtres tenues d'affilée. La fenêtre en cours ne casse rien tant qu'elle n'est pas finie. */
 function feedRythme(){
   const f=feedFenetres(); let cur=0, best=0;
@@ -27321,10 +27365,9 @@ const FEED_INFO_ICO='<svg class="fi" width="17" height="17" viewBox="0 0 24 24" 
    dit où arriver ce soir ; le détail écrit est dans le volet, au toucher. */
 function feedWeekChipHtml(){
   const o=feedObjectif(), cls=o.retard?'warn':'ok';
-  let b, t;
-  if(o.held){ const n=o.restants===1 ? FT('demain','tomorrow') : feedJourNom(o.start+3); b=FT('Tenu','Done'); t=FT('on repart '+n,'fresh start '+n); }
-  else { b=o.left+' min'; t=feedEcheance(o); }
-  return '<span class="fobj1 '+cls+'">'+FEED_CIBLE_ICO+'<b class="'+cls+'">'+b+'</b><span>'+t+'</span></span>';
+  const pre=o.held ? '' : '<span>'+FT('Encore','Still')+'</span>';
+  const b=o.held ? FT('Tenu','Done') : o.left+' min', t=o.held ? feedRepart(o) : feedQuand(o);
+  return '<span class="fobj1 '+cls+'">'+FEED_CIBLE_ICO+pre+'<b class="'+cls+'">'+b+'</b><span>'+t+'</span>'+FEED_CHEVRON+'</span>';
 }
 function feedBarre(){
   const hd=document.querySelector('#feed .fhd'); if(!hd) return;
@@ -27334,8 +27377,8 @@ function feedBarre(){
   el.className='fgobj '+(o.retard?'warn':'ok');
   el.style.visibility=feedProfil().showWeek===false?'hidden':'';
   el.innerHTML='<s style="width:'+pct(o.done)+'%"></s>'+(!o.held && o.cible<o.goal ? '<i style="left:'+pct(o.cible)+'%"></i>' : '');
-  const w=document.querySelector('#feed .fweek'), d=document.createElement('div'); d.innerHTML=feedObjTitle(o);
-  if(w) w.setAttribute('aria-label',d.querySelector('b').textContent+', '+d.querySelector('small').textContent+'. '+FT('Voir mes chiffres et mon objectif','See my figures and goal'));
+  const w=document.querySelector('#feed .fweek');
+  if(w) w.setAttribute('aria-label',(o.held ? FT('Objectif tenu, ','Goal met, ')+feedRepart(o) : FT('Encore ','Still ')+o.left+' min '+feedQuand(o))+'. '+FT('Voir mes chiffres et mon objectif','See my figures and goal'));
 }
 function feedRefreshChips(){
   const on=feedProfil().showWeek!==false;
@@ -27345,14 +27388,25 @@ function feedRefreshChips(){
   if(document.getElementById('feedPanel')) feedPanelRender();
 }
 const FEED_KI=d=>'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
-function feedKpiHtml(k){
-  const S=(ico,v,u,lab)=>'<span class="k" role="img" aria-label="'+lab+'">'+ico+'<b>'+v+'</b>'+(u?'<i>'+u+'</i>':'')+'</span>';
-  if(k==='kcal'){ const n=feedDayKcal(0); return n ? S(FEED_KI('<path d="M12 3c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 .9-3.3 2-4.3 0 1.6.8 2.4 1.7 2.6C9.8 8.5 10.4 5.5 12 3Z"/>'),n,'',FT('Environ '+n+' kcal aujourd’hui','About '+n+' kcal today')) : ''; }
-  if(k==='days'){ const j=feedRythme().current, d=feedDuree(j); return j ? S(FEED_KI('<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M8.5 13.5l2.4 2.4 4.6-4.6"/>'),d.n,d.c,feedTenuTxt(j)) : ''; }
-  if(k==='reps'){ const n=feedRepsDay(); return n ? S(FEED_KI('<path d="M5 11a7 7 0 0 1 12-4.5L19 9M19 4v5h-5M19 13a7 7 0 0 1-12 4.5L5 15M5 20v-5h5"/>'),n,'',n+' '+feedTileName(k)) : ''; }
-  const z=feedZones7(); return z.n ? S(FEED_KI('<circle cx="12" cy="5" r="2.2"/><path d="M5.5 9.5h13M12 9.5v5M12 14.5 8.5 21M12 14.5 15.5 21"/>'),z.n+'/'+z.total,'',z.n+FT(' zones sur ',' areas of ')+z.total) : '';
+const FEED_FLAMME='<path d="M12 3c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 .9-3.3 2-4.3 0 1.6.8 2.4 1.7 2.6C9.8 8.5 10.4 5.5 12 3Z"/>';
+/* Sur 7 jours : sur la seule journée, le chiffre serait à zéro chaque matin. */
+function feedKcal7(){ let n=0; for(let o=0;o<7;o++) n+=feedDayKcal(o); return n; }
+/* La charge en un mot, tirée du même signal que « On allège ? ». Aucun ratio affiché. */
+function feedCharge(){
+  const l=getFatigueSignal().level;
+  return l==='low' ? {n:1,t:FT('légère','light')} : l==='normal' ? {n:2,t:FT('soutenue','steady')} : l==='high' ? {n:3,t:FT('forte','heavy')} : null;
 }
-/* Six grandes zones, d'après les exercices faits sur 7 jours. « Corps entier » compte pour jambes et abdos. */
+function feedChargeIco(n,w){
+  const bar=(x,y,h,i)=>'<rect x="'+x+'" y="'+y+'" width="10" height="'+h+'" rx="3" fill="currentColor"'+(i>n?' opacity=".28"':'')+'/>';
+  return '<svg class="fload'+(n===3?' hi':'')+'" width="'+w+'" height="'+Math.round(w*34/44)+'" viewBox="0 0 44 34" aria-hidden="true">'+bar(1,20,12,1)+bar(17,11,21,2)+bar(33,2,30,3)+'</svg>';
+}
+function feedKpiHtml(k){
+  const S=(ico,v,u,lab)=>'<span class="k" role="img" aria-label="'+lab+'">'+ico+(v!==''?'<b>'+v+'</b>':'')+(u?'<i>'+u+'</i>':'')+'</span>';
+  if(k==='days'){ const j=feedRythme().current, d=feedDuree(j); return j ? S(FEED_KI('<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M8.5 13.5l2.4 2.4 4.6-4.6"/>'),d.n,d.c,feedTenuTxt(j)) : ''; }
+  if(k==='kcal'){ const n=feedKcal7(); return n ? S(FEED_KI(FEED_FLAMME),n,'',FT('Environ '+n+' kcal sur 7 jours','About '+n+' kcal over 7 days')) : ''; }
+  const c=feedCharge(); return c ? S(feedChargeIco(c.n,18),'','',FT('Charge '+c.t+' sur 7 jours',c.t+' load over 7 days')) : '';
+}
+/* Six grandes zones, d'après les exercices faits sur 7 jours : plus affichées, le fil s'en sert (feedScore). « Corps entier » compte pour jambes et abdos. */
 const FEED_GROUPES=[['jambes','Jambes','Legs',['Jambes','Quadriceps','Ischio-jambiers','Adducteurs','Fessiers','Fléchisseurs hanche','Corps entier']],
   ['dos','Dos','Back',['Dos','Grands dorsaux','Rhomboïdes','Trapèzes']], ['pecs','Pectoraux','Chest',['Pectoraux']],
   ['epaules','Épaules','Shoulders',['Épaules','Deltoïdes','Deltoïdes avant','Rotateurs']], ['bras','Bras','Arms',['Bras','Biceps','Triceps','Avant-bras']],
@@ -27360,10 +27414,9 @@ const FEED_GROUPES=[['jambes','Jambes','Legs',['Jambes','Quadriceps','Ischio-jam
 function feedZones7(){
   const vues=new Set();
   for(let o=0;o<7;o++) feedDayEntries(o).forEach(h=>(h.exoIds||[]).forEach(id=>{ const e=feedExById(id); (e&&e.zones||[]).forEach(z=>vues.add(z)); }));
-  const manque=FEED_GROUPES.filter(g=>!g[3].some(z=>vues.has(z))).map(g=>FT(g[1],g[2]).toLowerCase());
+  const manque=FEED_GROUPES.filter(g=>!g[3].some(z=>vues.has(z)));
   return {n:FEED_GROUPES.length-manque.length, total:FEED_GROUPES.length, manque};
 }
-function feedRepsDay(){ return Math.round(feedDayEntries(0).reduce((a,h)=>a+(h.reps||0),0)); }
 function feedKpiLine(){
   const hd=document.querySelector('#feed .fhd'); if(!hd) return;
   let el=document.getElementById('fkpi');
@@ -27373,29 +27426,44 @@ function feedKpiLine(){
 }
 
 /* ---------- Le panneau : les chiffres au choix, l'explication, l'objectif ---------- */
-let feedPanelMode='tiles';
-const FEED_TILES=['kcal','days','reps','zones'];
-/* Deux chiffres au plus sur l'accueil : le troisième choisi remplace le plus ancien. */
-function feedTilesChoix(){ return (feedPrefs.home||[]).filter(k=>FEED_TILES.includes(k)).slice(-2); }
+let feedPanelMode='tiles', feedPanelAide=false;
+const FEED_TILES=['days','kcal','load'];
+/* Deux chiffres au plus sur l'accueil : le troisième choisi remplace le plus ancien.
+   Par défaut : l'objectif tenu et les kcal (appliqué une fois aux choix faits avant le 8 déc.). */
+function feedTilesChoix(){
+  if(feedPrefs.homeV!==2){ feedPrefs.home=['days','kcal']; feedPrefs.homeV=2; feedSave(); }
+  return (feedPrefs.home||[]).filter(k=>FEED_TILES.includes(k)).slice(-2);
+}
 function feedTilesOn(){ const c=feedTilesChoix(); return FEED_TILES.filter(k=>c.includes(k)); }
-function feedTileName(k){ return k==='kcal'?FT('kcal aujourd’hui','kcal today'):k==='days'?FT('objectif tenu','goal held'):k==='reps'?FT('répétitions aujourd’hui','reps today'):FT('zones sur 7 jours','areas over 7 days'); }
 function feedTileHtml(k){
   const on=feedTilesOn().includes(k);
-  const T=(v,l,x)=>'<button class="ftile '+(on?'on':'off')+'" aria-pressed="'+on+'" onclick="feedTileToggle(\''+k+'\')"><span class="ck">'+(on?FEED_CHECK:'+')+'</span><span class="v">'+v+'</span><span class="l">'+l+'</span>'+(x||'')+'</button>';
-  if(k==='kcal') return T('≈ '+feedDayKcal(0),feedTileName(k));
-  if(k==='days'){ const d=feedDuree(feedRythme().current); return T(d.n+'<small> '+d.c+'</small>',feedTileName(k)); }
-  if(k==='reps') return T(feedRepsDay(),feedTileName(k));
-  const z=feedZones7(), m=z.manque.length>2 ? z.manque.slice(0,2).join(', ')+'…' : z.manque.join(', ');
-  return T(z.n+'<small> / '+z.total+'</small>',feedTileName(k),'<span class="manque">'+(z.manque.length?FT('Il manque : ','Missing: ')+m:FT('Tout y est','All covered'))+'</span>');
+  const T=(v,l)=>'<button class="ftile '+(on?'on':'off')+'" aria-pressed="'+on+'" onclick="feedTileToggle(\''+k+'\')"><span class="ck">'+(on?FEED_CHECK:'+')+'</span><span class="v">'+v+'</span><span class="l">'+l+'</span></button>';
+  if(k==='days'){ const d=feedDuree(feedRythme().current); return T(d.n+'<small> '+d.c+'</small>',FT('tenu','held')); }
+  if(k==='kcal') return T('≈ '+feedKcal7(),FT('kcal · 7 j','kcal · 7 d'));
+  const c=feedCharge(); return T(c ? feedChargeIco(c.n,36) : '–', c ? FT('charge '+c.t,c.t+' load') : FT('charge','load'));
 }
 function feedOpenWeek(){
   const scr=document.getElementById('feed'); if(!scr) return;
   if(document.getElementById('feedPanel')){ feedPanelClose(); return; }
   const o=document.createElement('div'); o.id='feedPanel'; o.innerHTML='<div class="fpn-bg" onclick="feedPanelClose()"></div><div class="fpn" id="feedPanelBody"></div>';
-  scr.appendChild(o); feedPanelMode='tiles'; feedPanelRender();
+  scr.appendChild(o); feedPanelMode='tiles'; feedPanelAide=false; feedPanelRender(); feedPanelGlisse(document.getElementById('feedPanelBody'));
 }
 function feedPanelClose(){ const p=document.getElementById('feedPanel'); if(p) p.remove(); }
 function feedPanelSet(m){ feedPanelMode=m; feedPanelRender(); }
+function feedPanelInfo(){ feedPanelAide=!feedPanelAide; feedPanelRender(); }
+/* Le volet se referme en le poussant vers le haut. */
+function feedPanelGlisse(el){
+  let y0=null, dy=0, pris=false;
+  const fin=()=>{ if(y0===null) return; const ferme=dy<-50; y0=null;
+    el.style.transition='transform .18s'; el.style.transform=ferme?'translateY(-105%)':'';
+    if(ferme) setTimeout(feedPanelClose,180); };
+  el.addEventListener('pointerdown',e=>{ y0=e.clientY; dy=0; pris=false; el.style.transition=''; });
+  el.addEventListener('pointermove',e=>{ if(y0===null) return; dy=Math.min(0,e.clientY-y0);
+    if(!pris && dy<-8){ pris=true; try{ el.setPointerCapture(e.pointerId); }catch(x){} }
+    if(pris) el.style.transform='translateY('+dy+'px)'; });
+  el.addEventListener('pointerup',fin); el.addEventListener('pointercancel',fin);
+  el.addEventListener('click',e=>{ if(pris){ e.stopPropagation(); e.preventDefault(); pris=false; } },true);
+}
 function feedTileToggle(k){
   const c=feedTilesChoix();
   feedPrefs.home = c.includes(k) ? c.filter(x=>x!==k) : c.concat(k).slice(-2); feedSave(); feedKpiLine(); feedPanelRender();
@@ -27404,20 +27472,21 @@ function feedSetGoal(t){ const o=feedObjectif(); if(t!==feedPrefs.goal3){ feedPr
 function feedPanelRender(){
   const el=document.getElementById('feedPanelBody'); if(!el) return;
   const o=feedObjectif(), cal=feedProfil().calories!==false;
-  const fen=o.restants===1 ? FT('dernier jour','last day') : FT(feedJourNom(o.start)+' à '+feedJourNom(o.start+2), feedJourNom(o.start)+' to '+feedJourNom(o.start+2));
-  let h='<button class="fpn-h" onclick="feedPanelClose()">'+feedObjTitle(o)+'</button>'
-    +'<div class="fpn-s">'+o.done+FT(' sur ',' of ')+o.goal+' min · '+fen+'</div>';
+  let h='<button class="fpn-h '+(o.retard?'warn':'ok')+'" onclick="feedPanelClose()">'+FEED_CIBLE_ICO+'<span>'
+    +(o.held ? FT('Objectif tenu','Goal met') : FT('Encore ','Still ')+'<b>'+o.left+' min</b> '+feedQuand(o))+'</span></button>'
+    +'<div class="fpn-s">'+(o.held ? o.done+' min · '+feedRepart(o) : o.done+FT(' sur ',' of ')+o.goal+' min')+'</div>';
   if(feedPanelMode==='goal'){
     h+='<div class="fpn-t">'+FT('Mes minutes sur 3 jours','My minutes over 3 days')+'</div><div class="fpn-goals">'+[20,30,45,65].map(t=>'<button class="'+(t===(feedPrefs.goal3||30)?'on':'')+'" onclick="feedSetGoal('+t+')">'+t+'</button>').join('')+'</div>'
       +'<button class="fpn-link" onclick="feedPanelSet(\'tiles\')">'+FT('Revenir','Back')+'</button>';
   } else {
-    h+='<div class="fpn-t">'+FT('Choisis deux chiffres pour l’accueil','Pick two figures for the home screen')+'</div>'
-      +'<div class="fpn-grid">'+FEED_TILES.filter(k=>k!=='kcal'||cal).map(feedTileHtml).join('')+'</div>'
-      +'<button class="fpn-ok" onclick="feedPanelClose()">'+FT('C’est bon','Done')+'</button>'
-      +'<div class="fpn-i">'+FEED_INFO_ICO+'<span>'+FT('Tu as 3 jours, puis on repart de zéro. Le temps compte au-dessus de ton seuil, avec le repos conseillé.','You have 3 days, then it starts from zero. Time counts above your threshold, plus the advised rest.')
+    const tuiles=FEED_TILES.filter(k=>k!=='kcal'||cal);
+    h+='<div class="fpn-grid n'+tuiles.length+'">'+tuiles.map(feedTileHtml).join('')+'</div>'
+      +'<div class="fpn-f"><button class="fpn-obj" onclick="feedPanelSet(\'goal\')">'+FT('Changer mon objectif','Change my goal')+'</button>'
+      +'<button class="fpn-q" onclick="feedPanelInfo()" aria-expanded="'+feedPanelAide+'" aria-label="'+FT('Comment ça compte','How it counts')+'">'+FEED_INFO_ICO+'</button></div>';
+    if(feedPanelAide) h+='<div class="fpn-x">'+FT('Tu as 3 jours, puis on repart de zéro. Le temps compte au-dessus de ton seuil, avec le repos conseillé.','You have 3 days, then it starts from zero. Time counts above your threshold, plus the advised rest.')
       +' '+(o.mobPlein ? FT('Mobilité : tes '+feedMobMax(o.goal)+' minutes sont comptées, le reste ne s’ajoute pas.','Mobility: your '+feedMobMax(o.goal)+' minutes are counted, extra time does not add.') : FT('La mobilité compte jusqu’à '+feedMobMax(o.goal)+' minutes.','Mobility counts up to '+feedMobMax(o.goal)+' minutes.'))
       +(o.reprise&&!o.held?' '+FT('Tu reprends : 30 minutes au plus sur ces trois jours.','You are getting back: 30 minutes at most over these three days.'):'')
-      +' <button onclick="feedPanelSet(\'goal\')">'+FT('Changer mon objectif','Change my goal')+'</button></span></div>';
+      +' '+FT('Les kcal sont une estimation. La charge compare tes 7 derniers jours à ton habitude.','Calories are an estimate. Load compares your last 7 days with your habit.')+'</div>';
   }
   el.innerHTML=h+'<div class="fpn-grip"></div>';
 }
@@ -27449,22 +27518,30 @@ function feedDraftDone(id){
   d.splice(i,1); if(!d.length) feedPrefs.draftNom=''; feedSave(); feedDraftRefresh();
 }
 function feedDraftOpen(){ feedComposeOpen('home'); }
-function feedDraftBar(){
-  const n=feedDraft().length; if(!n) return '';
-  return '<button class="fdraft" onclick="feedDraftOpen()"><b>'+FT('Ma séance','My session')+'</b><span>'+n+' '+FT(n>1?'exercices':'exercice',n>1?'exercises':'exercise')+'</span><u>'+FT('Voir','View')+' ›</u></button>';
-}
 function feedDraftBtn(id){
   const on=feedDraftHas(id);
   return '<button class="fadd'+(on?' in':'')+'" onclick="feedDraftToggle(\''+id+'\')" aria-pressed="'+on+'" aria-label="'+(on?FT('Retirer de ma séance','Remove from my session'):FT('Ajouter à ma séance','Add to my session'))+'"><span class="c">'+(on?FEED_TICK:FEED_PLUS)+'</span></button>';
 }
 function feedDraftRefresh(){
-  document.querySelectorAll('#feed .fcard[data-id]').forEach(c=>{
-    const b=c.querySelector('.fadd'); if(b) b.outerHTML=feedDraftBtn(c.dataset.id);
-    const info=c.querySelector('.finfo'); if(!info) return;
-    const o=info.querySelector('.fdraft'); if(o) o.remove(); info.insertAdjacentHTML('afterbegin',feedDraftBar());
-  });
+  document.querySelectorAll('#feed .fcard[data-id]').forEach(c=>{ const b=c.querySelector('.fadd'); if(b) b.outerHTML=feedDraftBtn(c.dataset.id); });
+  feedDraftBadge();
 }
-/* La carte : le titre, le type, les muscles (le principal en turquoise). L'intensité se règle sur « Installe-toi ». */
+/* Ce que le « + » a mis de côté se compte sur l'onglet haltère, où se trouve la liste. */
+function feedDraftBadge(){
+  if(!feedSolo()) return;
+  const n=feedDraft().length;
+  document.querySelectorAll('.bnav').forEach(nav=>{
+    const items=nav.querySelectorAll(':scope > .bnav-item'); if(items.length!==5) return;
+    let s=items[1].querySelector('.fdn');
+    if(!n){ if(s) s.remove(); return; }
+    if(!s){ s=document.createElement('span'); s.className='fdn'; items[1].appendChild(s); }
+    s.textContent=n;
+  });
+  const btn=document.querySelector('#feedLib .flib-new');
+  if(btn) btn.lastChild.textContent = n ? FT('Ma séance · '+n,'My session · '+n) : FT('Créer ma séance','Build my session');
+}
+/* La carte : le titre ; le type, la durée ou les répétitions, les muscles (le principal en turquoise). L'intensité se règle sur « Installe-toi ». */
+function feedDose(ex){ return feedFmt(ex)==='s' ? feedSec(ex)+' s' : feedRepsGoal(ex)+' '+FT('rép.','reps'); }
 function feedCardHtml(ex){
   const fav=feedPrefs.kept.includes(ex.id), z=ex.zones||[];
   return '<section class="fcard" data-id="'+ex.id+'">'+feedMediaHtml(ex,'fbg')+'<div class="fshade-t"></div><div class="fshade-b"></div>'
@@ -27472,11 +27549,11 @@ function feedCardHtml(ex){
       +'<button class="'+(fav?'on':'')+'" onclick="feedFav(\''+ex.id+'\',this)" aria-label="'+FT('Ajouter aux favoris','Add to favourites')+'" aria-pressed="'+fav+'"><span class="c">'+FEED_HEART+'</span></button>'
       +feedDraftBtn(ex.id)
       +'<button onclick="feedSend(\''+ex.id+'\')" aria-label="'+FT('Envoyer à un ami','Send to a friend')+'"><span class="c">'+FEED_PLANE+'</span></button>'
+      +'<button class="fgo" onclick="feedLaunch(\''+ex.id+'\')" aria-label="'+FT('Lancer · ','Start · ')+feedGoLabel(ex)+'"><span class="c">'+FEED_ICO.play+'</span></button>'
     +'</div>'
-    +'<div class="finfo">'+feedDraftBar()+'<div class="fname">'+ex.nom+'</div>'
-      +'<div class="fmeta"><em>'+feedNature(ex)+'</em>'+(z[0]?'<b>'+z[0]+'</b>':'')+(z.length>1?'<i>'+z.slice(1,3).join(' · ')+'</i>':'')+'</div>'
+    +'<div class="finfo"><div class="fname">'+ex.nom+'</div>'
+      +'<div class="fmeta"><em>'+feedNature(ex)+'</em><span class="fdose">'+feedDose(ex)+'</span>'+(z[0]?'<b>'+z[0]+'</b>':'')+(z.length>1?'<i>'+z.slice(1,3).join(' · ')+'</i>':'')+'</div>'
     +'</div>'
-    +'<button class="fgo" onclick="feedLaunch(\''+ex.id+'\')">'+FEED_ICO.play+FT('Lancer · ','Start · ')+feedGoLabel(ex)+'</button>'
     +'</section>';
 }
 function feedFav(id,btn){
@@ -27536,6 +27613,7 @@ function feedSkinNav(){
   feedProgHead();
   if(!solo) return;
   feedSkinProfile();
+  setTimeout(feedDraftBadge,0);
   document.querySelectorAll('.bnav').forEach(nav=>{
     const items=nav.querySelectorAll(':scope > .bnav-item'); if(items.length!==5) return;
     items.forEach(b=>{ const l=b.querySelector('.bnav-label'); if(l && !b.getAttribute('aria-label')) b.setAttribute('aria-label',l.textContent.trim()); });
@@ -27544,6 +27622,15 @@ function feedSkinNav(){
   });
 }
 (function(){ const g=window.go; window.go=function(id){ const r=g.apply(this,arguments); setTimeout(feedSkinNav,30); setTimeout(feedSkinNav,120); if(id!=='home' && id!=='feed') feedPanelClose(); else setTimeout(feedDraftRefresh,80); return r; }; })();
+/* Toucher la vidéo fait comme le bouton rond. Pas sur le bandeau du haut, ni pendant « Comment tu te sens ? ». */
+document.addEventListener('click',e=>{
+  const t=e.target; if(!t.closest || !t.closest('#feed .feed-list') || t.closest('button,a,input,.frail,.fck,.frest-strip')) return;
+  const c=t.closest('.fcard[data-id]'); if(!c || c.classList.contains('ck')) return;
+  const scr=document.getElementById('feed');
+  if(scr.classList.contains('zzopen')){ scr.classList.remove('zzopen'); return; }
+  const haut=scr.querySelector('.ftop'); if(haut && e.clientY<haut.getBoundingClientRect().bottom) return;
+  feedLaunch(c.dataset.id);
+});
 /* Toucher « Accueil » ramène en haut du fil, qu'on y soit déjà ou non. */
 document.addEventListener('click',e=>{
   const b=e.target.closest && e.target.closest('.bnav > .bnav-item'); if(!b || !feedSolo()) return;
@@ -27717,56 +27804,62 @@ function feedPlayVideo(el){ const v=el&&el.querySelector('video'); if(v){ try{ v
 /* ---------- Installe-toi ---------- */
 function feedSetupOpen(ex, prev){
   clearInterval(feedSetupT); window._feedPendingEx=ex;
-  const p=getParamsExercice(ex);
-  const pos=onbPosFor(ex,feedPosMap[ex.id]);
-  const rows=[];
-  rows.push({k:'pos', t: pos==='Assis'?FT('Assis','Seated'):pos==='Allongé'?FT('Au sol','On the floor'):FT('Debout','Standing'),
-    s: pos==='Assis'?FT('Dos droit, pieds à plat','Back straight, feet flat'):pos==='Allongé' && feedMob(ex)?FT('Tapis sous toi','Mat under you'):pos==='Allongé'?FT('Sur le dos, tapis sous toi','On your back, mat under you'):FT('Pieds largeur d’épaules','Feet shoulder-width apart')});
-  if(ex.equipement==='Barre seule') rows.push({k:'bar', t:FT('Barre en main','Bar in hand'), s:FT('Prise large, bras détendus','Wide grip, relaxed arms')});
-  if(ex.equipement==='Barre avec élastique'){
-    const ac=ex.accroche||'';
-    rows.push({k:'band', t:FT('Bande installée','Band in place'), s: /Sans accroche$/.test(ac)||!ac ? FT('Rien à fixer','Nothing to attach') : ac});
-    rows.push({k:'res', t:FT('Bande au cran ','Band on notch ')+feedLevel(ex), s:feedCap!=null ? FT('Allégé aujourd’hui : cran '+feedCap+' au plus','Easier today: notch '+feedCap+' at most') : FT('Résistance sur 5','Resistance out of 5')});
-  }
-  rows.push(ex.equipement!=='Aucun'
-    ? {k:'phone', t:FT('Téléphone clipsé sur la barre','Phone clipped on the bar'), s:FT('En paysage, écran vers toi','Sideways, screen facing you')}
-    : {k:'phone', t:FT('Téléphone calé en face','Phone propped in front'), s:FT('En paysage, à deux mètres','Sideways, two metres away')});
   const gap=Date.now()-feedLastLive.ts, same=gap<15*60e3 && (feedSameSetup(prev,ex) || (prev&&prev.id===ex.id));
-  rows.forEach(r=>{ r.on = same && (r.k!=='phone' || gap<10*60e3) && (r.k!=='res' || !prev || feedLevel(prev)===feedLevel(ex)); });
-  const seen=((feedPrefs.fiche||{})[ex.id])||0;
-  feedSetupState={ex, rows, t:null, same, ficheOpen:seen<3, vid:(!same && FEED_INST[ex.accroche]) ? 'inst' : 'geste'};
-  feedSetupVideo();
-  document.getElementById('fsTitle').textContent=ex.nom+' · '+feedGoLabel(ex);
-  feedSetupFiche(); feedSetupRender(); feedSetupDur(); feedVoiceRender();
+  // Bande à poser : on ouvre sur « Installation » ; sinon sur « Le geste ».
+  feedSetupState={ex, same, vid:(!same && ex.equipement==='Barre avec élastique') ? 'inst' : 'geste'};
+  document.getElementById('fsTitle').textContent=ex.nom;
+  feedSetupVideo(); feedSetupTxt(); feedSetupDur(); feedVoiceRender();
   const sc=document.getElementById('fsScroll'); if(sc) sc.scrollTop=0;
   // Après le repos ou depuis le feed horizontal, le téléphone est dans le clapet : on reste à l'horizontale.
   const live=document.getElementById('feedLive').classList.contains('active'), land=live || feedPhoneLand();
   feedSetupPlace(land);
   if(land) feedStageShow('setting'); else go('feedSetup');
   setTimeout(()=>feedPlayVideo(document.getElementById('fsVideo')),350);
-  feedSetupT=setInterval(feedSetupTick,250);
 }
 /* Une vidéo d'installation par façon d'accrocher la bande (7), pas par exercice. Une seule est tournée. */
 const FEED_INST={'Dans le dos':'INST-dos-net.mp4'};
 function feedSetupVideo(){
   const st=feedSetupState; if(!st) return; const ex=st.ex, box=document.getElementById('fsVideo');
-  const band=ex.equipement==='Barre avec élastique' && ex.accroche, m=(typeof EXO_MEDIA!=='undefined'&&EXO_MEDIA[ex.id])||{};
-  const inst=band && st.vid==='inst';
-  let h = !inst ? feedMediaHtml(ex,'fs-media')
-    : FEED_INST[ex.accroche] ? '<video class="fs-media" src="'+FEED_INST[ex.accroche]+'" muted loop playsinline preload="metadata"></video>'
-    : '<div class="fs-soon"><b>'+FT('Vidéo à tourner','Video to be filmed')+'</b><span>'+FT('Accroche : ','Anchor: ')+trDyn(ex.accroche)+'</span></div>';
-  if(band) h+='<div class="fs-tabs"><button class="'+(inst?'':'on')+'" onclick="feedSetupTab(\'geste\')">'+FT('Le geste','The move')+'</button><button class="'+(inst?'on':'')+'" onclick="feedSetupTab(\'inst\')">'+FT('Installation','Set-up')+'</button></div>';
-  box.classList.toggle('port', inst ? !!FEED_INST[ex.accroche] : !!m.port);
-  box.innerHTML=h; feedPlayVideo(box);
+  const m=(typeof EXO_MEDIA!=='undefined'&&EXO_MEDIA[ex.id])||{};
+  // Installation pas encore filmée : la vidéo du geste reste, seul le texte change.
+  const inst=st.vid==='inst' && ex.equipement==='Barre avec élastique' && !!FEED_INST[ex.accroche];
+  box.classList.toggle('port', inst || !!m.port);
+  box.innerHTML = inst ? '<video class="fs-media" src="'+FEED_INST[ex.accroche]+'" muted loop playsinline preload="metadata"></video>' : feedMediaHtml(ex,'fs-media');
+  feedPlayVideo(box);
 }
-function feedSetupTab(t){ if(!feedSetupState) return; feedSetupState.vid=t; feedSetupVideo(); }
-function feedSetupFiche(){
-  const st=feedSetupState; if(!st) return; const f=feedFiche(st.ex), el=document.getElementById('fsFiche');
-  if(!f[2]){ el.innerHTML=''; return; }
-  el.innerHTML = st.ficheOpen
-    ? '<div class="fs-fiche"><div><span>'+FT('Le geste','The move')+'</span>'+f[2]+'</div><div><span>'+FT('Attention à','Watch out for')+'</span>'+f[3]+'</div></div>'
-    : '<button class="fs-again" onclick="feedSetupState.ficheOpen=true;feedSetupFiche()">'+FT('Revoir le geste','See the move again')+'</button>';
+const FEED_ATTENTION='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.1"/></svg>';
+function feedSetupLignes(ex){
+  const pos=onbPosFor(ex,feedPosMap[ex.id]), l=[];
+  l.push({t: pos==='Assis'?FT('Assis','Seated'):pos==='Allongé'?FT('Au sol','On the floor'):FT('Debout','Standing'),
+    s: pos==='Assis'?FT('Dos droit, pieds à plat','Back straight, feet flat'):pos==='Allongé' && feedMob(ex)?FT('Tapis sous toi','Mat under you'):pos==='Allongé'?FT('Sur le dos, tapis sous toi','On your back, mat under you'):FT('Pieds largeur d’épaules','Feet shoulder-width apart')});
+  if(ex.equipement==='Barre seule') l.push({t:FT('Barre en main','Bar in hand'), s:FT('Prise large, bras détendus','Wide grip, relaxed arms')});
+  if(ex.equipement==='Barre avec élastique'){
+    const ac=ex.accroche||'';
+    l.push({t:FT('Bande','Band'), s: /Sans accroche$/.test(ac)||!ac ? FT('Rien à fixer','Nothing to attach') : ac});
+    l.push({res:true, t:FT('Cran ','Notch ')+feedLevel(ex), s:feedCap!=null ? FT('Allégé aujourd’hui : '+feedCap+' au plus','Easier today: '+feedCap+' at most') : FT('Résistance sur 5','Resistance out of 5')});
+  }
+  l.push(ex.equipement!=='Aucun'
+    ? {t:FT('Téléphone sur la barre','Phone on the bar'), s:FT('En paysage, écran vers toi','Sideways, screen facing you')}
+    : {t:FT('Téléphone en face','Phone in front'), s:FT('En paysage, à deux mètres','Sideways, two metres away')});
+  return l;
 }
+/* Chaque onglet ne parle que de lui : le geste (et la précaution), ou l'installation. Rien à cocher. */
+function feedSetupTxt(){
+  const st=feedSetupState; if(!st) return; const ex=st.ex, f=feedFiche(ex);
+  const tab=(k,t)=>'<button class="'+(st.vid===k?'on':'')+'" aria-pressed="'+(st.vid===k)+'" onclick="feedSetupTab(\''+k+'\')">'+t+'</button>';
+  document.getElementById('fsTabs').innerHTML=tab('geste',FT('Le geste','The move'))+tab('inst',FT('Installation','Set-up'));
+  const el=document.getElementById('fsTxt');
+  if(st.vid!=='inst'){
+    el.innerHTML=(f[2]?'<p class="fs-geste">'+f[2]+'</p>':'')+(f[3]?'<p class="fs-att">'+FEED_ATTENTION+'<span>'+f[3]+'</span></p>':'');
+    return;
+  }
+  const lvl=feedLevel(ex), max=feedCap!=null?feedCap:5;
+  el.innerHTML=(st.same?'<div class="fs-same">'+FEED_CHECK+FT('Même installation qu’avant','Same set-up as before')+'</div>':'')
+    +'<ul class="fs-list">'+feedSetupLignes(ex).map(r=>'<li><span><b>'+r.t+'</b><small>'+r.s+'</small></span>'
+      +(r.res?'<span class="fs-stp"><button '+(lvl<=1?'disabled':'')+' onclick="feedSetupLevel(-1)" aria-label="'+FT('Un cran de moins','One notch down')+'">−</button><button '+(lvl>=max?'disabled':'')+' onclick="feedSetupLevel(1)" aria-label="'+FT('Un cran de plus','One notch up')+'">+</button></span>':'')
+      +'</li>').join('')+'</ul>';
+}
+function feedSetupTab(t){ if(!feedSetupState) return; feedSetupState.vid=t; feedSetupVideo(); feedSetupTxt(); }
 function feedSetupDur(){
   const st=feedSetupState, el=document.getElementById('fsDur'); if(!st||!el) return;
   if(feedFmt(st.ex)!=='s'){ el.innerHTML=''; return; }
@@ -27775,41 +27868,14 @@ function feedSetupDur(){
 }
 function feedSetDur(d){
   const st=feedSetupState; if(!st) return;
-  feedPrefs.secs=feedPrefs.secs||{}; feedPrefs.secs[st.ex.id]=d; feedSave(); if(st.t!=null) st.t=8;
-  document.getElementById('fsTitle').textContent=st.ex.nom+' · '+feedGoLabel(st.ex); feedSetupDur(); feedSetupRender();
+  feedPrefs.secs=feedPrefs.secs||{}; feedPrefs.secs[st.ex.id]=d; feedSave(); feedSetupDur();
 }
-function feedSetupRender(){
-  const st=feedSetupState; if(!st) return;
-  const all=st.rows.every(r=>r.on), nx=st.rows.findIndex(r=>!r.on);
-  const lvl=feedLevel(st.ex), max=feedCap!=null?feedCap:5;
-  document.getElementById('fsRows').innerHTML=st.rows.map((r,i)=>{
-    const cls='fs-row'+(r.on?' on':(i===nx?' next':'')), in_='<span class="fs-ring">'+(r.on?FEED_CHECK:'')+'</span><span style="flex:1"><b>'+r.t+'</b><span class="s">'+r.s+'</span></span>';
-    if(r.k!=='res') return '<button class="'+cls+'" onclick="feedSetupToggle('+i+')">'+in_+'</button>';
-    return '<div class="'+cls+' fs-res"><button class="fs-tog" onclick="feedSetupToggle('+i+')">'+in_+'</button><span class="fs-stp">'
-      +'<button '+(lvl<=1?'disabled':'')+' onclick="feedSetupLevel(-1)" aria-label="'+FT('Un cran de moins','One notch down')+'">−</button>'
-      +'<button '+(lvl>=max?'disabled':'')+' onclick="feedSetupLevel(1)" aria-label="'+FT('Un cran de plus','One notch up')+'">+</button></span></div>';
-  }).join('');
-  document.getElementById('fsGo').textContent = FT('Je suis prêt','I am ready') + (all && st.t!=null ? ' · '+Math.ceil(st.t) : '');
-  document.getElementById('fsNote').textContent = st.same ? FT('Même set-up qu’avant : rien à refaire','Same set-up as before: nothing to redo') : (all ? FT('Ça démarre tout seul. Décoche pour prendre ton temps.','It starts by itself. Untick to take your time.') : FT('Dès que tout est coché, ça démarre.','As soon as everything is ticked, it starts.'));
-}
-/* Changer de cran décoche la ligne : la bande est à changer avant de partir. */
 function feedSetupLevel(d){
   const st=feedSetupState; if(!st) return; const n=feedLevel(st.ex), m=Math.max(1,Math.min(feedCap!=null?feedCap:5,n+d)); if(m===n) return;
-  feedSetLevel(st.ex.id,m); feedLight=0;
-  const r=st.rows.find(x=>x.k==='res'); r.t=FT('Bande au cran ','Band on notch ')+feedLevel(st.ex); r.on=false; st.t=null; feedSetupRender();
-}
-function feedSetupToggle(i){ const st=feedSetupState; if(!st) return; st.rows[i].on=!st.rows[i].on; st.t = st.rows.every(r=>r.on) ? 8 : null; feedSetupRender(); }
-function feedSetupTick(){
-  const st=feedSetupState; if(!st){ clearInterval(feedSetupT); return; }
-  if(!document.getElementById(feedSetupMoved?'feedLive':'feedSetup').classList.contains('active')) return;
-  const all=st.rows.every(r=>r.on);
-  if(all && st.t==null) st.t=8;
-  if(!all) st.t=null;
-  if(st.t!=null){ st.t-=.25; if(st.t<=0){ feedSetupGo(); return; } document.getElementById('fsGo').textContent=FT('Je suis prêt','I am ready')+' · '+Math.ceil(st.t); }
+  feedSetLevel(st.ex.id,m); feedLight=0; feedSetupTxt();
 }
 function feedSetupGo(){
-  const st=feedSetupState; clearInterval(feedSetupT); feedSetupState=null;
-  if(st){ feedPrefs.fiche=feedPrefs.fiche||{}; feedPrefs.fiche[st.ex.id]=(feedPrefs.fiche[st.ex.id]||0)+1; feedSave(); }
+  clearInterval(feedSetupT); feedSetupState=null;
   feedLiveBegin();
 }
 function feedSetupBack(){
@@ -27837,7 +27903,7 @@ function feedSetupPlace(land){
   const move=(n,to)=>{ const mark=document.createComment('fs'); n.before(mark); to.appendChild(n); feedSetupMoved.push([n,mark]); };
   move(document.getElementById('fsVideo'),v);
   move(document.querySelector('#feedSetup .fs-back'),v); move(document.getElementById('fsVoice'),v);
-  ['fsTitle','fsRows','fsDur','fsGo'].forEach(i=>move(document.getElementById(i),col));
+  ['fsTitle','fsTabs','fsTxt','fsDur','fsGo'].forEach(i=>move(document.getElementById(i),col));
 }
 /* « Changer d’exercice » : le feed, téléphone dans le clapet. On fait défiler de bas en haut. */
 function feedLandOpen(want){
@@ -27858,14 +27924,14 @@ function feedLandRender(){
   const inst=prev && (prev.id===ex.id || feedSameSetup(prev,ex)) ? FT('Même installation','Same set-up') : ex.equipement==='Barre avec élastique' ? FT('Bande à réinstaller','Band to set up again') : FT('À installer','New set-up');
   const seance=feedPlaylist ? feedPlaylist.nom+' · '+(Math.max(0,feedPlaylist.ids.indexOf(id))+1)+FT(' sur ',' of ')+feedPlaylist.ids.length+' · ' : '';
   const back=feedRest || innerHeight>=innerWidth;
-  el.innerHTML='<div class="lf-v">'+feedMediaHtml(ex,'lf-media')+'</div>'
+  el.innerHTML='<div class="lf-v" onclick="feedLandLaunch()">'+feedMediaHtml(ex,'lf-media')+'</div>'
     +(back?'<button class="lf-back" onclick="feedLandBack()" aria-label="'+FT('Revenir','Back')+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 5.4 8 12l6.6 6.6"/></svg></button>':'')
-    +'<div class="lf-top"><div class="lf-name">'+ex.nom+'</div><div class="lf-meta"><em>'+feedNature(ex)+'</em>'+(z[0]?'<b>'+z[0]+'</b>':'')+z.slice(1,3).map(t=>'<span>'+t+'</span>').join('')+'</div><div class="lf-inst">'+seance+inst+'</div></div>'
+    +'<div class="lf-top"><div class="lf-name">'+ex.nom+'</div><div class="lf-meta"><em>'+feedNature(ex)+'</em><span class="fdose">'+feedDose(ex)+'</span>'+(z[0]?'<b>'+z[0]+'</b>':'')+z.slice(1,3).map(t=>'<i>'+t+'</i>').join('')+'</div><div class="lf-inst">'+seance+inst+'</div></div>'
     +'<div class="lf-acts">'
       +'<button class="lf-ic'+(fav?' on':'')+'" onclick="feedFav(\''+id+'\',this)" aria-label="'+FT('Ajouter aux favoris','Add to favourites')+'" aria-pressed="'+fav+'">'+FEED_HEART+'</button>'
       +(feedPlaylist?'':'<button class="lf-ic'+(in_?' in':'')+'" onclick="feedDraftToggle(\''+id+'\');feedLandRender()" aria-label="'+(in_?FT('Retirer de ma séance','Remove from my session'):FT('Ajouter à ma séance','Add to my session'))+'" aria-pressed="'+in_+'">'+(in_?FEED_TICK:FEED_PLUS)+'</button>')
       +'<button class="lf-ic" onclick="feedSend(\''+id+'\')" aria-label="'+FT('Envoyer à un ami','Send to a friend')+'">'+FEED_PLANE+'</button>'
-      +'<button class="lf-go" onclick="feedLandLaunch()">'+FEED_ICO.play+FT('Lancer · ','Start · ')+feedGoLabel(ex)+'</button>'
+      +'<button class="lf-go" onclick="feedLandLaunch()" aria-label="'+FT('Lancer · ','Start · ')+feedGoLabel(ex)+'">'+FEED_ICO.play+'</button>'
     +'</div><div class="lf-zz"></div>';
   feedLandBubble(); feedPlayVideo(el.querySelector('.lf-v'));
 }
@@ -27936,11 +28002,11 @@ window.addEventListener('resize',()=>feedOrient());
 window.addEventListener('orientationchange',()=>setTimeout(feedLiveLayout,150));
 function feedLiveFlip(){ feedPrefs.flip=!feedPrefs.flip; feedSave(); feedLiveLayout(); if(feedLive&&feedLive.phase==='count'){ feedLive.cntT=0; feedLive.said=0; } }
 function feedSay(txt){ if(feedPrefs.voiceOff||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(txt); u.lang=currentLang==='fr'?'fr-FR':'en-GB'; u.rate=1.05; speechSynthesis.speak(u); }catch(e){} }
-/* La voix se coupe sur « Installe-toi » et dans le profil, pas sur la pause. */
+/* La voix se coupe sur « Installe-toi », pendant la série, à la pause et dans le profil. */
 function feedVoiceRender(){
-  const b=document.getElementById('fsVoice'), off=!!feedPrefs.voiceOff;
-  if(b){ b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(off?'<path d="m17 9.5 5 5M22 9.5l-5 5"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 6a9 9 0 0 1 0 12"/>')+'</svg>';
-    b.setAttribute('aria-label', off?FT('Voix du coach coupée','Coach voice off'):FT('Voix du coach activée','Coach voice on')); b.setAttribute('aria-pressed',String(!off)); }
+  const off=!!feedPrefs.voiceOff;
+  ['fsVoice','flSon'].forEach(i=>{ const b=document.getElementById(i); if(!b) return; b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(off?'<path d="m17 9.5 5 5M22 9.5l-5 5"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 6a9 9 0 0 1 0 12"/>')+'</svg>';
+    b.setAttribute('aria-label', off?FT('Voix du coach coupée','Coach voice off'):FT('Voix du coach activée','Coach voice on')); b.setAttribute('aria-pressed',String(!off)); });
   const sw=document.getElementById('feedVoiceSw'); if(sw) sw.classList.toggle('on',!off);
 }
 function feedToggleVoice(){ feedPrefs.voiceOff=!feedPrefs.voiceOff; feedSave(); try{ if(feedPrefs.voiceOff&&window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} feedVoiceRender(); }
@@ -28016,9 +28082,9 @@ function feedLiveBegin(){
   const total=feedNbSeries(ex), n=feedSetsDone(ex.id)+1;
   const serieTxt=FT('Série ','Set ')+n+(n>total?'':FT(' sur ',' of ')+total), sub=document.getElementById('flSub');
   sub.innerHTML='<span class="fl-dots" role="img" aria-label="'+serieTxt+'">'+Array.from({length:Math.max(n,total)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>';
-  document.getElementById('flStage').classList.toggle('gz',!!sec && !f0.mob);
+  document.getElementById('flStage').classList.toggle('gz',!f0.mob);
   feedSetupPlace(false); stage.classList.remove('setting','feeding');
-  feedLiveCenterBuild(feedLive);
+  feedLiveCenterBuild(feedLive); feedVoiceRender();
   ['flPause','flRest'].forEach(i=>document.getElementById(i).classList.remove('show'));
   if(!document.getElementById('feedLive').classList.contains('active')) go('feedLive');
   feedLiveLayout(); setTimeout(()=>feedPlayVideo(document.getElementById('flBg')),350);
@@ -28034,10 +28100,10 @@ function fgPt(t,r){ const a=Math.PI*(1-t); return [+(FG.cx+r*Math.cos(a)).toFixe
 function fgArc(t0,t1){ if(t1-t0<.004) return ''; const a=fgPt(t0,FG.r), b=fgPt(t1,FG.r); return 'M'+a[0]+' '+a[1]+'A'+FG.r+' '+FG.r+' 0 0 1 '+b[0]+' '+b[1]; }
 function feedLiveCenterBuild(f){
   const c=document.getElementById('flCenter');
-  c.classList.toggle('gauge',f.sec && !f.mob); c.parentElement.classList.toggle('gz',f.sec && !f.mob);
+  c.classList.toggle('gauge',!f.mob); c.parentElement.classList.toggle('gz',!f.mob); c.parentElement.classList.toggle('reps',!f.sec && !f.mob);
   if(f.mob){
     c.innerHTML='<div class="fm-ring" id="fmRing" role="timer"><div><b id="fmSec"></b><small>'+FT('tranquille','take it easy')+'</small></div></div>';
-  } else if(f.sec){
+  } else {
     c.innerHTML='<svg class="fg" id="fg" viewBox="0 0 556 390" width="556" height="390">'
       +'<path class="tr" d="'+fgArc(0,1)+'"/><path id="fgFill" class="fill"/>'
       +'<path id="fgTh" class="th"/><circle id="fgHandle" class="handle" r="11"/>'
@@ -28058,9 +28124,6 @@ function feedLiveCenterBuild(f){
     g.addEventListener('pointermove',e=>{ if(drag) move(e); });
     g.addEventListener('pointerup',()=>{ drag=false; });
     g.addEventListener('pointercancel',()=>{ drag=false; });
-  } else {
-    const n=f.goalReps;
-    c.innerHTML='<div class="fr-n" id="frN">0</div>'+(n<=20 ? '<div class="fr-seg" id="frSeg">'+Array.from({length:n},()=>'<i></i>').join('')+'</div>' : '<div class="fr-bar"><i id="frBar"></i></div>');
   }
 }
 function feedGaugeRender(f){
@@ -28074,10 +28137,10 @@ function feedGaugeRender(f){
   el('fgTh').setAttribute('d','M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]);
   el('fgHandle').setAttribute('cx',h[0]); el('fgHandle').setAttribute('cy',h[1]);
   el('fgDot').setAttribute('cx',p[0]); el('fgDot').setAttribute('cy',p[1]);
-  const sec=Math.max(0,Math.ceil(f.dur0-f.effort));
-  el('fgSec').textContent=sec;
+  const n=f.sec ? Math.max(0,Math.ceil(f.dur0-f.effort)) : f.reps;
+  el('fgSec').textContent=n;
   el('fg').setAttribute('role','img');
-  el('fg').setAttribute('aria-label',sec+FT(' secondes, ',' seconds, ')+(under?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('au-dessus de ton seuil','above your threshold')));
+  el('fg').setAttribute('aria-label',n+(f.sec?FT(' secondes, ',' seconds, '):FT(' répétitions, ',' reps, '))+(under?(f.sec?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('sous ton seuil','below your threshold')):FT('au-dessus de ton seuil','above your threshold')));
 }
 function feedLiveSetLevel(n){
   const f=feedLive; if(!f) return; n=Math.max(1,Math.min(5,n)); if(n===f.level) return;
@@ -28154,13 +28217,7 @@ function feedLiveRender(){
   const hr=Math.round(f.hr);
   document.getElementById('flKcal').innerHTML = (pr.calories!==false ? '<span role="img" aria-label="'+FT('Environ '+kc+' kilocalories aujourd’hui','About '+kc+' kcal today')+'">'+FEED_ICO_LIVE.flame+'≈ '+kc+'</span>' : '')+(pr.hr ? '<span role="img" aria-label="'+FT(hr+' battements par minute',hr+' beats per minute')+'">'+FEED_ICO_LIVE.pulse+hr+'</span>' : '');
   document.getElementById('flBig').innerHTML = f.sec ? '' : '<div class="v sm">'+f.goalReps+'</div><div class="l" role="img" aria-label="'+FT('objectif','goal')+'">'+FEED_ICO_LIVE.target+'</div>';
-  if(f.sec){
-    feedGaugeRender(f);
-  } else {
-    const n=document.getElementById('frN'); if(n) n.textContent=f.reps;
-    const s=document.getElementById('frSeg'); if(s) [...s.children].forEach((e,i)=>e.classList.toggle('on',i<f.reps));
-    const b=document.getElementById('frBar'); if(b) b.style.width=Math.min(100,f.reps/f.goalReps*100)+'%';
-  }
+  feedGaugeRender(f);
   const cue=document.getElementById('flCue'), txt=f.cue||'';
   const fleches=f.sec && f.int<f.lo && txt===FEED_PLUS_VITE();
   cue.style.visibility=txt?'':'hidden';
@@ -28174,7 +28231,7 @@ function feedPauseRender(){
   el.innerHTML='<div class="fl-ph">'+FT('En pause','Paused')+'</div><div class="fl-cl pz-nom">'+f.ex.nom+'</div>'
     +'<div class="pz-tips">'+[feedFiche(f.ex)[2],feedFiche(f.ex)[3]].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div>'
     +'<div class="pz-main"><button class="fl-pb" onclick="feedLiveResume()">'+FT('Je reprends','I resume')+'</button><button class="fl-pg" onclick="feedLiveStopNow()">'+FT('J’arrête','I stop')+'</button></div>'
-    +(f.sec && !f.mob?'<div class="pz-opts"><span class="chip">'+FT('Seuil','Threshold')+'<button onclick="feedLiveSetLevel(feedLive.level-1)" aria-label="'+FT('Moins','Less')+'">−</button><span class="d">'+dots+'</span><button onclick="feedLiveSetLevel(feedLive.level+1)" aria-label="'+FT('Plus','More')+'">+</button></span></div>':'');
+    +(!f.mob?'<div class="pz-opts"><span class="chip">'+FT('Seuil','Threshold')+'<button onclick="feedLiveSetLevel(feedLive.level-1)" aria-label="'+FT('Moins','Less')+'">−</button><span class="d">'+dots+'</span><button onclick="feedLiveSetLevel(feedLive.level+1)" aria-label="'+FT('Plus','More')+'">+</button></span></div>':'');
 }
 function feedLiveAskStop(){ const f=feedLive; if(!f) return; f.paused=true; document.getElementById('flCount').classList.remove('show'); feedPauseRender(); document.getElementById('flPause').classList.add('show'); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
 function feedLivePause(){ feedLiveAskStop(); }
@@ -28854,32 +28911,21 @@ function feedAvecMob(fn){
 getExercicesCompatibles=feedAvecMob(getExercicesCompatibles);
 exerciceMatchesProfile=feedAvecMob(exerciceMatchesProfile);
 
-/* ---------- La silhouette : le muscle principal en turquoise, les autres en turquoise sombre ---------- */
-const SIL_MUSCLES={'Épaules':['delt'],'Deltoïdes':['delt'],'Deltoïdes avant':['delt'],'Rotateurs':['delt'],'Pectoraux':['pec'],'Abdos':['abs'],'Obliques':['obl'],
-  'Biceps':['bras'],'Triceps':['bras'],'Bras':['bras','avant'],'Avant-bras':['avant'],'Dos':['hautdos','dorsal','lombes'],'Grands dorsaux':['dorsal'],'Rhomboïdes':['hautdos'],
-  'Trapèzes':['trapeze'],'Cou':['cou'],'Fessiers':['hanche'],'Fléchisseurs hanche':['hanche'],'Jambes':['cuisse','mollet'],'Quadriceps':['cuisse'],'Ischio-jambiers':['cuisse'],'Adducteurs':['cuisse']};
-const SIL_DERRIERE=['Dos','Trapèzes','Grands dorsaux','Rhomboïdes','Triceps','Fessiers','Ischio-jambiers'];
-const SIL_FACE={pec:'M101 68L121 70C131 75 136 85 136 96C130 109 115 113 101 109Z', abs:'M101 113L114 115L113 172L101 174Z', obl:'M117 115C123 114 129 111 133 106L126 167L116 171Z'};
-const SIL_DOS={trapeze:'M101 55C107 63 116 66 124 70C114 79 106 90 101 104Z', hautdos:'M124 74C132 79 136 87 136 97C128 105 116 109 105 109C108 95 114 83 124 74Z',
-  dorsal:'M136 101C133 121 128 139 124 150L102 136L101 113C115 114 127 109 136 101Z', lombes:'M101 140L123 154L125 169C117 172 108 174 101 174Z'};
-const SIL_MEMBRES={delt:'M123 69C142 67 154 79 155 97C149 101 142 100 139 96C136 84 131 76 123 69Z', bras:'M139 100C145 103 151 103 155 100C161 117 164 134 166 150L153 154C148 137 143 119 139 100Z',
-  avant:'M154 158L167 155C173 175 177 194 179 212L169 215C163 196 157 177 154 158Z', hanche:'M101 177C110 177 119 175 126 172C131 182 133 193 133 202L102 209Z',
-  cuisse:'M103 213L133 206C135 236 132 266 127 292L111 293C106 267 103 239 103 213Z', mollet:'M111 299L127 298C131 320 129 346 123 378L114 379C110 349 108 322 111 299Z'};
-function feedSil(ex){
-  const z=ex.zones||[], tout=z.includes('Corps entier'), cou={};
-  z.forEach((n,i)=>(SIL_MUSCLES[n]||[]).forEach(k=>{ if(!cou[k]) cou[k]=i===0?'#00C0BA':'#0C6F6C'; }));
-  const c=k=>cou[k] || (tout ? '#00C0BA' : '#3B414A');
-  const derriere=SIL_DERRIERE.includes(z[0]);
-  const parts=Object.entries(SIL_MEMBRES).concat(Object.entries(derriere?SIL_DOS:SIL_FACE));
-  const moitie=parts.map(([k,d])=>'<path fill="'+c(k)+'" d="'+d+'"/>').join('')
-    +'<ellipse cx="175" cy="226" rx="7" ry="9" fill="#3B414A"/><ellipse cx="121" cy="387" rx="10" ry="6" fill="#3B414A"/>';
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="400" viewBox="0 0 200 400">'
-    +'<ellipse cx="100" cy="30" rx="18" ry="22" fill="#3B414A"/><path fill="'+c('cou')+'" d="M92 52L108 52L110 65L90 65Z"/>'
-    +'<g stroke="#14171A" stroke-width="1.5" stroke-linejoin="round">'+moitie+'<g transform="matrix(-1 0 0 1 200 0)">'+moitie+'</g></g></svg>';
-  return 'data:image/svg+xml,'+encodeURIComponent(svg);
-}
-/* Filmé : son image d'attente. Pas encore filmé : sa silhouette. Partout où l'app montre un exercice. */
-EXERCICES.forEach(ex=>{ const m=EXO_MEDIA[ex.id]; ex.photo = m && m.photo ? m.photo : feedSil(ex); });
+/* ---------- Pas encore filmé : la vidéo la plus proche (prototype, le geste montré peut différer) ---------- */
+(function(){
+  const tournes=EXERCICES.filter(e=>feedFilme(e.id));
+  const proche=(ex,rang)=>{
+    const z=ex.zones||[], pos=ex.positions||[];
+    const note=f=>(f.type===ex.type?2:0) + (f.zones||[]).reduce((a,n,i)=>a+(n===z[0]?(i===0?6:3):z.includes(n)?1:0),0)
+      + ((f.positions||[]).some(p=>pos.includes(p))?1.5:0);
+    const best=Math.max(...tournes.map(note)), egaux=tournes.filter(f=>note(f)===best);
+    return egaux[rang%egaux.length];
+  };
+  EXERCICES.forEach((ex,i)=>{
+    if(!feedFilme(ex.id)){ const m=EXO_MEDIA[proche(ex,i).id]; EXO_MEDIA[ex.id]={photo:m.photo, video:m.video, port:m.port, pos:m.pos, pretee:true}; }
+    ex.photo=EXO_MEDIA[ex.id].photo;
+  });
+})();
 </script>
 <script id="feedSuiteScript">
 /* ============================================================================================
