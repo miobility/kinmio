@@ -28585,9 +28585,18 @@ function feedLiveTick(){
   for(let i=0;i<n;i++){ feedLiveStep(f,dt/n); if(feedLive!==f) return; }
   feedLiveCue(f); feedCheer(f); feedLiveRender();
 }
+/* Le navigateur de l'iPhone n'a pas cette fonction : l'app native utilisera le moteur haptique. */
+function feedBuzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function feedLiveStep(f,dt){
   f.wall+=dt;
   const tgt=feedLiveSimInt(f,f.wall); f.int+=(tgt-f.int)*Math.min(1,dt*2.2);
+  // Vibration au franchissement du seuil (pas à chaque répétition) : une impulsion courte en passant au-dessus, une longue en repassant dessous.
+  // Marge de 2 points autour du seuil et une seconde au moins entre deux, pour ne pas bourdonner quand l'intensité hésite.
+  if(!f.mob && f.phase==='effort'){
+    if(f.side===undefined) f.side=-1;
+    const sd = f.int>=f.lo+2 ? 1 : f.int<f.lo-2 ? -1 : f.side;
+    if(sd!==f.side && f.wall-(f.sideT===undefined?-9:f.sideT)>=1){ f.side=sd; f.sideT=f.wall; feedBuzz(sd>0 ? [35] : [200]); }
+  }
   const hrT=70+(feedHrMax()-70)*(f.int/100)*.97; f.hr+=(hrT-f.hr)*Math.min(1,dt/16);
   const working = !f.sec || f.mob || f.int>=f.lo;
   f.below = f.sec && !working;
@@ -28624,7 +28633,7 @@ function feedLiveCue(f){
   const perime=f.int>=f.lo && relance;
   if(c!==f.cue && (f.wall-f.cueT>3.5 || !f.cue || perime)){
     f.cue=c; f.cueT=f.wall;
-    if(c && f.wall-f.alertT>7){ f.alertT=f.wall; try{ if(navigator.vibrate) navigator.vibrate([70,40,70]); }catch(e){} feedSay(c); }
+    if(c && f.wall-f.alertT>7){ f.alertT=f.wall; if(f.wall-(f.sideT===undefined?-9:f.sideT)>3) feedBuzz([70,40,70]); feedSay(c); }   // pas de double vibration juste après un franchissement de seuil
   }
 }
 function feedSetKcal(cardio,intAvg,wall,mob){ const met=mob ? 2.5 : cardio ? 3+6*intAvg/100 : 3.5+2.5*intAvg/100; return met*(feedProfil().poids||70)*wall/3600; }
