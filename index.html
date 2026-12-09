@@ -1083,10 +1083,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #feed .fhead-hint{font-size:12px;color:#8F8E9E;text-align:center;margin-top:10px}
 #feed .fcard.ck .finfo,#feed .fcard.ck .frail,#feed .fcard.ck .fgo{display:none}
 #feed .fck{position:absolute;left:12px;right:12px;bottom:var(--fgo-b);z-index:5;padding:16px 12px 12px;border-radius:20px;background:#14171A;border:1px solid #26292E;color:#EDEFF2}
-#feed .fck-hello{font-size:13px;font-weight:600;color:#A8A7B8;padding:0 4px}
-#feed .fck-t{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.4px;line-height:1.15;padding:2px 4px 12px}
+#feed .fck-t{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.4px;line-height:1.15;padding:2px 4px 12px;text-align:center;text-wrap:balance}
 #feed .fck .fci-row{gap:6px;margin-top:0}
 #feed .fck .fci-row button{min-width:0;padding:10px 2px;gap:6px;border-radius:12px;background:#0A0A0F;border-color:#26292E}
+#feed .fck .fci-row button small{font-size:11.5px;font-weight:600;color:#A8A7B8;margin-top:-3px}
 
 /* ===== Bulles de la communauté (déc. 2026) ===== */
 #feed .fbub{display:flex;gap:14px;margin-top:10px;padding:0 20px 0 0;overflow-x:auto;scrollbar-width:none}
@@ -1232,14 +1232,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedPanel .fpn{position:absolute;left:0;right:0;top:0;max-height:88%;overflow-y:auto;background:#14171A;border-radius:0 0 30px 30px;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 14px;text-align:center}
 #feedPanel .fpn-h{background:none;border:0;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:20px;color:#EDEFF2;cursor:pointer}
 #feedPanel .fpn-s{font-size:13px;color:#A8A7B8;margin:6px 0 16px}
-#feedPanel .fpn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
-#feedPanel .ftile{background:#1E2127;border-radius:20px;padding:16px;min-height:112px;box-sizing:border-box}
-#feedPanel .ftile .v{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:36px;line-height:1;letter-spacing:-1px}
-#feedPanel .ftile .v small{font-size:20px;color:#A8A7B8}
-#feedPanel .ftile .l{font-size:13px;font-weight:600;color:#A8A7B8;margin-top:8px;line-height:1.35}
-#feedPanel .ftile .bar{display:flex;gap:3px;margin-top:9px}
-#feedPanel .ftile .bar i{height:7px;border-radius:4px;background:var(--brand-fixed)}
-#feedPanel .ftile .bar i.r{background:#EDEFF2}
 #feedPanel .fpn-link{background:none;border:0;color:#EDEFF2;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:14px 8px 6px;cursor:pointer}
 #feedPanel .fpn-list{display:flex;flex-direction:column;gap:8px}
 #feedPanel .fpn-opt{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 16px;border-radius:14px;background:#1E2127;border:0;color:#EDEFF2;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left}
@@ -1321,23 +1313,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 /* fenêtre large mais moins haute que le cadre téléphone (844 px) : le cadre se règle sur la fenêtre au lieu d'être rogné en haut et en bas (le « + » disparaissait). */
 @media (min-width:430px) and (max-height:843px) and (orientation:portrait){ #app{height:100vh;height:100dvh;margin-top:0;border-radius:0} }
 /* Chiffres choisis sur l'accueil (7 déc. 2026) */
-#feed .fkpi{display:flex;justify-content:center;align-items:center;gap:18px;height:30px;color:#EDEFF2;font-family:Inter,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.6);white-space:nowrap;cursor:pointer}
-#feed .fkpi:empty{display:none}
-#feed.playing .fkpi{display:none}
-#feed .fkpi .k{display:flex;align-items:center;gap:5px}
-#feed .fkpi svg{color:#A8A7B8}
-#feed .fkpi b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-#feed .fkpi i{font-style:normal;font-size:12px;font-weight:600;color:#A8A7B8}
-#feed .fkpi .mx{display:flex;gap:2px;width:24px}
-#feed .fkpi u{height:6px;border-radius:3px;background:var(--brand-fixed);text-decoration:none}
-#feed .fkpi u.r{background:#EDEFF2}
-#feedPanel button.ftile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:2px solid var(--brand-fixed);color:#EDEFF2;font-family:Inter,sans-serif;cursor:pointer}
-#feedPanel button.ftile.off{border:2px dashed #4A4F57;background:none}
-#feedPanel button.ftile.off .v,#feedPanel button.ftile.off .l,#feedPanel button.ftile.off .bar{opacity:.45}
-#feedPanel button.ftile .bar{width:100%}
-#feedPanel .ftile .ck{position:absolute;right:10px;top:10px;width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #8F8E9E;font-size:18px;font-weight:700;line-height:1}
-#feedPanel .ftile.on .ck{border:0;background:var(--brand-fixed);color:#0A0A0F}
-#feedPanel .ftile .ck svg{width:15px;height:15px}
 /* Objectif sur 3 jours : une cible, deux lignes, la couleur dit où on en est */
 .fobj{display:inline-flex;align-items:center;gap:9px;text-align:left;line-height:1.15}
 .fobj>span{display:flex;flex-direction:column}
@@ -1366,17 +1341,12 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed:not(.attop):not(.playing) .ftop{background:linear-gradient(rgba(10,10,15,.8),rgba(10,10,15,.55) 55%,rgba(10,10,15,0));padding-bottom:14px}
 #feed .fhd{height:36px;justify-content:space-between;gap:10px;padding:0 16px}
 #feed .fweek,#feed.attop .fweek{height:36px;padding:0;margin:0;background:none;border:0;border-radius:0;max-width:none;min-width:0;flex:0 1 auto;text-align:left}
-#feed .fobj1{display:flex;align-items:center;gap:7px;white-space:nowrap;min-width:0}
-#feed .fobj1 .fci{flex:none}
-#feed .fobj1.ok .fci{color:var(--brand-fixed)}
-#feed .fobj1.warn .fci{color:var(--vigilance)}
-#feed .fobj1 b{font-size:17px;flex:none}
-#feed .fobj1>span{font-size:13.5px;font-weight:600;color:#C4C3D0;overflow:hidden;text-overflow:ellipsis}
-#feed .fkpi{height:36px;gap:12px;flex:none;justify-content:flex-end;margin-left:auto}
-#feed .fgobj{position:relative;height:4px;margin:2px 16px 10px;border-radius:2px;background:rgba(237,239,242,.16);cursor:pointer}
-#feed .fgobj s{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--brand-fixed)}
+#feed .fobj1{display:flex;align-items:baseline;gap:7px;white-space:nowrap;min-width:0}
+#feed .fobj1 b{font-size:22px;flex:none}
+#feed .fobj1>span{font-size:17px;font-weight:700;color:#EDEFF2;overflow:hidden;text-overflow:ellipsis}
+#feed .fgobj{position:relative;height:6px;margin:10px 16px 18px;border-radius:3px;overflow:hidden;background:rgba(237,239,242,.16);cursor:pointer}
+#feed .fgobj s{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--brand-fixed);transition:width .6s ease}
 #feed .fgobj.warn s{background:var(--vigilance)}
-#feed .fgobj i{position:absolute;top:-4px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:#EDEFF2}
 #feed.playing .fhd,#feed.playing .fgobj{display:none}
 #feed .fbub{margin-top:0;height:90px;padding:4px 8px 0;gap:4px;box-sizing:border-box}
 #feed .fb{width:68px;gap:5px}
@@ -1385,7 +1355,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed .fb .nm{max-width:68px}
 #feed .fb .plus{right:2px;top:38px;width:22px;height:22px;font-size:16px;line-height:18px}
 #feed .fb .bdg{right:1px;top:-2px}
-@media (max-width:365px){ #feed .fhd{padding:0 10px;gap:6px} #feed .fobj1{gap:5px} #feed .fobj1 b{font-size:15px} #feed .fobj1>span{font-size:12px} #feed .fkpi{gap:8px} }
 /* Repos sur l'accueil : la carte reste normale, une bulle flotte et la question se pose au-dessus du titre */
 #feed.resting .finfo{left:12px;right:12px}
 #feed.resting .fname,#feed.resting .fmeta{padding-left:8px}
@@ -1426,12 +1395,9 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed .fmeta em,#feed .fmeta b,#feed .fmeta .fdose{flex:none;white-space:nowrap}
 #feed .fmeta .fdose{font-weight:800;color:#fff}
 #feed .fmeta i{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#feed .fobj1 .fchev{flex:none;color:#B9BDC6}
-@media (max-width:385px){ #feed .fobj1{gap:5px} #feed .fobj1>span{font-size:13px} #feed .fkpi{gap:10px} }
-@media (max-width:365px){ #feed .fobj1{gap:4px} #feed .fobj1>span{font-size:12px} #feed .fobj1 .fci{width:17px} #feed .fobj1 .fchev{width:11px} #feed .fkpi{gap:7px} }
-@media (max-width:340px){ #feed .fobj1 .fci,#feed .fobj1 .fchev{display:none} #feed .fobj1>span{font-size:11.5px} }
-#feed .fkpi .fload{color:#EDEFF2}
-#feed .fkpi .fload.hi,#feedPanel .ftile .fload.hi{color:var(--vigilance)}
+#feed .fobj1 .fchev{flex:none;align-self:center;color:#B9BDC6}
+@media (max-width:365px){ #feed .fobj1{gap:5px} #feed .fobj1>span{font-size:15px} #feed .fobj1 b{font-size:19px} }
+@media (max-width:340px){ #feed .fobj1{gap:4px} #feed .fobj1>span{font-size:13.5px} #feed .fobj1 b{font-size:17px} }
 .bnav-item .fdn{position:absolute;top:7px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#EDEFF2;color:#14171A;font:800 11px Inter,sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:none}
 :root[data-theme="light"] body.feedsolo .screen:not(#feed) .bnav .fdn{background:#14171A;color:#fff}
 .bnav > .bnav-item{position:relative}
@@ -1441,13 +1407,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedPanel .fpn-h .fci{flex:none;color:var(--brand-fixed)}
 #feedPanel .fpn-h.warn .fci{color:var(--vigilance)}
 #feedPanel .fpn-h span{font-weight:800}
-#feedPanel .fpn-grid{margin-top:4px;grid-template-columns:repeat(3,1fr);gap:8px}
-#feedPanel .fpn-grid.n2{grid-template-columns:1fr 1fr}
-#feedPanel button.ftile{align-items:center;justify-content:flex-end;text-align:center;min-height:0;height:112px;padding:12px 4px}
-#feedPanel .ftile .v{display:flex;align-items:baseline;justify-content:center;gap:3px;font-size:24px;white-space:nowrap}
-#feedPanel .ftile .v small{font-size:17px}
-#feedPanel .ftile .l{font-size:12px;white-space:nowrap}
-#feedPanel .ftile .ck{width:22px;height:22px;right:8px;top:8px;font-size:15px}
 #feedPanel .fpn-f{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
 #feedPanel .fpn-obj{background:none;border:0;padding:6px 2px;color:#EDEFF2;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #feedPanel .fpn-q{background:none;border:0;padding:6px;color:#A8A7B8;display:flex;cursor:pointer}
@@ -1505,6 +1464,29 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #defis.ftab .fdf-next{margin:10px 20px 0;font-size:12.5px;color:var(--gray)}
 #defis.ftab .fdf-foot{display:flex;gap:10px;margin:16px 20px 24px}
 #defis.ftab .fdf-foot button{flex:1;height:48px;border-radius:14px;background:none;border:1px solid var(--border);color:var(--white);font-size:14px;font-weight:700;cursor:pointer}
+#feedPanel .fpn-r .fload.hi{color:var(--vigilance)}
+#feedPanel .fpn-rows{margin-top:6px}
+#feedPanel .fpn-r{display:flex;align-items:center;gap:14px;width:100%;padding:15px 2px;background:none;border:0;border-bottom:1px solid #2A2D33;text-align:left;color:#EDEFF2;font:600 15px Inter,sans-serif;cursor:pointer}
+#feedPanel .fpn-r svg{flex:none;width:22px;height:auto;color:var(--brand-fixed)}
+#feedPanel .fpn-r span{flex:1;min-width:0}
+#feedPanel .fpn-r b{font-weight:800}
+#feedPanel .fpn-r i{font-style:normal;font-size:20px;color:#7C7B8C}
+#feedPanel .fpn-rows+.fpn-f{margin-top:14px}
+/* Haut de l'accueil, version C (9 déc. 2026) : la barre est la phrase */
+#feed .fhd{display:none}
+#feed .fgobj{height:auto;margin:0 16px 14px;border-radius:0;overflow:visible;background:none;cursor:pointer}
+#feed .fgobj .fgb{position:relative;height:32px;border-radius:16px;overflow:hidden;background:rgba(237,239,242,.14)}
+#feed .fgobj s{border-radius:16px}
+#feed .fgobj .fgl{position:absolute;top:0;height:32px;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:14.5px;font-weight:700;color:#EDEFF2}
+#feed .fgobj .fgl b{font-weight:800;color:var(--brand-fixed)}
+#feed .fgobj.warn .fgl b{color:var(--vigilance)}
+#feed .fgobj.held .fgl,#feed .fgobj.held .fgl b{color:var(--ink-on-accent,#06231A)}
+#feed .fgobj.out{padding-top:28px}
+#feed .fgobj.out .fgb{height:8px;overflow:visible;border-radius:4px}
+#feed .fgobj.out s{border-radius:4px}
+#feed .fgobj.out .fgl{top:-28px;height:24px;font-size:16px}
+#feed .fgobj:focus-visible{outline:2px solid var(--brand-fixed);outline-offset:3px;border-radius:16px}
+
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -26582,12 +26564,12 @@ function feedReasons(ex){
 /* ---------- Rendu ---------- */
 /* Check-in : posé en bas de la vidéo en cours, à la 1re ouverture du jour. Un tap ou un défilement le fait disparaître. */
 function feedCheckinDue(){ return !feedPlaylist && !feedRest && !checkInDone && feedPrefs.ckDay!==feedDayKey(); }
+/* Trois réponses, une par effet réel, écrit dessous. Le prénom est dans la question. */
 function feedCheckinHtml(){
-  const opts=[['epuise','Exhausted'],['fatigue','Tired'],['neutre','Neutral'],['bien','Good'],['forme','Great']];
+  const opts=[['fatigue',FT('Fatigué','Tired'),FT('on allège','we ease off')],['neutre',FT('Normal','Normal'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('cardio +1 cran','cardio +1 notch')]];
   const pn=(userProfileData.prenom||'').trim().replace(/</g,'&lt;');
-  const first=!feedPrefs.ckDay && !(userSessionHistory||[]).length;   // jamais venu : « Welcome », pas « Welcome back »
-  return '<div class="fck"><div class="fck-hello">'+(first?'Welcome':'Welcome back')+(pn?', '+pn:'')+'</div><div class="fck-t">'+FT('Comment tu te sens ?','How are you feeling?')+'</div><div class="fci-row">'
-    +opts.map(o=>'<button onclick="feedCheckin(\''+o[0]+'\')"><svg class="ki" style="width:30px;height:30px;"><use href="#ki-f-'+o[0]+'"/></svg><span>'+trDyn(o[1])+'</span></button>').join('')
+  return '<div class="fck"><div class="fck-t">'+FT('Comment tu te sens'+(pn?', '+pn:'')+' ?','How are you feeling'+(pn?', '+pn:'')+'?')+'</div><div class="fci-row">'
+    +opts.map(o=>'<button onclick="feedCheckin(\''+o[0]+'\')"><svg class="ki" style="width:34px;height:34px;"><use href="#ki-f-'+o[0]+'"/></svg><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')
     +'</div></div>';
 }
 function feedCheckinDismiss(card){
@@ -26612,7 +26594,7 @@ function feedHeadCount(){ const l=document.querySelector('#feed .feed-list'); re
 function feedCheckin(val){
   todayCheckin=val; checkInDone=true; feedPrefs.ckDay=feedDayKey(); feedSave();
   try{ recordCheckinHistory(val); }catch(e){}
-  if(val==='epuise'||val==='fatigue'){ feedCap=1; toast(FT('On allège : jauge 1 aujourd’hui.','Taking it easy: gauge 1 today.')); }
+  if(val==='fatigue'){ feedCap=1; toast(FT('On allège : jauge 1 aujourd’hui.','Taking it easy: gauge 1 today.')); }
   else if(val==='forme'){ feedUp=true; toast(FT('En forme : un cran de plus sur les cardios.','Feeling great: one notch up on cardio.')); }
   else toast(FT('Noté.','Noted.'));
   try{ logCoachHistory({type:'checkin', theme:'ajustement', message: trDyn('Check-in')+' '+checkinIcon(val)}); }catch(e){}
@@ -26803,11 +26785,11 @@ function feedProgHomeHtml(){
   h+=feedProg7Html();
   // Régularité
   const j=s.rythme.current, b=s.rythme.best, dots=Math.min(j/3,14), du=feedDuree(j);
-  h+=card(H(FT('Ta régularité','Your consistency'),b>0?mut(FT('record : ','best: ')+feedDureeTxt(b)):'')
+  h+='<div id="progReg">'+card(H(FT('Ta régularité','Your consistency'),b>0?mut(FT('record : ','best: ')+feedDureeTxt(b)):'')
     +(j ? '<div style="font-size:13px;color:var(--gray2);margin-top:8px">'+FT('Tenu depuis','Held for')+'</div><div style="font-family:var(--font-head);font-weight:800;font-size:30px;color:var(--white)">'+du.n+' <span style="font-size:15px;font-weight:600;letter-spacing:0">'+du.u+'</span></div>'
         : '<div style="font-family:var(--font-head);font-weight:800;font-size:17px;margin-top:10px;color:var(--white)">'+FT('Elle démarre à ton prochain objectif tenu.','It starts with your next goal met.')+'</div>')
     +(dots?'<div style="display:flex;gap:5px;margin-top:10px">'+Array.from({length:dots},()=>'<span style="width:14px;height:14px;border-radius:50%;background:var(--brand-fixed);display:inline-block"></span>').join('')+'</div>':'')
-    +'<div style="font-size:12.5px;color:var(--gray);margin-top:10px;line-height:1.45;">'+FT('Un point = 3 jours où l’objectif a été tenu.','One dot = 3 days with the goal met.')+'</div>');
+    +'<div style="font-size:12.5px;color:var(--gray);margin-top:10px;line-height:1.45;">'+FT('Un point = 3 jours où l’objectif a été tenu.','One dot = 3 days with the goal met.')+'</div>')+'</div>';
   // 12 semaines
   const maxW=Math.max(1,...W)*1.05, HG=96;
   const wb=W.map((v,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end"><div style="width:100%;max-width:18px;height:'+Math.max(3,Math.round(v/maxW*HG))+'px;border-radius:4px;background:'+(i===11?'var(--brand-fixed)':'rgba(var(--brand-fixed-rgb),.4)')+'"></div></div>').join('');
@@ -27696,9 +27678,8 @@ function feedEcheance(o){
   if(o.restants===2) return FT('d’ici demain soir','by tomorrow night');
   return FT('d’ici '+feedJourNom(o.start+2),'by '+feedJourNom(o.start+2));
 }
-const FEED_CIBLE_ICO='<svg class="fci" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
 /* « Encore 27 min en 2 jours » : le verbe dit que c'est à faire, pas déjà fait. */
-function feedQuand(o){ return o.restants===1 ? FT('ce soir','tonight') : FT('en '+o.restants+' jours','in '+o.restants+' days'); }
+function feedQuand(o){ return feedEcheance(o); }
 function feedRepart(o){ const n=o.restants===1 ? FT('demain','tomorrow') : feedJourNom(o.start+3); return FT('on repart '+n,'fresh start '+n); }
 const FEED_CHEVRON='<svg class="fchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 /* Régularité : fenêtres tenues d'affilée. La fenêtre en cours ne casse rien tant qu'elle n'est pas finie. */
@@ -27716,30 +27697,37 @@ function feedDuree(j){
 function feedDureeTxt(j){ const d=feedDuree(j); return d.n+' '+d.u; }
 function feedTenuTxt(j){ return FT('Tenu depuis ','Held for ')+feedDureeTxt(j); }
 const FEED_INFO_ICO='<svg class="fi" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2"/><path d="M12 7.7h.01" stroke-width="2.6"/></svg>';
-/* Accueil : une ligne (objectif à gauche, deux chiffres à droite) et une jauge fine. Le trait de la jauge
-   dit où arriver ce soir ; le détail écrit est dans le volet, au toucher. */
+/* Accueil : « Encore 27 min d'ici demain soir » et une barre qui se remplit. Aucun autre chiffre. */
 function feedWeekChipHtml(){
   const o=feedObjectif(), cls=o.retard?'warn':'ok';
-  const pre=o.held ? '' : '<span>'+FT('Encore','Still')+'</span>';
-  const b=o.held ? FT('Tenu','Done') : o.left+' min', t=o.held ? feedRepart(o) : feedQuand(o);
-  return '<span class="fobj1 '+cls+'">'+FEED_CIBLE_ICO+pre+'<b class="'+cls+'">'+b+'</b><span>'+t+'</span>'+FEED_CHEVRON+'</span>';
+  const txt=o.held ? '<b class="ok">'+FT('Objectif tenu','Goal met')+'</b><span>'+feedRepart(o)+'</span>'
+    : '<span>'+FT('Encore','Still')+'</span><b class="'+cls+'">'+o.left+' min</b><span>'+feedQuand(o)+'</span>';
+  return '<span class="fobj1 '+cls+'">'+txt+FEED_CHEVRON+'</span>';
+}
+/* Accueil : la barre EST la phrase. Le plein = ce qui est fait ; dans le vide, « 27 min d'ici demain soir ».
+   Trop peu de vide pour la phrase : elle passe au-dessus de la barre (classe .out). */
+function feedBarreTexte(o){
+  return o.held ? '<b>'+FT('Objectif tenu','Goal met')+'</b> · '+feedRepart(o)
+    : '<b>'+o.left+' min</b> '+feedQuand(o);
 }
 function feedBarre(){
   const hd=document.querySelector('#feed .fhd'); if(!hd) return;
   let el=document.getElementById('fgobj');
-  if(!el){ el=document.createElement('div'); el.id='fgobj'; el.className='fgobj'; el.onclick=()=>feedOpenWeek(); hd.after(el); }
-  const o=feedObjectif(), pct=v=>Math.max(0,Math.min(100,v/o.goal*100));
-  el.className='fgobj '+(o.retard?'warn':'ok');
+  if(!el){ el=document.createElement('div'); el.id='fgobj'; el.setAttribute('role','button'); el.tabIndex=0; el.onclick=()=>feedOpenWeek();
+    el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); feedOpenWeek(); } }; hd.after(el); }
+  const o=feedObjectif(), pct=o.held?100:Math.max(0,Math.min(100,o.done/o.goal*100));
+  el.className='fgobj '+(o.retard?'warn':'ok')+(o.held?' held':'');
   el.style.visibility=feedProfil().showWeek===false?'hidden':'';
-  el.innerHTML='<s style="width:'+pct(o.done)+'%"></s>'+(!o.held && o.cible<o.goal ? '<i style="left:'+pct(o.cible)+'%"></i>' : '');
-  const w=document.querySelector('#feed .fweek');
-  if(w) w.setAttribute('aria-label',(o.held ? FT('Objectif tenu, ','Goal met, ')+feedRepart(o) : FT('Encore ','Still ')+o.left+' min '+feedQuand(o))+'. '+FT('Voir mes chiffres et mon objectif','See my figures and goal'));
+  el.innerHTML='<div class="fgb"><s style="width:'+pct+'%"></s><span class="fgl" style="left:'+(o.held?'14px':'calc('+pct+'% + 12px)')+'">'+feedBarreTexte(o)+'</span></div>';
+  const lbl=el.querySelector('.fgl'), bar=el.querySelector('.fgb');
+  const libre=bar.clientWidth*(1-pct/100)-24;
+  if(!o.held && bar.clientWidth && lbl.scrollWidth>libre){ el.classList.add('out'); lbl.style.left='2px'; }
+  el.setAttribute('aria-label',(o.held ? FT('Objectif tenu, ','Goal met, ')+feedRepart(o) : FT('Encore ','Still ')+o.left+' min '+feedQuand(o))+'. '+FT('Voir mes chiffres et mon objectif','See my figures and goal'));
 }
 function feedRefreshChips(){
   const on=feedProfil().showWeek!==false;
   document.querySelectorAll('#feed .fweek').forEach(e=>{ e.innerHTML=feedWeekChipHtml(); e.style.visibility=on?'':'hidden'; });
   feedBarre();
-  feedKpiLine();
   if(document.getElementById('feedPanel')) feedPanelRender();
 }
 const FEED_KI=d=>'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -27755,12 +27743,6 @@ function feedChargeIco(n,w){
   const bar=(x,y,h,i)=>'<rect x="'+x+'" y="'+y+'" width="10" height="'+h+'" rx="3" fill="currentColor"'+(i>n?' opacity=".28"':'')+'/>';
   return '<svg class="fload'+(n===3?' hi':'')+'" width="'+w+'" height="'+Math.round(w*34/44)+'" viewBox="0 0 44 34" aria-hidden="true">'+bar(1,20,12,1)+bar(17,11,21,2)+bar(33,2,30,3)+'</svg>';
 }
-function feedKpiHtml(k){
-  const S=(ico,v,u,lab)=>'<span class="k" role="img" aria-label="'+lab+'">'+ico+(v!==''?'<b>'+v+'</b>':'')+(u?'<i>'+u+'</i>':'')+'</span>';
-  if(k==='days'){ const j=feedRythme().current, d=feedDuree(j); return j ? S(FEED_KI('<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M8.5 13.5l2.4 2.4 4.6-4.6"/>'),d.n,d.c,feedTenuTxt(j)) : ''; }
-  if(k==='kcal'){ const n=feedKcal7(); return n ? S(FEED_KI(FEED_FLAMME),n,'',FT('Environ '+n+' kcal sur 7 jours','About '+n+' kcal over 7 days')) : ''; }
-  const c=feedCharge(); return c ? S(feedChargeIco(c.n,18),'','',FT('Charge '+c.t+' sur 7 jours',c.t+' load over 7 days')) : '';
-}
 /* Six grandes zones, d'après les exercices faits sur 7 jours : plus affichées, le fil s'en sert (feedScore). « Corps entier » compte pour jambes et abdos. */
 const FEED_GROUPES=[['jambes','Jambes','Legs',['Jambes','Quadriceps','Ischio-jambiers','Adducteurs','Fessiers','Fléchisseurs hanche','Corps entier']],
   ['dos','Dos','Back',['Dos','Grands dorsaux','Rhomboïdes','Trapèzes']], ['pecs','Pectoraux','Chest',['Pectoraux']],
@@ -27772,30 +27754,23 @@ function feedZones7(){
   const manque=FEED_GROUPES.filter(g=>!g[3].some(z=>vues.has(z)));
   return {n:FEED_GROUPES.length-manque.length, total:FEED_GROUPES.length, manque};
 }
-function feedKpiLine(){
-  const hd=document.querySelector('#feed .fhd'); if(!hd) return;
-  let el=document.getElementById('fkpi');
-  if(!el){ el=document.createElement('div'); el.id='fkpi'; el.className='fkpi'; el.onclick=()=>feedOpenWeek(); hd.appendChild(el); }
-  const pr=feedProfil();
-  el.innerHTML = pr.showWeek===false ? '' : feedTilesOn().filter(k=>k!=='kcal'||pr.calories!==false).map(feedKpiHtml).join('');
-}
 
-/* ---------- Le panneau : les chiffres au choix, l'explication, l'objectif ---------- */
+/* ---------- Le panneau : les autres chiffres, l'explication, l'objectif ---------- */
 let feedPanelMode='tiles', feedPanelAide=false;
-const FEED_TILES=['days','kcal','load'];
-/* Deux chiffres au plus sur l'accueil : le troisième choisi remplace le plus ancien.
-   Par défaut : l'objectif tenu et les kcal (appliqué une fois aux choix faits avant le 8 déc.). */
-function feedTilesChoix(){
-  if(feedPrefs.homeV!==2){ feedPrefs.home=['days','kcal']; feedPrefs.homeV=2; feedSave(); }
-  return (feedPrefs.home||[]).filter(k=>FEED_TILES.includes(k)).slice(-2);
+/* Les autres chiffres, en phrases complètes : chacun dit sa période et mène à Progrès. Rien à cocher. */
+function feedPanelLignes(cal){
+  const L=(quoi,ico,txt)=>'<button class="fpn-r" onclick="feedVersProgres(\''+quoi+'\')">'+ico+'<span>'+txt+'</span><i aria-hidden="true">›</i></button>';
+  const j=feedRythme().current, n=cal?feedKcal7():0, c=feedCharge();
+  const sur7=FT(' sur les 7 derniers jours',' over the last 7 days');
+  return (j ? L('rythme',FEED_KI('<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M8.5 13.5l2.4 2.4 4.6-4.6"/>'),FT('Tu tiens ton objectif depuis ','You have met your goal for ')+'<b>'+feedDureeTxt(j)+'</b>') : '')
+    +(n ? L('kcal',FEED_KI(FEED_FLAMME),'<b>≈ '+n+' kcal</b>'+sur7) : '')
+    +(c ? L('charge',feedChargeIco(c.n,22),FT('Charge <b>'+c.t+'</b>','<b>'+c.t.charAt(0).toUpperCase()+c.t.slice(1)+'</b> load')+sur7) : '');
 }
-function feedTilesOn(){ const c=feedTilesChoix(); return FEED_TILES.filter(k=>c.includes(k)); }
-function feedTileHtml(k){
-  const on=feedTilesOn().includes(k);
-  const T=(v,l)=>'<button class="ftile '+(on?'on':'off')+'" aria-pressed="'+on+'" onclick="feedTileToggle(\''+k+'\')"><span class="ck">'+(on?FEED_CHECK:'+')+'</span><span class="v">'+v+'</span><span class="l">'+l+'</span></button>';
-  if(k==='days'){ const d=feedDuree(feedRythme().current); return T(d.n+'<small> '+d.c+'</small>',FT('tenu','held')); }
-  if(k==='kcal') return T('≈ '+feedKcal7(),FT('kcal · 7 j','kcal · 7 d'));
-  const c=feedCharge(); return T(c ? feedChargeIco(c.n,36) : '–', c ? FT('charge '+c.t,c.t+' load') : FT('charge','load'));
+function feedVersProgres(quoi){
+  feedPanelClose(); if(quoi!=='rythme') feedProg7Mode=quoi;
+  go('progression');
+  setTimeout(()=>{ const el=document.getElementById(quoi==='rythme'?'progReg':'prog7'), sc=el&&el.closest('.scroll');
+    if(sc) sc.scrollTop+=el.getBoundingClientRect().top-sc.getBoundingClientRect().top-12; },80);
 }
 function feedOpenWeek(){
   const scr=document.getElementById('feed'); if(!scr) return;
@@ -27819,23 +27794,18 @@ function feedPanelGlisse(el){
   el.addEventListener('pointerup',fin); el.addEventListener('pointercancel',fin);
   el.addEventListener('click',e=>{ if(pris){ e.stopPropagation(); e.preventDefault(); pris=false; } },true);
 }
-function feedTileToggle(k){
-  const c=feedTilesChoix();
-  feedPrefs.home = c.includes(k) ? c.filter(x=>x!==k) : c.concat(k).slice(-2); feedSave(); feedKpiLine(); feedPanelRender();
-}
 function feedSetGoal(t){ const o=feedObjectif(); if(t!==feedPrefs.goal3){ feedPrefs.goalLog=(feedPrefs.goalLog||[]).concat({until:o.start, goal:feedPrefs.goal3||30}).slice(-12); } feedPrefs.goal3=t; feedSave(); feedPanelMode='tiles'; feedRefreshChips(); }
 function feedPanelRender(){
   const el=document.getElementById('feedPanelBody'); if(!el) return;
   const o=feedObjectif(), cal=feedProfil().calories!==false;
-  let h='<button class="fpn-h '+(o.retard?'warn':'ok')+'" onclick="feedPanelClose()">'+FEED_CIBLE_ICO+'<span>'
+  let h='<button class="fpn-h '+(o.retard?'warn':'ok')+'" onclick="feedPanelClose()"><span>'
     +(o.held ? FT('Objectif tenu','Goal met') : FT('Encore ','Still ')+'<b>'+o.left+' min</b> '+feedQuand(o))+'</span></button>'
     +'<div class="fpn-s">'+(o.held ? o.done+' min · '+feedRepart(o) : o.done+FT(' sur ',' of ')+o.goal+' min')+'</div>';
   if(feedPanelMode==='goal'){
     h+='<div class="fpn-t">'+FT('Mes minutes sur 3 jours','My minutes over 3 days')+'</div><div class="fpn-goals">'+[20,30,45,65].map(t=>'<button class="'+(t===(feedPrefs.goal3||30)?'on':'')+'" onclick="feedSetGoal('+t+')">'+t+'</button>').join('')+'</div>'
       +'<button class="fpn-link" onclick="feedPanelSet(\'tiles\')">'+FT('Revenir','Back')+'</button>';
   } else {
-    const tuiles=FEED_TILES.filter(k=>k!=='kcal'||cal);
-    h+='<div class="fpn-grid n'+tuiles.length+'">'+tuiles.map(feedTileHtml).join('')+'</div>'
+    h+='<div class="fpn-rows">'+feedPanelLignes(cal)+'</div>'
       +'<div class="fpn-f"><button class="fpn-obj" onclick="feedPanelSet(\'goal\')">'+FT('Changer mon objectif','Change my goal')+'</button>'
       +'<button class="fpn-q" onclick="feedPanelInfo()" aria-expanded="'+feedPanelAide+'" aria-label="'+FT('Comment ça compte','How it counts')+'">'+FEED_INFO_ICO+'</button></div>';
     if(feedPanelAide) h+='<div class="fpn-x">'+FT('Tu as 3 jours, puis on repart de zéro. Le temps compte au-dessus de ton seuil, avec le repos conseillé.','You have 3 days, then it starts from zero. Time counts above your threshold, plus the advised rest.')
