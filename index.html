@@ -1901,6 +1901,39 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLive .fl-rest .rs-eff button{font-size:12px}
 #feedLive .fl-rest .rs-eff button i{width:8px;height:8px}
 #feedLive #flSetup .fs-dur button{width:66px}
+/* ===== 9 déc. 2026 : retours sur le live ===== */
+/* Installe-toi : la vidéo prend la hauteur libre (grande sur « Le geste », plus basse sur « Installation ») */
+#feedSetup .fs-scroll{display:flex;flex-direction:column}
+#feedSetup .fs-video,#feedSetup .fs-video.port{height:auto;flex:1 1 auto;min-height:190px}
+#feedSetup .fs-seg,#feedSetup .fs-txt{flex:none}
+:is(#feedSetup,#flSetup) .fs-geste{font-size:22px;line-height:1.25;font-weight:800;font-family:var(--font-head);letter-spacing:-.01em}
+:is(#feedSetup,#flSetup) .fs-att{align-items:center;margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--vigilance) 14%,transparent);border:1px solid color-mix(in srgb,var(--vigilance) 32%,transparent);color:var(--white);font-weight:600}
+:is(#feedSetup,#flSetup) .fs-att svg{margin-top:0;color:var(--vigilance)}
+#feedLive #flSetup .fs-geste{font-size:18px}
+#feedLive #flSetup .fs-att{margin-top:10px;padding:8px 12px;font-size:14px}
+/* Pendant l'exercice : « 7 / 20 » au centre, poignée pour masquer la vidéo */
+#feedLive .fg .sec .of{font-size:54px;letter-spacing:-1px;font-weight:700;fill:#7FA9A4}
+#feedLive .fg.under .sec .of{fill:#6E6D7A}
+#feedLive .fl-hide{display:flex;position:absolute;left:216px;top:50%;margin-top:-42px;width:24px;height:84px;border:0;padding:0;border-radius:14px 0 0 14px;background:rgba(10,10,15,.55);color:#EDEFF2;align-items:center;justify-content:center;cursor:pointer;z-index:6}
+#feedLive .fl-stage.gz .fl-hide{left:226px}
+#feedLive .fl-stage.novid .fl-hide,#feedLive .fl-stage.cam .fl-hide,#feedLive .fl-stage.mob .fl-hide,#feedLive .fl-stage.feeding .fl-hide,#feedLive .fl-stage.setting .fl-hide,
+#feedLive .fl-stage:has(#flRest.show) .fl-hide,#feedLive .fl-stage:has(#flPause.show) .fl-hide{display:none}
+/* Repos : la dose de la série suivante sur le bouton */
+#feedLive .rs-gow{position:relative;display:flex;flex:none}
+#feedLive .rs-gow .rs-go{flex:1;min-width:0;padding-right:104px}
+#feedLive .rs-dose{position:absolute;right:12px;top:50%;margin-top:-19px;height:38px;padding:0 13px;border-radius:19px;border:0;background:rgba(6,35,26,.18);color:#06231A;font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;cursor:pointer;font-family:Inter,sans-serif}
+/* Gêne : où, puis à quel point */
+.rs-pain.zon button{font-size:14px;font-weight:800}
+.rs-pain.niv{gap:7px}
+.rs-pain.niv button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:14px;border-radius:14px}
+.rs-pain.niv button span{display:flex;gap:3px}
+.rs-pain.niv button i{width:8px;height:8px;border-radius:50%;background:rgba(237,239,242,.25)}
+.rs-pain.niv button i.f{background:var(--brand-fixed)}
+.rs-pain.niv button i.w{background:var(--vigilance)}
+/* Accueil : la flèche qui dit « touche-moi » */
+#feed .fgobj .fgc{position:absolute;right:10px;top:0;height:32px;display:flex;align-items:center;color:#C9CCD3}
+#feed .fgobj.held .fgc{color:var(--ink-on-accent,#06231A)}
+#feed .fgobj.out .fgc{top:-28px;right:0;height:24px}
 </style>
 
 </head>
@@ -3057,6 +3090,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
   <video id="flCam" muted playsinline autoplay></video>
   <div class="fl-stage" id="flStage">
     <div class="fl-video" id="flBg"></div>
+    <button class="fl-hide" id="flHide" aria-label="Masquer la vidéo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <div class="fl-main">
       <div class="fl-kcal" id="flKcal"></div>
       <div class="fl-title"><div class="fl-name" id="flName"></div><div class="fl-sub" id="flSub"></div></div>
@@ -27587,10 +27621,11 @@ function feedSec(ex){ return (ex && (feedPrefs.secs||{})[ex.id]) || feedSecDefau
 function feedFiche(ex){ return FEED_FICHE[ex.id] || (ex.mode==='INTENSITE' ? ['s',0,'',''] : ['r',12,'','']); }
 function feedFmt(ex){ return feedFiche(ex)[0]; }
 /* Répétitions au choix sur « Installe-toi », comme les durées : trois valeurs autour de celle de l'exercice. */
-const FEED_REPS={8:[5,8,10],12:[8,12,15],15:[10,15,20],30:[20,30,40]};
-function feedRepsBase(ex){ const p=getParamsExercice(ex); return feedFiche(ex)[1] || p.reps || 12; }
-function feedRepsChoix(ex){ const b=feedRepsBase(ex); return FEED_REPS[b] || [Math.round(b*2/3), b, Math.round(b*1.25)]; }
-function feedRepsGoal(ex){ return (feedPrefs.reps||{})[ex.id] || feedRepsBase(ex); }
+/* 9 déc. 2026 : jamais moins de 20 répétitions ; trois choix, 20 / 30 / 40 (comme 30 / 45 / 60 s). */
+const FEED_REPS=[20,30,40];
+function feedRepsBase(ex){ const p=getParamsExercice(ex), b=feedFiche(ex)[1] || p.reps || 12; return b<=24 ? 20 : b<=35 ? 30 : 40; }
+function feedRepsChoix(ex){ return FEED_REPS; }
+function feedRepsGoal(ex){ const s=(feedPrefs.reps||{})[ex.id]; return s ? Math.max(20,s) : feedRepsBase(ex); }
 function feedGoLabel(ex){ return feedFmt(ex)==='s' ? feedSec(ex)+' s' : feedRepsGoal(ex)+' '+FT('répétitions','reps'); }
 /* Un nom stocké en anglais (« Hip hinge ») n'est traduit à l'écran que s'il est seul dans son texte. */
 function feedNom(n){ return currentLang==='fr' && typeof EN_FR!=='undefined' && EN_FR[n] ? EN_FR[n] : n; }
@@ -27706,6 +27741,7 @@ function feedWeekChipHtml(){
 }
 /* Accueil : la barre EST la phrase. Le plein = ce qui est fait ; dans le vide, « 27 min d'ici demain soir ».
    Trop peu de vide pour la phrase : elle passe au-dessus de la barre (classe .out). */
+const FEED_CHEVRON_D='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function feedBarreTexte(o){
   return o.held ? '<b>'+FT('Objectif tenu','Goal met')+'</b> · '+feedRepart(o)
     : '<b>'+o.left+' min</b> '+feedQuand(o);
@@ -27718,9 +27754,9 @@ function feedBarre(){
   const o=feedObjectif(), pct=o.held?100:Math.max(0,Math.min(100,o.done/o.goal*100));
   el.className='fgobj '+(o.retard?'warn':'ok')+(o.held?' held':'');
   el.style.visibility=feedProfil().showWeek===false?'hidden':'';
-  el.innerHTML='<div class="fgb"><s style="width:'+pct+'%"></s><span class="fgl" style="left:'+(o.held?'14px':'calc('+pct+'% + 12px)')+'">'+feedBarreTexte(o)+'</span></div>';
+  el.innerHTML='<div class="fgb"><s style="width:'+pct+'%"></s><span class="fgl" style="left:'+(o.held?'14px':'calc('+pct+'% + 12px)')+'">'+feedBarreTexte(o)+'</span><span class="fgc">'+FEED_CHEVRON_D+'</span></div>';
   const lbl=el.querySelector('.fgl'), bar=el.querySelector('.fgb');
-  const libre=bar.clientWidth*(1-pct/100)-24;
+  const libre=bar.clientWidth*(1-pct/100)-24-26;
   if(!o.held && bar.clientWidth && lbl.scrollWidth>libre){ el.classList.add('out'); lbl.style.left='2px'; }
   el.setAttribute('aria-label',(o.held ? FT('Objectif tenu, ','Goal met, ')+feedRepart(o) : FT('Encore ','Still ')+o.left+' min '+feedQuand(o))+'. '+FT('Voir mes chiffres et mon objectif','See my figures and goal'));
 }
@@ -28216,7 +28252,7 @@ function feedSetupLignes(ex){
   if(ex.equipement==='Barre avec élastique'){
     const ac=ex.accroche||'';
     l.push({t:FT('Bande','Band'), s: /Sans accroche$/.test(ac)||!ac ? FT('Rien à fixer','Nothing to attach') : ac});
-    l.push({res:true, t:FT('Cran ','Notch ')+feedLevel(ex), s:feedCap!=null ? FT('Allégé aujourd’hui : '+feedCap+' au plus','Easier today: '+feedCap+' at most') : FT('Résistance sur 5','Resistance out of 5')});
+    l.push({t:FT('Cran ','Notch ')+feedLevel(ex), s:feedCap!=null ? FT('Allégé aujourd’hui','Eased today') : FT('Réglé pour toi','Set for you')});
   }
   l.push(ex.equipement!=='Aucun'
     ? {t:FT('Téléphone sur la barre','Phone on the bar'), s:FT('En paysage, écran vers toi','Sideways, screen facing you')}
@@ -28233,10 +28269,8 @@ function feedSetupTxt(){
     el.innerHTML=(f[2]?'<p class="fs-geste">'+f[2]+'</p>':'')+(f[3]?'<p class="fs-att">'+FEED_ATTENTION+'<span>'+f[3]+'</span></p>':'');
     return;
   }
-  const lvl=feedLevel(ex), max=feedCap!=null?feedCap:5;
   el.innerHTML=(st.same?'<div class="fs-same">'+FEED_CHECK+FT('Même installation qu’avant','Same set-up as before')+'</div>':'')
     +'<ul class="fs-list">'+feedSetupLignes(ex).map(r=>'<li><span><b>'+r.t+'</b><small>'+r.s+'</small></span>'
-      +(r.res?'<span class="fs-stp"><button '+(lvl<=1?'disabled':'')+' onclick="feedSetupLevel(-1)" aria-label="'+FT('Un cran de moins','One notch down')+'">−</button><button '+(lvl>=max?'disabled':'')+' onclick="feedSetupLevel(1)" aria-label="'+FT('Un cran de plus','One notch up')+'">+</button></span>':'')
       +'</li>').join('')+'</ul>';
 }
 function feedSetupTab(t){ if(!feedSetupState) return; feedSetupState.vid=t; feedSetupVideo(); feedSetupTxt(); }
@@ -28249,10 +28283,6 @@ function feedSetDur(d){
   const st=feedSetupState; if(!st) return;
   const k=feedFmt(st.ex)==='s'?'secs':'reps';
   feedPrefs[k]=feedPrefs[k]||{}; feedPrefs[k][st.ex.id]=d; feedSave(); feedSetupDur();
-}
-function feedSetupLevel(d){
-  const st=feedSetupState; if(!st) return; const n=feedLevel(st.ex), m=Math.max(1,Math.min(feedCap!=null?feedCap:5,n+d)); if(m===n) return;
-  feedSetLevel(st.ex.id,m); feedLight=0; feedSetupTxt();
 }
 function feedSetupGo(){
   clearInterval(feedSetupT); feedSetupState=null;
@@ -28400,6 +28430,7 @@ function feedVidSet(off){ if(off && feedLive && feedLive.mob) return; feedPrefs.
   bg.addEventListener('pointerup',e=>{ if(!p) return; const d=dx(e); p=null; if(d<-40) feedVidSet(true); });
   bg.addEventListener('pointercancel',()=>{ p=null; });
   tab.addEventListener('click',()=>feedVidSet(false));
+  const hide=document.getElementById('flHide'); if(hide) hide.addEventListener('click',()=>feedVidSet(true));
 })();
 /* Shadow boxing : la caméra frontale à la place de la vidéo. Rien n'est enregistré ni envoyé ; coupée à la fin de la série. */
 const FEED_CAM={'EX-S01':1};
@@ -28518,9 +28549,9 @@ function feedGaugeRender(f){
   el('fgHandle').setAttribute('cx',h[0]); el('fgHandle').setAttribute('cy',h[1]);
   el('fgDot').setAttribute('cx',p[0]); el('fgDot').setAttribute('cy',p[1]);
   const n=f.sec ? Math.max(0,Math.ceil(f.dur0-f.effort)) : f.reps;
-  el('fgSec').textContent=n;
+  el('fgSec').innerHTML = f.sec ? n : n+'<tspan class="of"> / '+f.goalReps+'</tspan>';
   el('fg').setAttribute('role','img');
-  el('fg').setAttribute('aria-label',n+(f.sec?FT(' secondes, ',' seconds, '):FT(' répétitions, ',' reps, '))+(under?(f.sec?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('sous ton seuil : la répétition ne compte pas','below your threshold: the rep does not count')):FT('au-dessus de ton seuil','above your threshold')));
+  el('fg').setAttribute('aria-label',n+(f.sec?FT(' secondes, ',' seconds, '):FT(' répétitions sur '+f.goalReps+', ',' reps out of '+f.goalReps+', '))+(under?(f.sec?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('sous ton seuil : la répétition ne compte pas','below your threshold: the rep does not count')):FT('au-dessus de ton seuil','above your threshold')));
 }
 function feedLiveSetLevel(n){
   const f=feedLive; if(!f) return; n=Math.max(1,Math.min(5,n)); if(n===f.level) return;
@@ -28567,7 +28598,7 @@ function feedLiveStep(f,dt){
     if(f.int>=f.lo){ f.reps++; f.repTs.push(f.wall); f.intervals.push(per);
       if(!f.cardio){ f.lastDesc=feedClamp((1.0+Math.random()*.9)/f.fat*.9,.8,2.4); f.lastAmp=feedClamp(.8+Math.random()*.2-(1-f.fat)*.4,.6,1); f.descSum+=f.lastDesc; f.ampSum+=f.lastAmp; f.nDesc++; } }
   }
-  if(f.sec ? (f.effort>=f.dur0 || f.wall>=f.dur0*2) : (f.reps>=f.goalReps || f.wall>=90)) feedLiveFinish('done');
+  if(f.sec ? (f.effort>=f.dur0 || f.wall>=f.dur0*2) : (f.reps>=f.goalReps || f.wall>=Math.max(90,f.goalReps*3.5))) feedLiveFinish('done');
 }
 const FEED_PLUS_VITE=()=>FT('Un peu plus vite','A little faster');
 const FEED_PLUS_FORT=()=>FT('Un peu plus fort','A little harder');   // aux répétitions : sous le seuil, elle ne compte pas
@@ -28600,7 +28631,7 @@ function feedLiveRender(){
   const kc=Math.round(f.kcal0 + (f.n ? feedSetKcal(f.cardio,f.intSum/f.n,f.wall,f.mob) : 0));
   const hr=Math.round(f.hr);
   document.getElementById('flKcal').innerHTML = (pr.calories!==false ? '<span role="img" aria-label="'+FT('Environ '+kc+' kilocalories aujourd’hui','About '+kc+' kcal today')+'">'+FEED_ICO_LIVE.flame+'≈ '+kc+'</span>' : '')+(pr.hr ? '<span role="img" aria-label="'+FT(hr+' battements par minute',hr+' beats per minute')+'">'+FEED_ICO_LIVE.pulse+hr+'</span>' : '');
-  document.getElementById('flBig').innerHTML = f.sec ? '' : '<div class="v sm">'+f.goalReps+'</div><div class="l" role="img" aria-label="'+FT('objectif','goal')+'">'+FEED_ICO_LIVE.target+'</div>';
+  document.getElementById('flBig').innerHTML='';   // plus de coin « cible » : l'objectif est dans le chiffre du centre (« 7 / 20 »)
   feedGaugeRender(f);
   const cue=document.getElementById('flCue'), txt=f.cue||'';
   const fleches=f.int<f.lo && (txt===FEED_PLUS_VITE()||txt===FEED_PLUS_FORT());
@@ -28680,11 +28711,16 @@ const FEED_EFF=[['tres_facile','Très facile','Very easy'],['facile','Facile','E
 function feedEffHtml(r){
   return '<div class="rs-eff">'+FEED_EFF.map((e,i)=>'<button class="'+(r.eff===e[0]?'on':'')+'" onclick="feedRestEff(\''+e[0]+'\')" aria-pressed="'+(r.eff===e[0])+'"><span>'+[0,1,2,3,4].map(k=>'<i class="'+(k<=i?'f':'')+'"></i>').join('')+'</span>'+FT(e[1],e[2])+'</button>').join('')+'</div>';
 }
+/* Une gêne : où (les cinq zones de l'onboarding), puis à quel point (3 niveaux = 2, 5 et 8 sur 10 ; « forte » allège la suite). */
+const FEED_ZONES=[['Épaule','Shoulder'],['Dos','Back'],['Genou','Knee'],['Poignet','Wrist'],['Autre','Other']];
+const FEED_GENE=[[2,'Légère','Mild'],[5,'Marquée','Noticeable'],[8,'Forte','Strong']];
 function feedPainHtml(r){
-  return '<div class="rs-pain">'+Array.from({length:11},(_,i)=>'<button class="'+(r.pain===i?'on':'')+'" onclick="feedRestPain('+i+')">'+i+'</button>').join('')+'</div>';
+  if(r.painOpen==='niv') return '<div class="rs-pain niv">'+FEED_GENE.map((g,i)=>'<button class="'+(r.pain===g[0]?'on':'')+'" onclick="feedRestPain('+g[0]+')"><span>'+[0,1,2].map(k=>'<i class="'+(k<=i?(i?'w':'f'):'')+'"></i>').join('')+'</span>'+FT(g[1],g[2])+'</button>').join('')+'</div>';
+  return '<div class="rs-pain zon">'+FEED_ZONES.map((z,i)=>'<button class="'+(r.painZone===i?'on':'')+'" onclick="feedRestZone('+i+')">'+FT(z[0],z[1])+'</button>').join('')+'</div>';
 }
+function feedGeneTxt(r){ const g=FEED_GENE.find(x=>x[0]===r.pain), z=FEED_ZONES[r.painZone]; return (z?FT(z[0],z[1])+' · ':'')+(g?FT(g[1],g[2]):r.pain); }
 function feedRestQuestion(r){
-  return '<div class="rs-q"><div class="h"><b>'+(r.painOpen?FT('Une gêne, de 0 à 10 ?','Any discomfort, 0 to 10?'):FT('C’était comment ?','How was it?'))+'</b><button onclick="feedRestPainToggle()">'+(r.painOpen?FT('Revenir','Back'):(r.pain?FT('Gêne : ','Discomfort: ')+r.pain:FT('Une gêne ?','Any discomfort?')))+'</button></div>'
+  return '<div class="rs-q"><div class="h"><b>'+(r.painOpen==='niv'?FT(FEED_ZONES[r.painZone][0]+' : à quel point ?',FEED_ZONES[r.painZone][1]+': how much?'):r.painOpen?FT('Une gêne, où ?','Any discomfort, where?'):FT('C’était comment ?','How was it?'))+'</b><button onclick="feedRestPainToggle()">'+(r.painOpen?FT('Revenir','Back'):(r.pain?FT('Gêne : ','Discomfort: ')+feedGeneTxt(r):FT('Une gêne ?','Any discomfort?')))+'</button></div>'
     +(r.painOpen?feedPainHtml(r):feedEffHtml(r))+'</div>';
 }
 function feedRestBtn(cls,onclick,t,s){ return '<button class="'+cls+'" onclick="'+onclick+'"><b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</button>'; }
@@ -28697,8 +28733,18 @@ function feedRestActions(r){
   const suivant=FT('Changer d’exercice','Change exercise'), encore=feedRestBtn('rs-alt','feedRestAgain()',FT('Encore une série','One more set'));
   if(r.kind==='next') return feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on'),feedRestWhere(r,r.next))+encore+fin;
   const alt=(!feedPlaylist||r.alt) ? feedRestBtn('rs-alt','feedLandOpen()',suivant) : '';
-  if(r.kind==='stop') return feedRestBtn('rs-go','feedRestAgain()',FT('Je recommence','I try again'))+alt+fin;
-  return feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on'))+alt+fin;
+  if(r.kind==='stop') return feedRestGo(r,feedRestBtn('rs-go','feedRestAgain()',FT('Je recommence','I try again')))+alt+fin;
+  return feedRestGo(r,feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on')))+alt+fin;
+}
+/* La dose de la série suivante se règle ici, au repos : une pastille sur le bouton fait défiler 20 / 30 / 40 rép. (30 / 45 / 60 s). */
+function feedRestGo(r,btn){
+  return '<div class="rs-gow">'+btn+'<button class="rs-dose" onclick="feedRestDose()" aria-label="'+FT('Changer la durée ou les répétitions de la série suivante','Change the length of the next set')+'">'+feedDose(r.ex)+FEED_DOSE_ICO+'</button></div>';
+}
+const FEED_DOSE_ICO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H8a5 5 0 0 0-5 5"/><path d="m16 3 4 4-4 4"/><path d="M4 17h12a5 5 0 0 0 5-5"/><path d="m8 21-4-4 4-4"/></svg>';
+function feedRestDose(){
+  const r=feedRest; if(!r) return; const ex=r.ex, secs=feedFmt(ex)==='s', list=secs?FEED_DUREES:FEED_REPS, cur=secs?feedSec(ex):feedRepsGoal(ex);
+  const nxt=list[(Math.max(0,list.indexOf(cur))+1)%list.length], k=secs?'secs':'reps';
+  feedPrefs[k]=feedPrefs[k]||{}; feedPrefs[k][ex.id]=nxt; feedSave(); feedRestRender();
 }
 const FEED_ARRET='<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
 /* Le cercle : le décompte avec « + 15 s » ; une coche seule quand il n'y a plus rien à attendre. */
@@ -28737,9 +28783,10 @@ function feedRestTick(){
 }
 function feedRestPlus(){ const r=feedRest; if(!r) return; r.until=Math.max(r.until,Date.now())+15000; r.dur+=15; r.touched=true; r.over=false; feedRestRender(); feedAwayRender(); feedBubbleSet('#kmZz', feedRestLeft(), r.dur); }
 function feedRestEff(v){ const r=feedRest; if(!r) return; r.eff = r.eff===v ? null : v; feedRestRender(); }
-function feedRestPainToggle(){ const r=feedRest; if(!r) return; r.painOpen=!r.painOpen; feedRestRender(); }
+function feedRestPainToggle(){ const r=feedRest; if(!r) return; r.painOpen = r.painOpen==='niv' ? 'zon' : r.painOpen ? false : 'zon'; feedRestRender(); }
+function feedRestZone(i){ const r=feedRest; if(!r) return; r.painZone=i; r.painOpen='niv'; feedRestRender(); }
 function feedRestPain(i){
-  const r=feedRest; if(!r) return; r.pain=i; r.painOpen=false;
+  const r=feedRest; if(!r) return; if(r.pain===i){ i=0; r.painZone=null; } r.pain=i; r.painOpen=false;
   if(i>=6 && !r.painHigh){ r.painHigh=true; feedLight++; }
   else if(i<6 && r.painHigh){ r.painHigh=false; feedLight=Math.max(0,feedLight-1); r.until=Date.now()+r.dur*1000; }
   feedRestRender();
@@ -28750,7 +28797,7 @@ function feedCommitSet(attente){
   const r=feedRest; if(!r||r.committed) return; r.committed=true; r.attente=!!attente;
   // Compte : le temps au-dessus du seuil (la série entière aux répétitions) + le repos conseillé tel qu'il est pris.
   const actif=r.set.timedEx ? r.set.effort : r.set.wall, restS=(r.timed && actif>0) ? Math.min(r.rec,Math.max(0,(Date.now()-r.started)/1000)) : 0;
-  const sec=actif+restS, cardio=r.ex.type==='Cardio'; r.set.compte=sec; r.set.eff=r.eff||null; r.set.pain=r.pain||0;
+  const sec=actif+restS, cardio=r.ex.type==='Cardio'; r.set.compte=sec; r.set.eff=r.eff||null; r.set.pain=r.pain||0; r.set.zone=r.pain ? r.painZone : null;
   const params=Object.assign({},getParamsExercice(r.ex),{series:1});
   sessionActuelle=null;
   currentProgram={ titre:r.ex.nom, exercices:[{id:r.ex.id, nom:r.ex.nom, type:r.ex.type, mode:r.ex.mode, params:params, emoji:TYPE_ICON_LIB[r.ex.type]||''}], duree:0, objectifLabel:r.ex.type, jours:currentProgram.jours, semaine:semaineActuelle, excluded:[], avecCoach:false };
