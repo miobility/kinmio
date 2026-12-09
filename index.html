@@ -1474,10 +1474,10 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedPanel .fpn-rows+.fpn-f{margin-top:14px}
 /* Haut de l'accueil, version C (9 déc. 2026) : la barre est la phrase */
 #feed .fhd{display:none}
-#feed .fgobj{height:auto;margin:0 16px 14px;border-radius:0;overflow:visible;background:none;cursor:pointer}
+#feed .fgobj{position:relative;height:auto;margin:0 12px 14px;border-radius:0;overflow:visible;background:none;cursor:pointer}
 #feed .fgobj .fgb{position:relative;height:32px;border-radius:16px;overflow:hidden;background:rgba(237,239,242,.14)}
 #feed .fgobj s{border-radius:16px}
-#feed .fgobj .fgl{position:absolute;top:0;height:32px;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:14.5px;font-weight:700;color:#EDEFF2}
+#feed .fgobj .fgl{position:absolute;top:0;height:32px;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:14px;font-weight:700;color:#EDEFF2}
 #feed .fgobj .fgl b{font-weight:800;color:var(--brand-fixed)}
 #feed .fgobj.warn .fgl b{color:var(--vigilance)}
 #feed .fgobj.held .fgl,#feed .fgobj.held .fgl b{color:var(--ink-on-accent,#06231A)}
@@ -1931,9 +1931,12 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 .rs-pain.niv button i.f{background:var(--brand-fixed)}
 .rs-pain.niv button i.w{background:var(--vigilance)}
 /* Accueil : la flèche qui dit « touche-moi » */
-#feed .fgobj .fgc{position:absolute;right:10px;top:0;height:32px;display:flex;align-items:center;color:#C9CCD3}
+#feed .fgobj .fgc{position:absolute;right:8px;top:0;height:32px;display:flex;align-items:center;color:#C9CCD3}
 #feed .fgobj.held .fgc{color:var(--ink-on-accent,#06231A)}
-#feed .fgobj.out .fgc{top:-28px;right:0;height:24px}
+#feed .fgobj.out .fgc{top:-28px;right:4px;height:24px}
+#feed .fgobj.out .fgc svg{width:16px;height:16px}
+/* zone de toucher plus large que la barre (32 px de haut) */
+#feed .fgobj::before{content:"";position:absolute;inset:-8px -4px -6px;border-radius:20px}
 </style>
 
 </head>
@@ -27741,7 +27744,7 @@ function feedWeekChipHtml(){
 }
 /* Accueil : la barre EST la phrase. Le plein = ce qui est fait ; dans le vide, « 27 min d'ici demain soir ».
    Trop peu de vide pour la phrase : elle passe au-dessus de la barre (classe .out). */
-const FEED_CHEVRON_D='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const FEED_CHEVRON_D='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function feedBarreTexte(o){
   return o.held ? '<b>'+FT('Objectif tenu','Goal met')+'</b> · '+feedRepart(o)
     : '<b>'+o.left+' min</b> '+feedQuand(o);
@@ -27756,7 +27759,7 @@ function feedBarre(){
   el.style.visibility=feedProfil().showWeek===false?'hidden':'';
   el.innerHTML='<div class="fgb"><s style="width:'+pct+'%"></s><span class="fgl" style="left:'+(o.held?'14px':'calc('+pct+'% + 12px)')+'">'+feedBarreTexte(o)+'</span><span class="fgc">'+FEED_CHEVRON_D+'</span></div>';
   const lbl=el.querySelector('.fgl'), bar=el.querySelector('.fgb');
-  const libre=bar.clientWidth*(1-pct/100)-24-26;
+  const libre=bar.clientWidth*(1-pct/100)-12-28;   // 12 px avant la phrase, 28 px pour la flèche
   if(!o.held && bar.clientWidth && lbl.scrollWidth>libre){ el.classList.add('out'); lbl.style.left='2px'; }
   el.setAttribute('aria-label',(o.held ? FT('Objectif tenu, ','Goal met, ')+feedRepart(o) : FT('Encore ','Still ')+o.left+' min '+feedQuand(o))+'. '+FT('Voir mes chiffres et mon objectif','See my figures and goal'));
 }
