@@ -1495,6 +1495,39 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed .fgobj.held .fgl,#feed .fgobj.held .fgl b{color:var(--ink-on-accent,#06231A)}
 #feed .fgobj:focus-visible{outline:2px solid var(--brand-fixed);outline-offset:3px;border-radius:16px}
 
+/* Progrès (10 déc. 2026) : « Bilans » | « Données » */
+#progression.prtab #progHead{padding-top:calc(env(safe-area-inset-top,0px) + 22px);border-bottom:1px solid var(--border);margin-bottom:14px}
+.pr-t{font-family:var(--font-head);font-size:28px;font-weight:800;letter-spacing:-.5px;color:var(--white);padding:0 20px}
+.pr-tabs{display:flex;gap:26px;padding:8px 20px 0}
+.pr-tabs button{min-height:40px;background:none;border:0;border-bottom:2px solid transparent;padding:0;font-family:inherit;font-size:15px;font-weight:700;color:var(--gray);cursor:pointer}
+.pr-tabs button.on{color:var(--white);border-bottom-color:var(--brand-fixed)}
+.bln{display:block;width:100%;text-align:left;font-family:inherit;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.bln.sem{border-color:rgba(var(--brand-fixed-rgb),.35);background:rgba(var(--brand-fixed-rgb),.07)}
+.bln span{display:block}
+.bln .d{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray)}
+.bln.sem .d{color:var(--brand-fixed)}
+.bln .d i{width:7px;height:7px;border-radius:50%;background:var(--brand-fixed)}
+.bln .t{font-family:var(--font-head);font-size:17px;font-weight:800;color:var(--white);margin-top:5px}
+.bln .l{font-size:13.5px;line-height:1.45;color:var(--gray2);margin-top:3px}
+.bln .v{font-size:13px;font-weight:700;color:var(--brand-fixed);margin-top:9px}
+.bln-plus{display:block;width:100%;height:44px;border-radius:22px;background:none;border:1px solid var(--border);color:var(--white);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.bln-demo{font-size:12px;color:var(--gray);margin:12px 4px 0}
+.bln-vide{text-align:center;padding:48px 16px}
+.bln-vide p{font-size:15px;line-height:1.5;color:var(--gray2);margin:0 0 18px}
+.bln-vide button{height:48px;padding:0 28px;border-radius:24px;border:0;background:var(--brand-fixed);color:var(--bg);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.bln-ex{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;background:none;border:0;border-top:1px solid var(--border);text-align:left;font-family:inherit;color:var(--white);cursor:pointer}
+.bln-ex span{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+.bln-ex b{font-size:13px;color:var(--gray2)}
+.bln-ex i{font-style:normal;color:var(--gray);font-size:18px}
+.pr-per{font-size:12.5px;color:var(--gray2)}
+.pr-sous{font-size:13px;color:var(--gray2);margin:4px 0 12px}
+.pr-eff{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:12.5px;color:var(--gray2)}
+.pr-eff span{width:74px;flex:none}
+.pr-eff u{flex:1;height:8px;border-radius:4px;overflow:hidden;background:rgba(127,135,145,.18);text-decoration:none}
+.pr-eff s{display:block;height:8px;border-radius:4px;background:var(--brand-fixed);text-decoration:none}
+.pr-eff b{width:18px;flex:none;text-align:right;color:var(--white);font-variant-numeric:tabular-nums}
+.bnav .fpdot{display:none;position:absolute;top:-3px;right:-5px;width:8px;height:8px;border-radius:50%;background:var(--brand-fixed)}
+#feed .bnav .fpdot{background:#00C0BA}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -8064,7 +8097,7 @@ function go(id){
   if(id==='profil') setTimeout(()=>{ paintProfilCoachSpark(); paintAvatar('profilAvatarImg','marc','Marc D.','M','var(--orange)'); applyUserAvatarTo('profilAvatarImg'); renderSubBlock(); renderRoleSwitcher('roleSwitcherProfil'); }, 20);
   if(id==='mon_profil_entrainement') setTimeout(renderTrainingProfile, 20);
   if(id==='mon_equipement') setTimeout(renderEquipmentScreen, 20);
-  if(id==='progression' && window.FEED_ON){ setTimeout(()=>{ const t=document.getElementById('progTabHome'); if(t && !(currentRole==='referent' && curPatient)){ t.style.display=''; setProgTab(t,'accueil'); } },60); }
+  if(id==='progression' && window.FEED_ON){ setTimeout(()=>{ const t=document.getElementById('progTabHome'); if(t && !(currentRole==='referent' && curPatient)){ t.style.display=''; setProgTab(t,'accueil'); feedProgShow(); } },60); }
   if(id==='progression'){ setTimeout(()=>renderProgPeriod(progActivePeriod), 20); setTimeout(()=>{ renderProgSafetyBlock('progSafetyBlock'); syncProgHeader(); }, 20); }
   if(id==='profil_centre') setTimeout(()=>{ paintAvatar('profilCentreAvatarImg','marc','Marc D.','M','var(--teal)'); applyUserAvatarTo('profilCentreAvatarImg'); renderRoleSwitcher('roleSwitcherProfilCentre'); }, 20);
   if(id==='profil_referent') setTimeout(()=>{ renderRoleSwitcher('roleSwitcherProfilReferent'); }, 20);
@@ -26823,12 +26856,12 @@ const FEED_DEMO_EXO_ROWS=[
   {id:'EX-S01', fr:'+18 % de répétitions en 4 semaines', en:'+18% reps in 4 weeks'},
   {id:'EX-B06', fr:'Descente plus lente, amplitude complète', en:'Slower lowering, full range'},
   {id:'EX-S07', fr:'Fait 3 fois', en:'Done 3 times'} ];
-function feedWeekRecap(){
-  const a=feedMonday(1).getTime(), b=a+7*86400000, mins=[0,0,0,0,0,0,0]; const J=['L','M','M','J','V','S','D'];
+function feedWeekRecap(k){
+  k=k||1; const a=feedMonday(k).getTime(), b=feedMonday(k-1).getTime(), mins=[0,0,0,0,0,0,0]; const J=['L','M','M','J','V','S','D'];
   userSessionHistory.forEach(h=>{ if(h.date>=a&&h.date<b){ const d=new Date(h.date); d.setHours(0,0,0,0); mins[Math.round((d.getTime()-a)/86400000)]+=feedEntryMin(h); } });
   const tot=Math.round(mins.reduce((x,y)=>x+y,0)), mx=Math.max(20,...mins), days=mins.filter(m=>m>0).length;
   const bars=mins.map((m,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px"><span style="font-size:10.5px;font-weight:700;color:var(--gray);min-height:13px">'+(Math.round(m)||'')+'</span><div style="width:20px;height:'+Math.max(3,Math.round(m/mx*72))+'px;border-radius:5px;background:'+(m?'var(--brand-fixed)':'var(--border)')+'"></div><span style="font-size:11px;font-weight:600;color:var(--gray)">'+J[i]+'</span></div>').join('');
-  showModal('<div style="font-size:19px;font-weight:800;color:var(--white);margin-bottom:2px;">'+FT('Semaine dernière','Last week')+'</div>'
+  showModal('<div style="font-size:19px;font-weight:800;color:var(--white);margin-bottom:2px;">'+(k===1 ? FT('Semaine dernière','Last week') : FT('Semaine du ','Week of ')+new Date(a).toLocaleDateString(FT('fr-FR','en-GB'),{day:'numeric',month:'long'}))+'</div>'
     +'<div style="display:flex;align-items:baseline;gap:6px;margin:8px 0 2px;"><span style="font-size:34px;font-weight:800;color:var(--white);">'+tot+'</span><span style="font-size:15px;color:var(--gray);font-weight:600;">min</span></div>'
     +'<div style="font-size:13px;color:var(--gray);margin-top:2px;">'+days+' '+FT(days>1?'jours actifs':'jour actif',days>1?'active days':'active day')+'.</div>'
     +'<div style="display:flex;gap:4px;margin-top:16px;align-items:flex-end;">'+bars+'</div>');
@@ -26869,8 +26902,9 @@ function feedProgHomeHtml(){
   const mut=t=>'<span style="font-size:12.5px;color:var(--gray2)">'+t+'</span>';
   let h=feedSolo() ? '' : feedProfileHead();   // en solo la barre est fixe, tout en haut
   // Récap de dimanche
+  // Pour la personne seule, le récap et le dernier bilan vivent dans « Progrès › Bilans » (10 déc. 2026).
   const last=W[10], prev=W[9];
-  if(last>0){
+  if(last>0 && !feedSolo()){
     h+='<div style="background:rgba(var(--brand-fixed-rgb),.1);border:1px solid rgba(var(--brand-fixed-rgb),.4);border-radius:18px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">'
       +'<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--brand-fixed)">'+FT('Récap de dimanche','Sunday recap')+'</div>'
       +'<div style="font-family:var(--font-head);font-weight:800;font-size:17px;letter-spacing:-.2px;margin-top:3px;color:var(--white)">'+FT('Semaine dernière : ','Last week: ')+last+' minutes</div>'
@@ -26879,7 +26913,7 @@ function feedProgHomeHtml(){
   }
   // Dernier bilan de séance
   const lb=feedPrefs.lastBilan;
-  if(lb && lb.sets && lb.sets.length){
+  if(lb && lb.sets && lb.sets.length && !feedSolo()){
     const sm=feedBilanSummary(lb.sets), d0=new Date(); d0.setHours(0,0,0,0); const d1=new Date(lb.ts); d1.setHours(0,0,0,0);
     const ago=Math.round((d0-d1)/86400000);
     const when=ago<=0?FT('aujourd’hui','today'):ago===1?FT('hier','yesterday'):d1.toLocaleDateString(FT('fr-FR','en-GB'),{day:'numeric',month:'long'});
@@ -26892,6 +26926,7 @@ function feedProgHomeHtml(){
   h+=feedProg7Html();
   // Le rythme : 4 semaines, une pastille par jour. Rien ne retombe à zéro.
   h+='<div id="progReg">'+card(H(FT('Ton rythme','Your rhythm'),mut(FT('4 semaines','4 weeks')))+feedRythmeHtml(s.rythme))+'</div>';
+  if(feedSolo()) h+=feedRessentiHtml();
   // 12 semaines
   const maxW=Math.max(1,...W)*1.05, HG=96;
   const wb=W.map((v,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end"><div style="width:100%;max-width:18px;height:'+Math.max(3,Math.round(v/maxW*HG))+'px;border-radius:4px;background:'+(i===11?'var(--brand-fixed)':'rgba(var(--brand-fixed-rgb),.4)')+'"></div></div>').join('');
@@ -29974,6 +30009,214 @@ function fdfCatalogue(){
   };
 })();
 </script>
+<script id="feedProgres">
+/* ============================================================================================
+   PROGRÈS (10 déc. 2026) — l'onglet du milieu. Il remplace « Coach IA » pour la personne seule.
+   « Bilans » se lit, « Données » se consulte : aucune question à poser, aucun réglage ici.
+   Les réglages sont sous la photo (profil). Un bilan par jour qui compte, un par semaine finie ;
+   2 faits au plus, calculés sur l'historique, jamais un reproche.
+   ============================================================================================ */
+let feedProgSub='bilans', feedBilansSem=4;
+
+function feedJourDe(ts){ const d=new Date(ts); d.setHours(0,0,0,0); return d.getTime(); }
+function feedPlusJours(ts,n){ const d=new Date(ts); d.setDate(d.getDate()+n); return d.getTime(); }
+function feedDateBilan(ts,o){ return new Date(ts).toLocaleDateString(FT('fr-FR','en-GB'),o||{weekday:'short',day:'numeric',month:'short'}); }
+function feedMajuscule(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+/* Les jours qui comptent, du plus ancien au plus récent (même règle que le rythme). */
+function feedBilanJours(){
+  feedMinParJour(); const fait=feedMinParJour.fait, par={};
+  userSessionHistory.forEach(h=>{ const j=feedJourDe(h.date); (par[j]=par[j]||[]).push(h); });
+  return Object.keys(par).map(Number).sort((a,b)=>a-b).filter(j=>fait[feedDayIdx(j)]).map(j=>{
+    const L=par[j].slice().sort((a,b)=>a.date-b.date);
+    return {j, L, ts:L[L.length-1].date, idx:feedDayIdx(j), min:Math.max(1,Math.round(L.reduce((s,h)=>s+feedEntryMin(h),0))),
+      ids:[...new Set(L.reduce((a,h)=>a.concat(h.exoIds||[]),[]))].filter(id=>feedExById(id))};
+  });
+}
+/* La zone principale de chaque exercice ; « corps entier » à part. */
+function feedGroupeDe(id){ const e=feedExById(id), z=e&&(e.zones||[])[0]; if(!z) return null; if(z==='Corps entier') return 'full'; const g=FEED_GROUPES.find(g=>g[3].includes(z)); return g?g[0]:null; }
+function feedGroupesTries(ids){ const n={}; ids.forEach(id=>{ const g=feedGroupeDe(id); if(g) n[g]=(n[g]||0)+1; }); return Object.keys(n).sort((a,b)=>n[b]-n[a]); }
+function feedGroupeNom(k){ const g=FEED_GROUPES.find(g=>g[0]===k); return FT(g[1],g[2]).toLowerCase(); }
+function feedBilanOu(ids){
+  const G=feedGroupesTries(ids), z=G.filter(g=>g!=='full');
+  if(!G.length) return '';
+  if(z.length>=3 || !z.length) return FT('tout le corps','full body');
+  return z.map(feedGroupeNom).join(FT(' et ',' and '));
+}
+function feedEffortDe(L){ for(let i=L.length-1;i>=0;i--) if(L[i].effort) return L[i].effort; return null; }
+function feedEffortNom(v){ const e=FEED_EFF.find(x=>x[0]===v); return e ? FT(e[1],e[2]).toLowerCase() : ''; }
+function feedSerieDuJour(id,j){ const L=feedPerfLog(id); for(let i=L.length-1;i>=0;i--) if(feedJourDe(L[i].ts)===j) return {x:L[i],avant:L.slice(0,i)}; return null; }
+/* Le fait du jour : un cran de plus, sinon un meilleur score au même cran, sinon ce qui a été fait. */
+function feedBilanFait(d){
+  let record=null;
+  for(const id of d.ids){
+    const s=feedSerieDuJour(id,d.j); if(!s || !s.avant.length) continue;
+    const nom=feedNom(feedExById(id).nom), x=s.x;
+    if(x.lv>Math.max(...s.avant.map(a=>a.lv))) return nom+FT(' : un cran de plus, cran ',': one notch up, notch ')+x.lv+'.';
+    const meme=s.avant.filter(a=>a.lv===x.lv);
+    if(!record && meme.length && x.pct>Math.max(...meme.map(a=>a.pct))) record=nom+' : '+x.pct+FT(' %, ton meilleur au cran ','%, your best at notch ')+x.lv+'.';
+  }
+  if(record) return record;
+  const noms=d.ids.map(id=>feedNom(feedExById(id).nom)), eff=feedEffortDe(d.L);
+  const liste=noms.length>2 ? noms.slice(0,2).join(', ')+FT(' et '+(noms.length-2)+(noms.length>3?' autres':' autre'),' and '+(noms.length-2)+' more') : noms.join(FT(' et ',' and '));
+  return (liste?liste+'. ':'')+(eff?FT('Ressenti : ','Felt: ')+feedEffortNom(eff)+'.':'');
+}
+/* Tout ce qui se lit : les jours et les semaines finies, du plus récent au plus ancien. */
+function feedBilans(){
+  const J=feedBilanJours(), out=[]; if(!J.length) return out;
+  const faits=new Set(J.map(d=>d.idx));
+  J.forEach((d,i)=>{
+    const retour=i>0 && d.idx-J[i-1].idx>=3, ou=feedBilanOu(d.ids);
+    out.push({type:'jour', t:d.ts, j:d.j, titre:d.min+' '+FT(d.min>1?'minutes':'minute',d.min>1?'minutes':'minute')+(retour?FT(', tu as repris',', you are back'):ou?', '+ou:''), ligne:feedBilanFait(d)});
+  });
+  const ceLundi=feedMonday(0).getTime();
+  for(let k=1;k<200;k++){
+    const a=feedMonday(k).getTime(), b=feedPlusJours(a,7); if(b<=J[0].j || a>=ceLundi) break;
+    const sem=J.filter(d=>d.j>=a && d.j<b); if(!sem.length) continue;
+    const min=sem.reduce((s,d)=>s+d.min,0), avant=J.filter(d=>d.j>=feedMonday(k+1).getTime() && d.j<a).reduce((s,d)=>s+d.min,0);
+    let tenu=true; for(let o=0;o<7;o++){ const i=feedDayIdx(a)+o; if(i-2>=J[0].idx && !faits.has(i) && !faits.has(i-1) && !faits.has(i-2)) tenu=false; }
+    const G=feedGroupesTries(sem.reduce((l,d)=>l.concat(d.ids),[])).filter(g=>g!=='full').slice(0,2);
+    const les={jambes:'les jambes',dos:'le dos',pecs:'les pectoraux',epaules:'les épaules',bras:'les bras',abdos:'les abdos'};
+    out.push({type:'sem', t:b-1, k, titre:min+' minutes'+(avant>0&&min>avant ? ', '+(min-avant)+FT(' de plus',' more') : ''),
+      ligne:feedActifsTxt(sem.length)+(tenu?FT(', jamais 3 jours sans.',', never 3 days without.'):'.')
+        +(G.length?' '+FT('Surtout ','Mostly ')+G.map(g=>FT(les[g],feedGroupeNom(g))).join(FT(' et ',' and '))+'.':''),
+      date:FT('Semaine du ','Week of ')+feedDateBilan(a,{day:'numeric',month:new Date(a).getMonth()===new Date(b-1).getMonth()?undefined:'short'})+FT(' au ',' to ')+feedDateBilan(b-1,{day:'numeric',month:'short'})});
+  }
+  return out.sort((a,b)=>b.t-a.t);
+}
+/* Le point sur l'icône : un bilan arrivé depuis la dernière lecture. */
+function feedBilanNeuf(x,i){ const vu=feedPrefs.bilanVu; return vu===undefined ? i===0 : x.t>vu; }
+function feedBilanNonLu(){ return feedBilans().some(feedBilanNeuf); }
+function feedBilanPoint(){ const on=feedBilanNonLu(); document.querySelectorAll('.bnav .fpdot').forEach(d=>{ d.style.display=on?'block':'none'; }); }
+
+function feedBilansRender(){
+  const el=document.getElementById('progBilans'); if(!el) return;
+  const tout=feedBilans();
+  if(!tout.length){
+    el.innerHTML='<div class="bln-vide"><p>'+FT('Ton premier bilan arrive après ton premier exercice.','Your first recap arrives after your first exercise.')+'</p><button onclick="go(\'home\')">'+FT('Je commence','I start')+'</button></div>';
+    return;
+  }
+  const depuis=feedMonday(feedBilansSem).getTime(), vus=tout.filter(x=>x.t>=depuis), liste=vus.length ? vus : tout.slice(0,3);
+  const aujourd=feedJourDe(Date.now()), hier=feedPlusJours(aujourd,-1);
+  let h=liste.map((x,i)=>{
+    const quand=x.type==='sem' ? x.date : (x.j===aujourd ? FT('Aujourd’hui · ','Today · ') : x.j===hier ? FT('Hier · ','Yesterday · ') : '')+feedDateBilan(x.j);
+    return '<button class="bln'+(x.type==='sem'?' sem':'')+'" onclick="'+(x.type==='sem'?'feedWeekRecap('+x.k+')':'feedBilanJourOpen('+x.j+')')+'">'
+      +'<span class="d">'+(feedBilanNeuf(x,i)?'<i></i>':'')+feedMajuscule(quand)+'</span><span class="t">'+x.titre+'</span><span class="l">'+x.ligne+'</span>'
+      +'<span class="v">'+(x.type==='sem'?FT('La semaine','The week'):FT('La séance','The session'))+' ›</span></button>';
+  }).join('');
+  if(tout.length>liste.length) h+='<button class="bln-plus" onclick="feedBilansSem+=4;feedBilansRender()">'+FT('Plus anciens','Older')+'</button>';
+  if(window.FEED_DEMO) h+='<div class="bln-demo">'+FT('Chiffres d’exemple.','Example figures.')+'</div>';
+  el.innerHTML=h;
+}
+/* « La séance » : ce qui a été fait ce jour-là. Le bilan complet reste à un toucher pour la dernière. */
+function feedBilanJourOpen(j){
+  const d=feedBilanJours().find(x=>x.j===j); if(!d) return;
+  const eff=feedEffortDe(d.L), lb=feedPrefs.lastBilan;
+  const rows=d.ids.map(id=>{ const s=feedSerieDuJour(id,d.j);
+    return '<button class="bln-ex" onclick="closeModal();feedProgExoOpen(\''+id+'\')"><span>'+feedNom(feedExById(id).nom)+'</span><b>'+(s?s.x.pct+' %':'')+'</b><i aria-hidden="true">›</i></button>'; }).join('');
+  showModal('<div style="font-size:19px;font-weight:800;color:var(--white)">'+feedMajuscule(feedDateBilan(d.j,{weekday:'long',day:'numeric',month:'long'}))+'</div>'
+    +'<div style="font-size:13px;color:var(--gray2);margin:2px 0 10px">'+d.min+' '+FT(d.min>1?'minutes':'minute',d.min>1?'minutes':'minute')+(eff?' · '+FT('ressenti ','felt ')+feedEffortNom(eff):'')+'</div>'+rows
+    +(lb && lb.sets && lb.sets.length && feedJourDe(lb.ts)===d.j ? '<button class="bln-plus" style="margin-top:14px" onclick="closeModal();feedBilanOpen(true)">'+FT('Voir le bilan complet','See the full recap')+'</button>' : ''));
+}
+/* Données : comment les séances ont été vécues, sur les mêmes 4 semaines que le rythme. */
+function feedRessentiHtml(){
+  const debut=feedDayIdx(Date.now())-((new Date().getDay()+6)%7)-21;
+  const n={}; feedBilanJours().filter(d=>d.idx>=debut).forEach(d=>{ const e=feedEffortDe(d.L); if(e) n[e]=(n[e]||0)+1; });
+  const mx=Math.max(0,...Object.values(n)); if(!mx) return '';
+  const tete=FEED_EFF.filter(e=>n[e[0]]===mx);
+  return '<div id="progRessenti" class="pg-card"><div class="pg-h"><div class="t">'+FT('Comment tu les as vécues','How they felt')+'</div><div class="pr-per">'+FT('4 semaines','4 weeks')+'</div></div>'
+    +(tete.length===1 ? '<div class="pr-sous">'+FT('Le plus souvent : ','Most often: ')+FT(tete[0][1],tete[0][2]).toLowerCase()+'.</div>' : '<div class="pr-sous"></div>')
+    +FEED_EFF.map(e=>'<div class="pr-eff"><span>'+FT(e[1],e[2])+'</span><u><s style="width:'+((n[e[0]]||0)/mx*100)+'%"></s></u><b>'+(n[e[0]]||0)+'</b></div>').join('')+'</div>';
+}
+
+/* ---------- L'écran : le titre, les deux sous-onglets ---------- */
+function feedProgOpen(sub){
+  feedProgSub=sub||'bilans';
+  const a=document.querySelector('.screen.active');
+  if(a && a.id==='progression'){ feedProgShow(); const sc=a.querySelector('.scroll'); if(sc) sc.scrollTop=0; }
+  else go('progression');
+}
+function feedProgSet(sub){ feedProgSub=sub; feedProgShow(); const sc=document.querySelector('#progression .scroll'); if(sc) sc.scrollTop=0; }
+function feedProgShow(){
+  const scr=document.getElementById('progression'); if(!scr) return;
+  feedProgHead();
+  const tabs=scr.querySelector('.p-tabs'), t4=document.getElementById('progTab4'), home=document.getElementById('progFeedHome');
+  const solo=feedSolo() && feedProgActive();
+  let b=document.getElementById('progBilans');
+  if(!b && home){ b=document.createElement('div'); b.id='progBilans'; b.className='px'; home.after(b); }
+  if(t4) t4.style.display=solo?'none':'';
+  if(!solo){ if(b) b.style.display='none'; if(tabs) tabs.style.display=''; return; }
+  if(feedProgSub==='bilans'){
+    tabs.style.display='none';
+    ['progFeedHome','progPeriodView','progHistFilterRow','progHistoryView','progSafetyBlock'].forEach(i=>{ const e=document.getElementById(i); if(e) e.style.display='none'; });
+    b.style.display='block'; feedBilansRender();
+    if(scr.classList.contains('active')){ feedPrefs.bilanVu=Date.now(); feedSave(); feedBilanPoint(); }
+  } else {
+    b.style.display='none'; tabs.style.display='';
+    const t=document.getElementById('progTabHome'); if(t){ t.style.display=''; setProgTab(t,'accueil'); }
+  }
+}
+window.feedProgHead=function(){
+  const scr=document.getElementById('progression'); if(!scr) return;
+  const on=feedSolo() && feedProgActive();
+  let el=document.getElementById('progHead');
+  if(on && !el){ el=document.createElement('div'); el.id='progHead'; scr.prepend(el); }
+  scr.classList.toggle('feedhead',on); scr.classList.toggle('prtab',on);
+  if(!el) return;
+  el.className='';
+  el.innerHTML=on ? '<div class="pr-t">'+FT('Progrès','Progress')+'</div><div class="pr-tabs">'
+    +[['bilans',FT('Bilans','Recaps')],['donnees',FT('Données','Data')]].map(x=>'<button class="'+(x[0]===feedProgSub?'on':'')+'" aria-pressed="'+(x[0]===feedProgSub)+'" onclick="feedProgSet(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>' : '';
+};
+
+/* ---------- La barre du bas : au milieu « Progrès », à droite la photo qui ouvre le profil ---------- */
+function feedProfilNav(){
+  const p=document.getElementById('profil'); if(!p) return;
+  const solo=feedSolo(), back=p.querySelector('.topnav .btn-back'), ligne=p.querySelector('[onclick="openCoachPrefs()"]');
+  if(back) back.style.visibility=solo?'hidden':'';
+  if(ligne) ligne.style.display=solo?'none':'flex';
+  let n=document.getElementById('profilBnav'); const src=document.getElementById('progBnav');
+  if(solo && !n && src){ n=document.createElement('div'); n.id='profilBnav'; n.className='bnav'; n.innerHTML=src.innerHTML; p.appendChild(n); }
+  if(!solo && n) n.remove();
+  if(solo) BNAV_ROOTS.add('profil'); else BNAV_ROOTS.delete('profil');
+}
+function feedNavProgres(){
+  const solo=feedSolo(); feedProfilNav();
+  document.querySelectorAll('.bnav').forEach(nav=>{
+    const it=nav.querySelectorAll(':scope > .bnav-item'); if(it.length!==5) return;
+    const mid=it[2], last=it[4], ic=mid.querySelector('.bnav-icon'), lab=mid.querySelector('.bnav-label'), scr=nav.closest('.screen');
+    if(!ic) return;
+    if(!solo){
+      if(mid._avant){ const a=mid._avant; ic.innerHTML=a.ic; if(lab) lab.textContent=a.lab; mid.setAttribute('onclick',a.on); mid.setAttribute('aria-label',a.lab);
+        last.setAttribute('onclick',a.dernier); mid.classList.toggle('active',a.mid); last.classList.toggle('active',a.fin); delete mid._avant; }
+      return;
+    }
+    if(!mid._avant) mid._avant={ic:ic.innerHTML, lab:lab?lab.textContent:'', on:mid.getAttribute('onclick')||'', dernier:last.getAttribute('onclick')||'', mid:mid.classList.contains('active'), fin:last.classList.contains('active')};
+    if(!ic.querySelector('.fpdot')) ic.innerHTML=bnavIconSvg('progress','currentColor')+'<i class="fpdot"></i>';
+    ic.style.position='relative';
+    if(lab) lab.textContent=FT('Progrès','Progress');
+    mid.setAttribute('aria-label',FT('Progrès : bilans et données','Progress: recaps and data'));
+    mid.setAttribute('onclick',"feedProgOpen('bilans')");
+    last.setAttribute('onclick',"go('profil')");
+    last.setAttribute('aria-label',FT('Mon profil','My profile'));
+    if(scr && (scr.id==='progression' || scr.id==='profil')){ mid.classList.toggle('active',scr.id==='progression'); last.classList.toggle('active',scr.id==='profil'); }
+  });
+  if(solo) feedBilanPoint();
+}
+(function(){
+  const skin=feedSkinNav;
+  feedSkinNav=function(){ const r=skin.apply(this,arguments); feedNavProgres(); return r; };
+  const g=window.go;
+  window.go=function(id){
+    if(id==='assistant_ia' && feedSolo()){ feedProgOpen('bilans'); return; }
+    if(id==='profil') feedProfilNav();
+    return g.apply(this,arguments);
+  };
+  const badge=updateCoachIaBadge;
+  updateCoachIaBadge=function(){ const r=badge.apply(this,arguments); if(feedSolo()) feedBilanPoint(); return r; };
+  const vers=feedVersProgres;
+  feedVersProgres=function(){ feedProgSub='donnees'; return vers.apply(this,arguments); };
+})();
+</script>
 
 <script id="feedDemoSeed">
 /* ============================================================================================
@@ -30080,7 +30323,7 @@ function fdfCatalogue(){
       const base=feedLevelNext(id); rows.forEach(r=>{ const ts=dayAt(-r[0],18,30), sec=feedFmt(e)==='s'; L.push({run:ts, ts, lv:Math.max(1,base+r[1]), pct:r[2], tenu:sec?r[3]:Math.round(r[3]/4), len:sec?45:feedRepsBase(e), sec, demo:1}); });
       L.sort((a,b)=>a.ts-b.ts); };
     // [il y a N jours, cran par rapport au réglage actuel, %, secondes tenues]
-    put('EX-S01',[[26,-1,68,45],[19,-1,84,90],[14,-1,93,90],[10,0,71,300],[5,0,82,45]]);
+    put('EX-S01',[[26,-1,68,45],[19,-1,84,90],[14,-1,93,90],[4,0,71,300],[2,0,82,45]]);   // les deux dernières tombent sur des jours de l’historique (Bilans)
     put('EX-S02',[[12,0,76,90],[6,0,86,90]]);
     put('EX-B02',[[13,0,80,96],[7,0,79,96]]);
     put('EX-B03',[[15,-1,88,96],[8,0,72,96]]);
