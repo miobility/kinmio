@@ -1481,10 +1481,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed .fgobj .fgl b{font-weight:800;color:var(--brand-fixed)}
 #feed .fgobj.warn .fgl b{color:var(--vigilance)}
 #feed .fgobj.held .fgl,#feed .fgobj.held .fgl b{color:var(--ink-on-accent,#06231A)}
-#feed .fgobj.out{padding-top:28px}
-#feed .fgobj.out .fgb{height:8px;overflow:visible;border-radius:4px}
-#feed .fgobj.out s{border-radius:4px}
-#feed .fgobj.out .fgl{top:-28px;height:24px;font-size:16px}
 #feed .fgobj:focus-visible{outline:2px solid var(--brand-fixed);outline-offset:3px;border-radius:16px}
 
 </style>
@@ -1947,9 +1943,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 .rs-pain.niv button i.w{background:var(--vigilance)}
 /* Accueil : la flèche qui dit « touche-moi » */
 #feed .fgobj .fgc{position:absolute;right:8px;top:0;height:32px;display:flex;align-items:center;color:#C9CCD3}
-#feed .fgobj.held .fgc{color:var(--ink-on-accent,#06231A)}
-#feed .fgobj.out .fgc{top:-28px;right:4px;height:24px}
-#feed .fgobj.out .fgc svg{width:16px;height:16px}
 /* zone de toucher plus large que la barre (32 px de haut) */
 #feed .fgobj::before{content:"";position:absolute;inset:-8px -4px -6px;border-radius:20px}
 /* En séance : un segment par exercice (10 déc. 2026) */
@@ -1973,6 +1966,36 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 .fprof-card button{height:44px;border:0;border-radius:22px;font-family:inherit;font-size:14px;cursor:pointer}
 .fprof-card .go{flex:1;background:var(--orange);color:var(--ink-on-accent);font-weight:800}
 .fprof-card .tard{padding:0 16px;background:none;color:var(--gray);font-weight:600}
+/* 10 déc. 2026 : la phrase du jour à gauche, la semaine en pastilles à droite. */
+#feed .fgobj .fgb{display:flex;align-items:center;gap:10px}
+#feed .fgobj .fgl{position:relative;z-index:1;top:auto;height:auto;padding-left:14px;min-width:0;overflow:hidden;font-size:14.5px}
+#feed .fgobj .fgl>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#feed .fgobj.held .fgl,#feed .fgobj.held .fgl b{color:#EDEFF2}
+#feed .fgobj.held .fgl b,#feed .fgobj .fok{color:var(--brand-fixed)}
+#feed .fgobj .fok{flex:none}
+#feed .fgobj.held .fgb{background:rgba(var(--brand-fixed-rgb),.22)}
+#feed .fgobj s{opacity:.3;border-radius:16px}
+#feed .fgobj .fpts{position:relative;z-index:1;display:flex;align-items:center;gap:5px;margin-left:auto;flex:none}
+#feed .fgobj .fpts i{width:9px;height:9px;border-radius:50%;box-sizing:border-box;background:rgba(237,239,242,.2)}
+#feed .fgobj .fpts i.on{background:var(--brand-fixed)}
+#feed .fgobj .fpts i.now{background:transparent;border:2px solid var(--brand-fixed)}
+#feed .fgobj .fpts i.now.on{background:var(--brand-fixed);box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+#feed .fgobj .fpts i.now.amb{border-color:var(--vigilance)}
+#feed .fgobj .fgc{position:relative;z-index:1;right:auto;top:auto;height:auto;flex:none;margin-right:10px;color:#C9CCD3}
+#feed .fpn-sem{display:flex;justify-content:space-between;padding:12px 8px 6px}
+#feed .fpn-sem>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:36px}
+#feed .fpn-sem .r{width:34px;height:34px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:rgba(255,255,255,.07);color:#A8A7B8}
+#feed .fpn-sem .now .r{background:transparent;border:2px solid var(--brand-fixed);color:#EDEFF2}
+#feed .fpn-sem .r.on,#feed .fpn-sem .now .r.on{background:var(--brand-fixed);color:var(--ink-on-accent,#06231A)}
+#feed .fpn-sem .l{font-size:11.5px;font-weight:700;color:#A8A7B8}
+#feed .fpn-sem .now .l{color:#EDEFF2}
+.pg-rythme{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:9px;margin-top:12px}
+.pg-rythme em{font-style:normal;font-size:11px;font-weight:700;color:var(--gray)}
+.pg-rythme i{width:28px;height:28px;border-radius:50%;box-sizing:border-box;background:rgba(237,239,242,.08)}
+.pg-rythme i.on{background:var(--brand-fixed)}
+.pg-rythme i.now{background:transparent;border:2px solid var(--brand-fixed)}
+.pg-rythme i.now.on{background:var(--brand-fixed)}
+.pg-rythme i.vide{background:transparent}
 </style>
 
 </head>
@@ -2321,14 +2344,14 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
     <h2 class="gap8">How long do you like to train?</h2>
     <p class="sub gap24">To calibrate the length of your sessions.</p>
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
-      <div class="ob-opt" onclick="selOb8(this)" data-val="15"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-bolt"/></svg></div><div style="flex:1"><div class="ob-label">15 min</div></div><div class="ob-check"></div></div>
-      <div class="ob-opt sel" onclick="selOb8(this)" data-val="30"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-rings"/></svg></div><div style="flex:1"><div class="ob-label">30 min</div></div><div class="ob-check"><svg class="ki"><use href="#ki-check"/></svg></div></div>
-      <div class="ob-opt" onclick="selOb8(this)" data-val="45"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-dumbbell"/></svg></div><div style="flex:1"><div class="ob-label">45 min</div></div><div class="ob-check"></div></div>
-      <div class="ob-opt" onclick="selOb8(this)" data-val="60"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-flame"/></svg></div><div style="flex:1"><div class="ob-label">60 min</div></div><div class="ob-check"></div></div>
+      <div class="ob-opt" onclick="selOb8(this)" data-val="5"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-bolt"/></svg></div><div style="flex:1"><div class="ob-label">5 min</div></div><div class="ob-check"></div></div>
+      <div class="ob-opt sel" onclick="selOb8(this)" data-val="10"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-rings"/></svg></div><div style="flex:1"><div class="ob-label">10 min</div></div><div class="ob-check"><svg class="ki"><use href="#ki-check"/></svg></div></div>
+      <div class="ob-opt" onclick="selOb8(this)" data-val="15"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-dumbbell"/></svg></div><div style="flex:1"><div class="ob-label">15 min</div></div><div class="ob-check"></div></div>
+      <div class="ob-opt" onclick="selOb8(this)" data-val="30"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-flame"/></svg></div><div style="flex:1"><div class="ob-label">30 min</div></div><div class="ob-check"></div></div>
     </div>
   </div>
   <div style="padding:12px 20px calc(24px + env(safe-area-inset-bottom));flex-shrink:0;background:var(--bg);">
-    <button class="btn btn-brand-fixed" id="ob8next" onclick="if(!profile.duree){profile.duree=30;ob8Selected=30;}go('ob_commit');">Continue →</button>
+    <button class="btn btn-brand-fixed" id="ob8next" onclick="if(!profile.duree){profile.duree=10;ob8Selected=10;}go('ob_commit');">Continue →</button>
   </div>
 </div>
 
@@ -7763,6 +7786,7 @@ function semerCompteTest(){
     };
   }).sort((a,b)=>b.date-a.date);
   userSessionHistory.length = 0;
+  if(window.FEED_ON && currentRole==='user' && hist[0]){ const d=new Date(hist[0].date); d.setHours(0,0,0,0); const k=Math.round((today0-d)/HIST_DAY)-1; if(k>0) hist.forEach(h=>h.date+=k*HIST_DAY); }
   hist.forEach(h=>userSessionHistory.push(h));
   const last = hist[0];
   if(last) logCoachHistory({date: last.date+20*60*1000, type:'session', theme:'suivi', recap:{
@@ -19673,7 +19697,7 @@ let sessSearchOpen = false;
 const SESS_FILTERS_DEF = [
   { key:'objectif', title:'Type', options:[{label:'Cardio',val:'Cardio'},{label:'Strength',val:'Renforcement'}] },
   { key:'position', title:'Position', options:[{label:'Standing',val:'Debout'},{label:'Seated',val:'Assis'},{label:'Lying down',val:'Allongé'}] },
-  { key:'duree', title:'Duration', options:[{label:'15 min',val:15},{label:'30 min',val:30},{label:'45 min',val:45},{label:'60 min',val:60}] }
+  { key:'duree', title:'Duration', options:[{label:'5 min',val:5},{label:'10 min',val:10},{label:'15 min',val:15},{label:'30 min',val:30}] }
 ];
 // Recalculé depuis userProfileData à chaque appel (jamais figé) — même logique que applyProfileMatchNouveau côté exercices.
 function applySessProfileMatch(){
@@ -25631,11 +25655,11 @@ function renderDemoSection(containerId){
       )
     + secTitle('Feed (déc. 2026) — états d\'exemple')
     + card(
-        row('','Journée type','Reste 10 min, 14 jours sans coupure','feedDemoState(\'base\')',O)
+        row('','Journée type','5 min aujourd’hui, 14 jours actifs','feedDemoState(\'base\')',O)
       + row('','Check-in du jour','Premier lancement de la journée','feedDemoState(\'checkin\')',O)
-      + row('','2 jours sans bouger','Un exercice suffit pour repartir','feedDemoState(\'risk\')',O)
-      + row('','Après une séance','Reste 4 min ; bilan dans Progrès','feedDemoState(\'apres\')',O)
-      + row('','Objectif tenu','30 minutes sur 3 jours','feedDemoState(\'tenue\')',O)
+      + row('','2 jours de pause','5 minutes pour repartir','feedDemoState(\'risk\')',O)
+      + row('','Après une séance','Fait aujourd’hui ; bilan dans Progrès','feedDemoState(\'apres\')',O)
+      + row('','Journée en cours','3 minutes faites, encore 2','feedDemoState(\'tenue\')',O)
       + row('','Départ à zéro','Aucun historique, aucune bulle','feedDemoState(\'vide\')',O)
       + row('','Bilan de séance','Full Burn, 22 minutes','feedDemoState(\'bilan\')',O)
       + row('','Composer une séance','Avec « Remplir pour moi »','feedDemoState(\'composer\')',O)
@@ -26005,7 +26029,7 @@ const TP_FIELDS=[
   {key:'zones', icon:'<svg class="ki"><use href="#ki-shield"/></svg>', label:'Area to protect', multi:true, empty:'No specific area', opts:['Shoulder(s)','Back / lower back','Knee(s)','Wrist(s) / arms']},
   {key:'freq', icon:'<svg class="ki"><use href="#ki-cal"/></svg>', label:'Frequency', opts:['1×/week','2×/week','3×/week','4×/week','5×/week','6×/week','7×/week']},   // 6 et 7 ajoutes : l'onboarding les propose, cet ecran les rendait inatteignables
   {key:'jours', icon:'<svg class="ki"><use href="#ki-cal-check"/></svg>', label:'Training days', multi:true, opts:OB_DAYS},
-  {key:'duree', icon:'<svg class="ki"><use href="#ki-timer"/></svg>', label:'Preferred duration', opts:['15 min','30 min','45 min','60 min']},
+  {key:'duree', icon:'<svg class="ki"><use href="#ki-timer"/></svg>', label:'Preferred duration', opts:['5 min','10 min','15 min','30 min']},
   // Réglé une fois, pas redemandé à chaque séance (cf discussion "un choix refait 3x/semaine est de la
   // friction, pas une préférence") — lu par shouldRunWarmup/shouldRunCooldown. La séance elle-même
   // garde le dernier mot (echauffement/retour_calme===false prime toujours sur ce réglage).
@@ -26529,7 +26553,7 @@ function newSessionPopup(){ openAssignChoice(); }
    ============================================================================================ */
 window.FEED_ON = !/[?&]classic\b/.test(location.search);
 const FEED_KEY = 'kinmio_feed_v1';
-let feedPrefs = {goal3:30, liked:{}, passed:{}, kept:[]};
+let feedPrefs = {liked:{}, passed:{}, kept:[]};
 try{ feedPrefs = Object.assign(feedPrefs, JSON.parse(localStorage.getItem(FEED_KEY))||{}); }catch(e){}
 function feedSave(){ try{ localStorage.setItem(FEED_KEY, JSON.stringify(feedPrefs)); }catch(e){} }
 function FT(fr,en){ return currentLang==='fr' ? fr : en; }
@@ -26805,7 +26829,7 @@ function feedWeekRecap(){
   const tot=Math.round(mins.reduce((x,y)=>x+y,0)), mx=Math.max(20,...mins), days=mins.filter(m=>m>0).length;
   const bars=mins.map((m,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px"><span style="font-size:10.5px;font-weight:700;color:var(--gray);min-height:13px">'+(Math.round(m)||'')+'</span><div style="width:20px;height:'+Math.max(3,Math.round(m/mx*72))+'px;border-radius:5px;background:'+(m?'var(--brand-fixed)':'var(--border)')+'"></div><span style="font-size:11px;font-weight:600;color:var(--gray)">'+J[i]+'</span></div>').join('');
   showModal('<div style="font-size:19px;font-weight:800;color:var(--white);margin-bottom:2px;">'+FT('Semaine dernière','Last week')+'</div>'
-    +'<div style="display:flex;align-items:baseline;gap:6px;margin:8px 0 2px;"><span style="font-size:34px;font-weight:800;color:var(--white);">'+tot+'</span><span style="font-size:15px;color:var(--gray);font-weight:600;">'+FT('sur','of')+' '+goal+' min</span></div>'
+    +'<div style="display:flex;align-items:baseline;gap:6px;margin:8px 0 2px;"><span style="font-size:34px;font-weight:800;color:var(--white);">'+tot+'</span><span style="font-size:15px;color:var(--gray);font-weight:600;">min</span></div>'
     +'<div style="font-size:13px;color:var(--gray);margin-top:2px;">'+days+' '+FT(days>1?'jours actifs':'jour actif',days>1?'active days':'active day')+'.</div>'
     +'<div style="display:flex;gap:4px;margin-top:16px;align-items:flex-end;">'+bars+'</div>');
 }
@@ -26818,17 +26842,25 @@ function feedProg7Html(){
   const mins=offs.map(feedDayMin), vals=mode==='kcal' ? offs.map(feedDayKcal) : mins, mx=Math.max(1,...vals), tot=vals.reduce((a,b)=>a+b,0);
   const loads=feedDayLoads(), AL=[.35,.65,1], LN=[FT('légère','light'),FT('soutenue','steady'),FT('forte','heavy')];
   const teinte=a=>'rgba(var(--brand-fixed-rgb),'+a+')';
-  const col=i=> mode==='charge' ? teinte(AL[loads[i]==null?0:loads[i]]) : (mode==='min' ? i>=6-o.jour : i===6) ? 'var(--brand-fixed)' : teinte(.4);
+  const col=i=> mode==='charge' ? teinte(AL[loads[i]==null?0:loads[i]]) : i===6 ? 'var(--brand-fixed)' : teinte(.4);
   const bars=vals.map((v,i)=>'<div><span class="v">'+(mode!=='charge'&&v?v:'')+'</span><i style="height:'+(mode==='charge' ? (loads[i]==null?3:[28,49,70][loads[i]]) : Math.max(3,Math.round(v/mx*70)))+'px;background:'+(v?col(i):'var(--border)')+'"'+(mode==='charge'&&loads[i]!=null?' title="'+LN[loads[i]]+'"':'')+'></i><span class="j">'+J[(new Date(feedDayStart(offs[i])).getDay()+6)%7]+'</span></div>').join('');
   const ch=feedCharge();
   const total=mode==='min' ? tot+'<small> min</small>' : mode==='kcal' ? '≈ '+tot+'<small> kcal</small>' : (ch?ch.t:'');
-  const pied=mode==='min' ? '<p>'+(o.held ? FT('Objectif tenu : ','Goal met: ')+o.done+' min' : FT('Encore ','')+o.left+' min'+FT(' ',' left ')+feedQuand(o))+'</p>'
+  const pied=mode==='min' ? '<p>'+feedPhrase(o,true)+'</p>'
     : mode==='kcal' ? '<p>'+FT('Une estimation, à 20 à 30 % près.','An estimate, give or take 20 to 30%.')+'</p>'
     : '<p class="lg">'+AL.map((a,k)=>'<span><i style="background:'+teinte(a)+'"></i>'+LN[k]+'</span>').join('')+'</p>';
   const seg=[['min','Minutes'],['kcal','Calories'],['charge',FT('Charge','Load')]].filter(x=>kc||x[0]!=='kcal')
     .map(x=>'<button class="'+(x[0]===mode?'on':'')+'" aria-pressed="'+(x[0]===mode)+'" onclick="feedProg7Set(\''+x[0]+'\')">'+x[1]+'</button>').join('');
   return '<div id="prog7" class="pg-card"><div class="pg-h"><div class="t">'+FT('Tes 7 derniers jours','Your last 7 days')+'</div><div class="n">'+total+'</div></div>'
     +'<div class="pg-seg">'+seg+'</div><div class="pg-bars">'+bars+'</div>'+pied+'</div>';
+}
+function feedRythmeHtml(r){
+  const L=currentLang==='fr' ? ['L','M','M','J','V','S','D'] : ['M','T','W','T','F','S','S'];
+  const repere=r.tenu ? FT('Jamais 3 jours sans','Never 3 days without') : FT('Ton repère : jamais 3 jours sans','Your marker: never 3 days without');
+  return '<div style="font-family:var(--font-head);font-weight:800;font-size:30px;color:var(--white);margin-top:8px">'+r.actifs+' <span style="font-size:15px;font-weight:600;letter-spacing:0">'+(r.actifs>1?FT('jours actifs','active days'):FT('jour actif','active day'))+'</span></div>'
+    +'<div style="font-size:13px;color:var(--gray2)">'+repere+'</div>'
+    +'<div class="pg-rythme" role="img" aria-label="'+feedActifsTxt(r.actifs)+'">'+L.map(l=>'<em>'+l+'</em>').join('')
+    +r.jours.map(j=>'<i class="'+(j ? (j.on?'on':'')+(j.jour?' now':'') : 'vide')+'"></i>').join('')+'</div>';
 }
 function feedProgHomeHtml(){
   const s=feedStats(), W=feedWeeksTotals(12).map(Math.round), J=['L','M','M','J','V','S','D'];
@@ -26858,13 +26890,8 @@ function feedProgHomeHtml(){
   }
   // Les 7 derniers jours : un seul graphique, au choix
   h+=feedProg7Html();
-  // Régularité
-  const j=s.rythme.current, b=s.rythme.best, dots=Math.min(j/3,14), du=feedDuree(j);
-  h+='<div id="progReg">'+card(H(FT('Ta régularité','Your consistency'),b>0?mut(FT('record : ','best: ')+feedDureeTxt(b)):'')
-    +(j ? '<div style="font-size:13px;color:var(--gray2);margin-top:8px">'+FT('Tenu depuis','Held for')+'</div><div style="font-family:var(--font-head);font-weight:800;font-size:30px;color:var(--white)">'+du.n+' <span style="font-size:15px;font-weight:600;letter-spacing:0">'+du.u+'</span></div>'
-        : '<div style="font-family:var(--font-head);font-weight:800;font-size:17px;margin-top:10px;color:var(--white)">'+FT('Elle démarre à ton prochain objectif tenu.','It starts with your next goal met.')+'</div>')
-    +(dots?'<div style="display:flex;gap:5px;margin-top:10px">'+Array.from({length:dots},()=>'<span style="width:14px;height:14px;border-radius:50%;background:var(--brand-fixed);display:inline-block"></span>').join('')+'</div>':'')
-    +'<div style="font-size:12.5px;color:var(--gray);margin-top:10px;line-height:1.45;">'+FT('Un point = 3 jours où l’objectif a été tenu.','One dot = 3 days with the goal met.')+'</div>')+'</div>';
+  // Le rythme : 4 semaines, une pastille par jour. Rien ne retombe à zéro.
+  h+='<div id="progReg">'+card(H(FT('Ton rythme','Your rhythm'),mut(FT('4 semaines','4 weeks')))+feedRythmeHtml(s.rythme))+'</div>';
   // 12 semaines
   const maxW=Math.max(1,...W)*1.05, HG=96;
   const wb=W.map((v,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end"><div style="width:100%;max-width:18px;height:'+Math.max(3,Math.round(v/maxW*HG))+'px;border-radius:4px;background:'+(i===11?'var(--brand-fixed)':'rgba(var(--brand-fixed-rgb),.4)')+'"></div></div>').join('');
@@ -26935,7 +26962,7 @@ function feedRenderProgHome(){
    Les histoires des amis sont des DONNÉES D'EXEMPLE (FEED_DEMO_STORIES) tant qu'il n'y a pas de serveur.
    ============================================================================================ */
 const FEED_DEMO_BRAVOS_RECUS = 1;
-const FEED_DEMO_STORIES = { fr1:{min:18, exo:'Shadow boxing', rythme:8, agoFr:'il y a 2 h', agoEn:'2 h ago'} };
+const FEED_DEMO_STORIES = { fr1:{min:18, exo:'Shadow boxing', rythme:11, agoFr:'il y a 2 h', agoEn:'2 h ago'} };
 function feedDayKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 function feedActiveFriends(){ return (typeof FRIENDS!=='undefined' ? FRIENDS : []).filter(f=>f.statut==='actif'); }
 function feedMyStory(){ const s=feedPrefs.myStory; return (s && Date.now()-s.ts<86400000) ? s : null; }
@@ -26959,7 +26986,7 @@ function feedOpenStory(id){
     +'<div class="sc"><div style="font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#A8A7B8;">'+(s.kind==='week'?FT('Ta semaine','Your week'):FT('Aujourd’hui','Today'))+'</div>'
     +'<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif;font-weight:800;font-size:96px;line-height:1;letter-spacing:-3px;">'+feedStoryBig(s)[0]+'</span><span style="font-size:20px;font-weight:600;color:#A8A7B8;">'+feedStoryBig(s)[1]+'</span></div>'
     +'<div style="font-size:16px;line-height:1.45;margin-top:6px;">'+(s.kind==='week' ? feedWeekTxt(s) : (s.txt||s.exo))+'</div>'
-    +(s.kind==='week' ? feedWeekStrip(s.days) : s.rythme>=3?'<div style="font-size:14px;color:#A8A7B8;">'+feedTenuTxt(s.rythme)+(s.tag?' · '+s.tag:'')+'</div>':'')+'</div>'
+    +(s.kind==='week' ? feedWeekStrip(s.days) : s.rythme>=3?'<div style="font-size:14px;color:#A8A7B8;">'+feedActifsTxt(s.rythme)+FT(' sur 4 semaines',' over 4 weeks')+(s.tag?' · '+s.tag:'')+'</div>':'')+'</div>'
     +(mine
       ? '<button class="sbtn sb2" onclick="feedRemoveMyStory()">'+FT('Retirer ma bulle','Remove my bubble')+'</button>'
       : '<div style="display:flex;gap:10px;"><button class="sbtn sb1'+(bravo?' on':'')+'" style="flex:1" onclick="feedBravo(\''+id+'\',this)">'+(bravo?FT('Bravo envoyé','Bravo sent'):FT('Bravo','Bravo'))+'</button>'
@@ -26999,7 +27026,7 @@ function feedShareDraftCard(){
       +(on.min?'<div style="font-size:11.5px;font-weight:700;color:#fff;margin-top:2px">'+feedNbJours(d.nb)+'</div>':'')+(on.days?feedWeekStrip(d.days,true):'')+'</div>';
     return;
   }
-  const r=d.rythme||0, line=[(on.exo&&d.exo)?d.exo:'', (on.rythme&&r>=3)?feedTenuTxt(r):''].filter(Boolean).join(' · ');
+  const r=d.rythme||0, line=[(on.exo&&d.exo)?d.exo:'', (on.rythme&&r>=3)?feedActifsTxt(r):''].filter(Boolean).join(' · ');
   el.innerHTML='<div style="position:absolute;inset:0;background:'+(d.photo?'url(\''+d.photo+'\') center/cover':'var(--bg3)')+'"></div><div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,10,15,.92) 8%,rgba(10,10,15,.2) 70%)"></div>'
     +'<div style="position:absolute;left:10px;right:10px;bottom:10px;"><div style="font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--brand-fixed)">'+FT('Aujourd’hui','Today')+'</div>'
     +(on.min?'<div style="font-family:var(--font-head);font-weight:800;font-size:26px;line-height:1.1;color:#fff">'+d.min+'<span style="font-size:12px;font-weight:700;margin-left:3px">min</span></div>':'')
@@ -27008,7 +27035,7 @@ function feedShareDraftCard(){
 function feedShareTog(k){ window._feedShareOn[k]=!window._feedShareOn[k]; const b=document.getElementById('fsh_'+k); if(b) b.classList.toggle('on',window._feedShareOn[k]); feedShareDraftCard(); }
 function feedOfferShare(done){
   window._feedShareDone=done||null;
-  const min=feedDayMin(0), r=feedRythme().current;
+  const min=feedDayMin(0), r=feedRythme().actifs;
   let exo='', photo='';
   const rs=feedRunSession; if(rs && rs.sets && rs.sets.length) exo=rs.sets[rs.sets.length-1].nom;
   if(!exo){ const last=[...userSessionHistory].sort((a,b)=>b.date-a.date)[0]; if(last){ const e=feedExById((last.exoIds||[])[0]); exo=e?e.nom:(last.nom||''); } }
@@ -27019,11 +27046,11 @@ function feedOfferShare(done){
   showModal(
     '<div style="text-align:center;"><div style="width:52px;height:52px;border-radius:50%;margin:2px auto 8px;border:1.5px solid var(--brand-fixed);display:flex;align-items:center;justify-content:center;color:var(--brand-fixed)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 12.6l4.2 4.2 8.6-9.4"/></svg></div>'
     +'<div style="font-size:21px;font-weight:800;color:var(--white);font-family:var(--font-head);">'+FT('Séance faite','Done')+'</div>'
-    +'<div style="font-size:13.5px;color:var(--gray2);margin-top:2px;">'+(wk ? wk.min+' '+FT('minutes cette semaine','minutes this week')+' · '+feedNbJours(wk.nb) : min+' '+FT('minutes aujourd’hui','minutes today')+(r>=3?' · '+feedTenuTxt(r):''))+'</div></div>'
+    +'<div style="font-size:13.5px;color:var(--gray2);margin-top:2px;">'+(wk ? wk.min+' '+FT('minutes cette semaine','minutes this week')+' · '+feedNbJours(wk.nb) : min+' '+FT('minutes aujourd’hui','minutes today')+(r>=3?' · '+feedActifsTxt(r)+FT(' sur 4 semaines',' over 4 weeks'):''))+'</div></div>'
     +'<div style="font-size:18px;font-weight:800;color:var(--white);margin-top:18px;font-family:var(--font-head);">'+(wk ? FT('Partager ta semaine à tes amis ?','Share your week with your friends?') : FT('Partager à tes amis ?','Share with your friends?'))+'</div>'
     +'<div style="font-size:13px;color:var(--gray);margin-top:3px;line-height:1.45;">'+FT('Ils verront ça 24 heures, et pourront te dire bravo. C’est tout.','They will see it for 24 hours and can say bravo. That’s all.')+'</div>'
     +'<div style="display:flex;gap:12px;margin:14px 0 12px;align-items:stretch;"><div id="fshPrev" style="position:relative;width:104px;min-height:150px;border-radius:14px;overflow:hidden;flex:none;border:1px solid var(--border)"></div>'
-    +'<div style="flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;">'+(wk ? tg('min',FT('Minutes de la semaine','Minutes this week'))+tg('days',FT('Jours faits','Days done')) : tg('exo',FT('Exercice','Exercise'))+tg('min',FT('Minutes du jour','Minutes today'))+tg('rythme',FT('Ma régularité','My consistency')))+'</div></div>'
+    +'<div style="flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;">'+(wk ? tg('min',FT('Minutes de la semaine','Minutes this week'))+tg('days',FT('Jours faits','Days done')) : tg('exo',FT('Exercice','Exercise'))+tg('min',FT('Minutes du jour','Minutes today'))+tg('rythme',FT('Mon rythme','My rhythm')))+'</div></div>'
     +'<div style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--gray);line-height:1.45;margin-bottom:10px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>'+FT('Ta gêne, ta charge et ta jauge ne sont jamais partagées, même si tu le voulais.','Your discomfort, load and gauge are never shared, even if you wanted to.')+'</span></div>'
     +'<button class="fshare-b" onclick="feedShareYes()">'+FT('Partager · 24 h','Share · 24 h')+'</button>'
     +'<button class="fshare-g" onclick="feedShareNo()">'+FT('Pas cette fois','Not this time')+'</button>'
@@ -27081,10 +27108,12 @@ function feedMark(on){ return FEED_HEART.replace('fill="none"','fill="'+(on?'cur
 /* Les rangées de « Séances » : une séance n'apparaît que dans la première qui la réclame. */
 function feedShelves(sess){
   const sh=[
-    [FT('J’ai 15 minutes','I have 15 minutes'), sess.filter(s=>s.duree<=15)],
+    [FT('J’ai 5 minutes','I have 5 minutes'), sess.filter(s=>s.duree<=5)],
+    [FT('J’ai 10 minutes','I have 10 minutes'), sess.filter(s=>s.duree>5 && s.duree<=10)],
+    [FT('J’ai 15 minutes','I have 15 minutes'), sess.filter(s=>s.duree>10 && s.duree<=15)],
     [FT('Sans rien installer','Nothing to set up'), sess.filter(s=>s.accroche==='Sans accroche')],
     [FT('Je suis assis','I am seated'), sess.filter(s=>(s.positions||[]).includes('Assis'))],
-    [FT('J’ai le temps','I have time'), sess.filter(s=>s.duree>=30)]
+    [FT('J’ai le temps','I have time'), sess.filter(s=>s.duree>=20)]
   ].filter(r=>r[1].length>=3);
   const mine=sess.filter(s=>s.mine); if(mine.length) sh.unshift([FT('Mes séances','My sessions'), mine]);
   const vu=new Set();
@@ -27472,7 +27501,7 @@ function feedBilanRender(){
   if(window._fbOpen) h+='<div class="bl-detail">'+feedBilanDetail(sets,X)+'</div>';
   const body=document.getElementById('fbBody'), y=body.scrollTop; body.innerHTML=h; body.scrollTop=y;
   const o=feedObjectif();
-  document.getElementById('fbFoot').innerHTML='<div class="o">'+(o.held ? FT('Objectif tenu : ','Goal met: ')+'<em>'+o.done+' min</em>' : FT('Encore ','')+'<em>'+o.left+' min</em>'+FT(' ',' left ')+feedQuand(o))+'</div>'
+  document.getElementById('fbFoot').innerHTML='<div class="o">'+feedPhrase(o).replace(/<b>/g,'<em>').replace(/<\/b>/g,'</em>')+'</div>'
     +'<div class="b"><button class="go" onclick="feedBilanClose()">'+FT('Terminé','Done')+'</button><button class="p" onclick="feedBilanShare()" aria-label="'+FT('Partager à mes amis','Share with friends')+'">'+FEED_PLANE+'</button></div>';
 }
 function feedBilanShare(){ feedOfferShare(null); }
@@ -27734,16 +27763,14 @@ function feedSetLevel(id,n){ feedPrefs.level=feedPrefs.level||{}; feedPrefs.leve
 </script>
 <script id="feedHomeScript">
 /* ============================================================================================
-   ACCUEIL (7-8 déc. 2026) — objectif sur des fenêtres FIXES de 3 jours, chiffres au toucher, carte,
-   bulles, barre.
-   - Une fenêtre commence au premier jour d'activité, puis tous les 3 jours. Le compteur repart de zéro.
-   - Objectif atteint avant la fin : « tenu » jusqu'à la fin de la fenêtre.
-   - Une fenêtre entière sans rien : la suivante démarre le jour du retour, avec 30 min au plus.
-   - Le chiffre du jour n'est qu'un repère (reste ÷ jours restants). Vert, ou ambre si en retard.
-   - Régularité = fenêtres tenues d'affilée, dite en durée (« Tenu depuis 6 semaines »).
+   ACCUEIL (10 déc. 2026) — un peu chaque jour, chiffres au toucher, carte, bulles, barre.
+   - Un jour compte à partir de 5 minutes (FEED_MIN_JOUR), quelle que soit la durée choisie.
+   - La durée choisie (5, 10 ou 15 : feedPrefs.jour) règle ce que l'app propose, pas la pastille.
+   - Repère : jamais 3 jours sans. Après 2 jours sans : « 2 jours de pause », en ambre. Au-delà : « On repart ».
+   - Le fil ne s'arrête jamais : « Fait » n'enlève rien.
    - Ce qui compte : le temps au-dessus du seuil (la série entière pour les répétitions) + le repos
-     conseillé tel qu'il est pris. Les pauses libres ne comptent pas.
-   - La mobilité n'a pas de seuil : tout son temps compte, jusqu'à un tiers de l'objectif sur la fenêtre.
+     conseillé tel qu'il est pris, mobilité comprise. Les pauses libres ne comptent pas.
+   - Rien ne retombe à zéro : on additionne les jours actifs sur 4 semaines.
    ============================================================================================ */
 function feedDayStart(off){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-off); return d.getTime(); }
 function feedDayEntries(off){ const a=feedDayStart(off), b=feedDayStart(off-1); return userSessionHistory.filter(h=>h.date>=a && h.date<b); }
@@ -27762,93 +27789,79 @@ function feedMix7(){
 }
 /* Numéro de jour calendaire, insensible au changement d'heure. */
 function feedDayIdx(ts){ const d=new Date(ts); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); }
-/* Changer d'objectif ne réécrit pas le passé : les fenêtres d'avant gardent leur ancien chiffre. */
-function feedGoalAt(day){ for(const e of (feedPrefs.goalLog||[])) if(day<e.until) return e.goal; return feedPrefs.goal3||30; }
-function feedMobMax(goal){ return Math.round(goal/3); }
-function feedFenetres(){
-  const sec={}, mob={}; userSessionHistory.forEach(h=>{ const i=feedDayIdx(h.date), t=h.mob?mob:sec; t[i]=(t[i]||0)+feedEntryMin(h); });
-  const today=feedDayIdx(Date.now()), min=m=>m>0 ? Math.max(1,Math.round(m)) : 0;
-  const actifs=[...new Set(Object.keys(sec).concat(Object.keys(mob)))].map(Number).filter(i=>i<=today && ((sec[i]||0)+(mob[i]||0))>0).sort((a,b)=>a-b);
-  const cible=(a,reprise)=>reprise ? Math.min(30,feedGoalAt(a)) : feedGoalAt(a);
-  // Les trois jours d'une fenêtre, la mobilité créditée dans l'ordre des jours jusqu'à son plafond.
-  const jours=(a,goal)=>{ let reste=feedMobMax(goal); return [0,1,2].map(k=>{ const m=Math.min(mob[a+k]||0,reste); reste-=m; return min((sec[a+k]||0)+m); }); };
-  const somme=a=>jours(a,cible(a,false)).reduce((x,y)=>x+y,0);
-  const past=[]; let start=actifs.length ? actifs[0] : today, reprise=false;
-  while(start+3<=today){
-    const goal=cible(start,reprise), done=jours(start,goal).reduce((x,y)=>x+y,0);
-    past.push({start, done, goal, held:done>=goal});
-    let next=start+3; reprise=false;
-    if(!somme(next)){
-      const n=actifs.find(i=>i>=next), retour=n===undefined ? today : n;
-      if(retour>=next+3){ past.push({start:next, done:0, goal, held:false}); next=retour; reprise=true; }
-    }
-    start=next;
-  }
-  const goal=cible(start,reprise);
-  return {past, start, reprise, today, goal, d:jours(start,goal), mob:[0,1,2].reduce((x,k)=>x+(mob[start+k]||0),0)};
+const FEED_MIN_JOUR=5, FEED_PAR_JOUR=[5,10,15];
+function feedJourCible(){ return FEED_PAR_JOUR.includes(feedPrefs.jour) ? feedPrefs.jour : 5; }
+/* Minutes par jour calendaire (numéro de jour → minutes arrondies).
+   Une séance annoncée 5 min ou plus, allée jusqu'au bout, valide le jour même sans les repos (h.valide). */
+function feedMinParJour(){
+  const t={}, fini={}; userSessionHistory.forEach(h=>{ const i=feedDayIdx(h.date); t[i]=(t[i]||0)+feedEntryMin(h); if(h.valide) fini[i]=1; });
+  const court={};   // jours validés par la séance terminée : on dit « Fait » sans chiffre, le bilan montre le temps réel
+  Object.keys(t).forEach(i=>{ if(fini[i] && Math.round(t[i])<FEED_MIN_JOUR) court[i]=1; t[i]=t[i]>0 ? Math.max(fini[i] ? FEED_MIN_JOUR : 1, Math.round(t[i])) : 0; });
+  feedMinParJour.court=court;
+  return t;
 }
+/* Où on en est aujourd'hui.
+   done = minutes du jour ; goal = durée choisie ; left = ce qu'il manque pour y arriver ;
+   counted = le jour compte (5 min) ; held = durée choisie faite ; pause = jours sans, avant aujourd'hui ;
+   reprise = 2 jours sans, ou plus. */
 function feedObjectif(){
-  const f=feedFenetres(), jour=Math.max(0,Math.min(2,f.today-f.start)), goal=f.goal;
-  const d=f.d, done=d[0]+d[1]+d[2];
-  const avant=d.slice(0,jour).reduce((a,b)=>a+b,0), restants=3-jour;       // jours encore ouverts, aujourd'hui compris
-  const part=Math.ceil(Math.max(0,goal-avant)/restants);
-  const today=Math.max(0,part-d[jour]), left=Math.max(0,goal-done), held=done>=goal;
-  return {d, jour, restants, goal, done, left, today, held, cible:avant+part, dayOk:!held && today===0,
-    retard:!held && (restants===1 || part>Math.ceil(goal/3)), reprise:f.reprise, start:f.start, mobPlein:f.mob>feedMobMax(goal)};
+  const t=feedMinParJour(), today=feedDayIdx(Date.now()), goal=feedJourCible(), done=t[today]||0;
+  const actifs=Object.keys(t).map(Number).filter(i=>i<today && t[i]>=FEED_MIN_JOUR);
+  const pause=actifs.length ? today-Math.max(...actifs)-1 : 0;
+  const counted=done>=FEED_MIN_JOUR, held=done>=goal;
+  return {today, goal, done, counted, held, court:!!feedMinParJour.court[today], pause, reprise:!counted && pause>=2, left:Math.max(0,goal-done), start:today};
 }
-const FEED_JOURS=[['dimanche','Sunday'],['lundi','Monday'],['mardi','Tuesday'],['mercredi','Wednesday'],['jeudi','Thursday'],['vendredi','Friday'],['samedi','Saturday']];
-function feedJourNom(idx){ const j=FEED_JOURS[new Date(idx*86400000).getUTCDay()]; return FT(j[0],j[1]); }
-function feedEcheance(o){
-  if(o.restants===1) return FT('ce soir','tonight');
-  if(o.restants===2) return FT('d’ici demain soir','by tomorrow night');
-  return FT('d’ici '+feedJourNom(o.start+2),'by '+feedJourNom(o.start+2));
+/* La phrase du jour, la même partout. Sans HTML quand txt=true. */
+function feedPhrase(o,txt){
+  const b=x=>txt ? x : '<b>'+x+'</b>';
+  if(o.held) return FT('Fait aujourd’hui','Done today')+(o.court ? '' : ' · '+b(o.done+' min'));
+  if(o.counted) return b(o.done+' min')+FT(' sur ',' of ')+o.goal;
+  if(o.done) return FT('Encore ','Still ')+b(o.left+' min');
+  if(o.reprise) return (o.pause===2 ? FT('2 jours de pause','2 days off') : FT('On repart','Fresh start'))+' · '+b(FEED_MIN_JOUR+' min');
+  return b(o.goal+' min')+FT(' aujourd’hui',' today');
 }
-/* « Encore 27 min en 2 jours » : le verbe dit que c'est à faire, pas déjà fait. */
-function feedQuand(o){ return feedEcheance(o); }
-function feedRepart(o){ const n=o.restants===1 ? FT('demain','tomorrow') : feedJourNom(o.start+3); return FT('on repart '+n,'fresh start '+n); }
-const FEED_CHEVRON='<svg class="fchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-/* Régularité : fenêtres tenues d'affilée. La fenêtre en cours ne casse rien tant qu'elle n'est pas finie. */
+/* La semaine en cours, du lundi au dimanche : minutes par jour (null = pas encore là). */
+function feedSemaineJours(){
+  const t=feedMinParJour(), today=feedDayIdx(Date.now()), wd=(new Date().getDay()+6)%7;
+  return Array.from({length:7},(_,i)=>({min:i<=wd ? (t[today-wd+i]||0) : null, jour:i===wd, passe:i<wd}));
+}
+/* Les 4 dernières semaines calendaires : jours actifs, et le repère « jamais 3 jours sans ».
+   tenu ne regarde qu'à partir du premier jour d'activité ; best = plus long enchaînement sans 3 jours vides. */
 function feedRythme(){
-  const f=feedFenetres(); let cur=0, best=0;
-  f.past.forEach(w=>{ cur = w.held ? cur+3 : 0; best=Math.max(best,cur); });
-  if(feedObjectif().held){ cur+=3; best=Math.max(best,cur); }
-  return {current:cur, best};
+  const t=feedMinParJour(), today=feedDayIdx(Date.now()), wd=(new Date().getDay()+6)%7, debut=today-wd-21;
+  const ok=i=>(t[i]||0)>=FEED_MIN_JOUR;
+  const jours=Array.from({length:28},(_,k)=>{ const i=debut+k; return i<=today ? {on:ok(i), jour:i===today} : null; });
+  const actifs=Object.keys(t).map(Number).filter(i=>i<=today && ok(i)).sort((a,b)=>a-b);
+  let tenu=actifs.length>0, best=0, d=actifs[0];
+  actifs.forEach((i,k)=>{ const p=actifs[k-1]; if(p!==undefined && i-p>3){ d=i; if(i>debut) tenu=false; } best=Math.max(best,i-d+1); });
+  if(actifs.length && today-actifs[actifs.length-1]>3) tenu=false;
+  return {actifs:jours.filter(j=>j&&j.on).length, jours, tenu, best};
 }
-function feedDuree(j){
-  if(j<14) return {n:j, u:FT(j>1?'jours':'jour',j>1?'days':'day'), c:FT('j','d')};
-  if(j<91){ const s=Math.floor(j/7); return {n:s, u:FT('semaines','weeks'), c:FT('sem.','wk')}; }
-  const m=Math.floor(j/30.4); return {n:m, u:FT('mois','months'), c:FT('mois','mo')};
-}
-function feedDureeTxt(j){ const d=feedDuree(j); return d.n+' '+d.u; }
-function feedTenuTxt(j){ return FT('Tenu depuis ','Held for ')+feedDureeTxt(j); }
+function feedActifsTxt(n){ return n+' '+(n>1 ? FT('jours actifs','active days') : FT('jour actif','active day')); }
+const FEED_CHEVRON='<svg class="fchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const FEED_INFO_ICO='<svg class="fi" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2"/><path d="M12 7.7h.01" stroke-width="2.6"/></svg>';
-/* Accueil : « Encore 27 min d'ici demain soir » et une barre qui se remplit. Aucun autre chiffre. */
+/* Les 7 pastilles de la semaine, dans la ligne du haut : pleine = le jour compte. */
+function feedPastilles(o){
+  return '<span class="fpts" aria-hidden="true">'+feedSemaineJours().map(j=>'<i class="'+(j.min>=FEED_MIN_JOUR?'on':'')+(j.jour?' now'+(o.reprise&&o.pause===2?' amb':''):'')+'"></i>').join('')+'</span>';
+}
 function feedWeekChipHtml(){
-  const o=feedObjectif(), cls=o.retard?'warn':'ok';
-  const txt=o.held ? '<b class="ok">'+FT('Objectif tenu','Goal met')+'</b><span>'+feedRepart(o)+'</span>'
-    : '<span>'+FT('Encore','Still')+'</span><b class="'+cls+'">'+o.left+' min</b><span>'+feedQuand(o)+'</span>';
-  return '<span class="fobj1 '+cls+'">'+txt+FEED_CHEVRON+'</span>';
+  const o=feedObjectif(), cls=o.reprise&&o.pause===2?'warn':'ok';
+  return '<span class="fobj1 '+cls+'"><span>'+feedPhrase(o)+'</span>'+FEED_CHEVRON+'</span>';
 }
-/* Accueil : la barre EST la phrase. Le plein = ce qui est fait ; dans le vide, « 27 min d'ici demain soir ».
-   Trop peu de vide pour la phrase : elle passe au-dessus de la barre (classe .out). */
+/* Accueil : la phrase du jour, les pastilles de la semaine, et un fond qui se remplit avec les minutes. */
 const FEED_CHEVRON_D='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-function feedBarreTexte(o){
-  return o.held ? '<b>'+FT('Objectif tenu','Goal met')+'</b> · '+feedRepart(o)
-    : '<b>'+o.left+' min</b> '+feedQuand(o);
-}
+const FEED_COCHE='<svg class="fok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function feedBarre(){
   const hd=document.querySelector('#feed .fhd'); if(!hd) return;
   let el=document.getElementById('fgobj');
   if(!el){ el=document.createElement('div'); el.id='fgobj'; el.setAttribute('role','button'); el.tabIndex=0; el.onclick=()=>feedOpenWeek();
     el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); feedOpenWeek(); } }; hd.after(el); }
-  const o=feedObjectif(), pct=o.held?100:Math.max(0,Math.min(100,o.done/o.goal*100));
-  el.className='fgobj '+(o.retard?'warn':'ok')+(o.held?' held':'');
+  const o=feedObjectif(), pct=o.held?0:Math.max(0,Math.min(100,o.done/o.goal*100));
+  el.className='fgobj '+(o.reprise&&o.pause===2?'warn':'ok')+(o.held?' held':'');
   el.style.visibility=feedProfil().showWeek===false?'hidden':'';
-  el.innerHTML='<div class="fgb"><s style="width:'+pct+'%"></s><span class="fgl" style="left:'+(o.held?'14px':'calc('+pct+'% + 12px)')+'">'+feedBarreTexte(o)+'</span><span class="fgc">'+FEED_CHEVRON_D+'</span></div>';
-  const lbl=el.querySelector('.fgl'), bar=el.querySelector('.fgb');
-  const libre=bar.clientWidth*(1-pct/100)-12-28;   // 12 px avant la phrase, 28 px pour la flèche
-  if(!o.held && bar.clientWidth && lbl.scrollWidth>libre){ el.classList.add('out'); lbl.style.left='2px'; }
-  el.setAttribute('aria-label',(o.held ? FT('Objectif tenu, ','Goal met, ')+feedRepart(o) : FT('Encore ','Still ')+o.left+' min '+feedQuand(o))+'. '+FT('Voir mes chiffres et mon objectif','See my figures and goal'));
+  el.innerHTML='<div class="fgb"><s style="width:'+pct+'%"></s><span class="fgl">'+(o.held?FEED_COCHE:'')+'<span>'+feedPhrase(o)+'</span></span>'+feedPastilles(o)+'<span class="fgc">'+FEED_CHEVRON_D+'</span></div>';
+  const n=feedSemaineJours().filter(j=>j.min>=FEED_MIN_JOUR).length;
+  el.setAttribute('aria-label',feedPhrase(o,true)+'. '+n+' '+FT(n>1?'jours actifs cette semaine':'jour actif cette semaine',n>1?'active days this week':'active day this week')+'. '+FT('Voir mes chiffres','See my figures'));
 }
 function feedRefreshChips(){
   const on=feedProfil().showWeek!==false;
@@ -27886,9 +27899,9 @@ let feedPanelMode='tiles', feedPanelAide=false;
 /* Les autres chiffres, en phrases complètes : chacun dit sa période et mène à Progrès. Rien à cocher. */
 function feedPanelLignes(cal){
   const L=(quoi,ico,txt)=>'<button class="fpn-r" onclick="feedVersProgres(\''+quoi+'\')">'+ico+'<span>'+txt+'</span><i aria-hidden="true">›</i></button>';
-  const j=feedRythme().current, n=cal?feedKcal7():0, c=feedCharge();
+  const j=feedRythme().actifs, n=cal?feedKcal7():0, c=feedCharge();
   const sur7=FT(' sur les 7 derniers jours',' over the last 7 days');
-  return (j ? L('rythme',FEED_KI('<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M8.5 13.5l2.4 2.4 4.6-4.6"/>'),FT('Tu tiens ton objectif depuis ','You have met your goal for ')+'<b>'+feedDureeTxt(j)+'</b>') : '')
+  return (j ? L('rythme',FEED_KI('<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M8.5 13.5l2.4 2.4 4.6-4.6"/>'),'<b>'+feedActifsTxt(j)+'</b>'+FT(' sur 4 semaines',' over 4 weeks')) : '')
     +(n ? L('kcal',FEED_KI(FEED_FLAMME),'<b>≈ '+n+' kcal</b>'+sur7) : '')
     +(c ? L('charge',feedChargeIco(c.n,22),FT('Charge <b>'+c.t+'</b>','<b>'+c.t.charAt(0).toUpperCase()+c.t.slice(1)+'</b> load')+sur7) : '');
 }
@@ -27920,23 +27933,25 @@ function feedPanelGlisse(el){
   el.addEventListener('pointerup',fin); el.addEventListener('pointercancel',fin);
   el.addEventListener('click',e=>{ if(pris){ e.stopPropagation(); e.preventDefault(); pris=false; } },true);
 }
-function feedSetGoal(t){ const o=feedObjectif(); if(t!==feedPrefs.goal3){ feedPrefs.goalLog=(feedPrefs.goalLog||[]).concat({until:o.start, goal:feedPrefs.goal3||30}).slice(-12); } feedPrefs.goal3=t; feedSave(); feedPanelMode='tiles'; feedRefreshChips(); }
+function feedSetJour(t){ feedPrefs.jour=t; feedSave(); feedPanelMode='tiles'; feedRefreshChips(); }
+/* La semaine dans le panneau : les minutes de chaque jour. */
+function feedPanelSemaine(){
+  const L=currentLang==='fr' ? ['L','M','M','J','V','S','D'] : ['M','T','W','T','F','S','S'];
+  return '<div class="fpn-sem">'+feedSemaineJours().map((j,i)=>'<div class="'+(j.jour?'now':'')+'"><span class="r'+(j.min>=FEED_MIN_JOUR?' on':'')+'">'+(j.min||'')+'</span><span class="l">'+L[i]+'</span></div>').join('')+'</div>';
+}
 function feedPanelRender(){
   const el=document.getElementById('feedPanelBody'); if(!el) return;
   const o=feedObjectif(), cal=feedProfil().calories!==false;
-  let h='<button class="fpn-h '+(o.retard?'warn':'ok')+'" onclick="feedPanelClose()"><span>'
-    +(o.held ? FT('Objectif tenu','Goal met') : FT('Encore ','Still ')+'<b>'+o.left+' min</b> '+feedQuand(o))+'</span></button>'
-    +'<div class="fpn-s">'+(o.held ? o.done+' min · '+feedRepart(o) : o.done+FT(' sur ',' of ')+o.goal+' min')+'</div>';
+  let h='<button class="fpn-h '+(o.reprise&&o.pause===2?'warn':'ok')+'" onclick="feedPanelClose()"><span>'+feedPhrase(o)+'</span></button>'
+    +'<div class="fpn-s">'+FT('Un jour compte à partir de '+FEED_MIN_JOUR+' min','A day counts from '+FEED_MIN_JOUR+' min')+'</div>'+feedPanelSemaine();
   if(feedPanelMode==='goal'){
-    h+='<div class="fpn-t">'+FT('Mes minutes sur 3 jours','My minutes over 3 days')+'</div><div class="fpn-goals">'+[20,30,45,65].map(t=>'<button class="'+(t===(feedPrefs.goal3||30)?'on':'')+'" onclick="feedSetGoal('+t+')">'+t+'</button>').join('')+'</div>'
+    h+='<div class="fpn-t">'+FT('Mes minutes par jour','My minutes per day')+'</div><div class="fpn-goals">'+FEED_PAR_JOUR.map(t=>'<button class="'+(t===feedJourCible()?'on':'')+'" aria-pressed="'+(t===feedJourCible())+'" onclick="feedSetJour('+t+')">'+t+'</button>').join('')+'</div>'
       +'<button class="fpn-link" onclick="feedPanelSet(\'tiles\')">'+FT('Revenir','Back')+'</button>';
   } else {
     h+='<div class="fpn-rows">'+feedPanelLignes(cal)+'</div>'
-      +'<div class="fpn-f"><button class="fpn-obj" onclick="feedPanelSet(\'goal\')">'+FT('Changer mon objectif','Change my goal')+'</button>'
+      +'<div class="fpn-f"><button class="fpn-obj" onclick="feedPanelSet(\'goal\')">'+FT('Changer ma durée','Change my duration')+'</button>'
       +'<button class="fpn-q" onclick="feedPanelInfo()" aria-expanded="'+feedPanelAide+'" aria-label="'+FT('Comment ça compte','How it counts')+'">'+FEED_INFO_ICO+'</button></div>';
-    if(feedPanelAide) h+='<div class="fpn-x">'+FT('Tu as 3 jours, puis on repart de zéro. Le temps compte au-dessus de ton seuil, avec le repos conseillé.','You have 3 days, then it starts from zero. Time counts above your threshold, plus the advised rest.')
-      +' '+(o.mobPlein ? FT('Mobilité : tes '+feedMobMax(o.goal)+' minutes sont comptées, le reste ne s’ajoute pas.','Mobility: your '+feedMobMax(o.goal)+' minutes are counted, extra time does not add.') : FT('La mobilité compte jusqu’à '+feedMobMax(o.goal)+' minutes.','Mobility counts up to '+feedMobMax(o.goal)+' minutes.'))
-      +(o.reprise&&!o.held?' '+FT('Tu reprends : 30 minutes au plus sur ces trois jours.','You are getting back: 30 minutes at most over these three days.'):'')
+    if(feedPanelAide) h+='<div class="fpn-x">'+FT('Un peu chaque jour, et jamais 3 jours sans. Le temps compte au-dessus de ton seuil, avec le repos conseillé. La mobilité compte aussi, et une séance terminée valide le jour.','A little every day, and never 3 days without. Time counts above your threshold, plus the advised rest. Mobility counts too, and a finished session counts the day.')
       +' '+FT('Les kcal sont une estimation. La charge compare tes 7 derniers jours à ton habitude.','Calories are an estimate. Load compares your last 7 days with your habit.')+'</div>';
   }
   el.innerHTML=h+'<div class="fpn-grip"></div>';
@@ -28256,10 +28271,10 @@ function feedCoGestes(){
 }
 function feedCoSeries(i,d){ const it=feedCo.items[i]; it.s=Math.max(1,Math.min(6,it.s+d)); feedComposeRender(); }
 function feedCoRemove(i){ feedCo.items.splice(i,1); if(!feedCo.items.length) feedCo.step='pick'; feedComposeRender(); }
-/* Le temps qu'il reste (20 min au plus ; 10 si l'objectif est tenu ou après 2 jours sans bouger), les
+/* Ce qu'il manque aujourd'hui pour la durée choisie (5 à 15 min) ; 5 après une pause ; 10 de plus si c'est fait. Les
    favoris d'abord, cardio et renfo mêlés, le moins de changements de set-up possible. */
 function feedCoFill(){
-  const o=feedObjectif(), target=(o.held||o.dayOk) ? 10 : Math.max(5,Math.min(20,o.today));
+  const o=feedObjectif(), target=o.held ? 10 : o.reprise ? FEED_MIN_JOUR : Math.max(FEED_MIN_JOUR,Math.min(15,o.left));
   const mine=feedCo.items.filter(i=>!i.a), items=mine.slice();
   const pool=getExercicesCompatibles().filter(e=>!feedMob(e) && !mine.some(i=>i.id===e.id)); let prev=mine.length?feedExById(mine[mine.length-1].id):null, guard=0;
   while(pool.length && feedCoMin(items)<target && guard++<12){
@@ -28946,6 +28961,8 @@ function feedCommitSet(attente){
     const h=userSessionHistory[0];
     Object.assign(h,{date:r.set.ts, sec:Math.round(sec), cardio, mob:!!r.set.mob, duree:Math.max(1,Math.round(sec/60)), dureeCardio:cardio?Math.max(1,Math.round(sec/60)):0, dureeRenfo:cardio||r.set.mob?0:Math.max(1,Math.round(sec/60)),
       kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall,r.set.mob)), effort:r.eff||null, douleur:r.pain||0, reps:r.set.reps});
+    // Dernière série de la dernière ligne : la séance est terminée.
+    if(feedPlaylist && feedPlaylist.duree>=FEED_MIN_JOUR && feedPlaylist.ids.every(i=>feedSetsDone(i)>=feedNbSeries(feedExById(i)))) h.valide=true;
     r.h=h;
   }
   if(!r.attente) onbTune(r.ex, r.set, r.eff, r.pain);
@@ -29094,10 +29111,10 @@ window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} feedC
      positions → toutes les cochées comptent, 3 exercices dans la même avant d'en changer
      habitude  → exercices proposés d'abord + réglage du seuil sur les 2 premières séries de chaque exercice
      zone      → écartée du feed, remplacée dans les séances, signalée dans la recherche
-     temps     → objectif sur 3 jours
+     temps     → minutes par jour (5, 10 ou 15)
    Les réponses sont gardées sur l'appareil (feedPrefs.onb).
    ============================================================================================ */
-const ONB_SEMAINE={45:20, 75:30, 105:45, 150:65};   // minutes par semaine → minutes sur 3 jours
+const ONB_JOUR={5:['Court et intense','Short and intense'], 10:['Pour aller un peu plus loin','To go a bit further'], 15:['Quand tu as le temps','When you have time']};   // minutes par jour
 const ONB_DOSE={endurance:['Cardio','Cardio','Renforcement'], renforcement:['Renforcement','Renforcement','Cardio'], tonicite:['Cardio','Renforcement'], reprise:['Cardio','Renforcement']};
 const ONB_POS={debout:{fr:'Debout',en:'Standing'}, assis:{fr:'Assis',en:'Seated'}, allonge:{fr:'Allongé',en:'Lying down'}};
 const ONB_ZONE={epaule:{en:'Shoulder(s)',fr:'Épaules',aff:['Épaule(s)','Shoulder(s)']}, dos:{en:'Back / lower back',fr:'Dos',aff:['Dos / lombaires','Back / lower back']},
@@ -29192,7 +29209,18 @@ function onbSessionPlan(s){
     if(best){ used.add(best.x.id); ids.push(best.x.id); if(series && series[id]!=null) series[best.x.id]=series[id]; }
     swaps.push({from:id, to:best?best.x.id:null, hit, loin:!best || !(best.x.zones||[]).some(z=>(e.zones||[]).includes(z))});
   });
-  return {ids, series, swaps};
+  return {ids, series:s.mine ? series : onbPlafond(ids,series), swaps};
+}
+/* Une séance de l'app ne dépasse jamais 30 minutes, quel que soit le niveau (les repos varient) : on retire une
+   série à la fois, en partant de la fin. Celle qu'on a composée soi-même reste telle quelle. */
+function onbPlafond(ids,series){
+  const items=ids.map(id=>({id, s:(series&&series[id]) || getParamsExercice(feedExById(id)).series || 3}));
+  let n=0, garde=0;
+  while(feedCoMin(items)>30 && garde++<60 && items.some(i=>i.s>1)){
+    let k=items.length-1-(n++%items.length); if(items[k].s>1) items[k].s--;
+  }
+  if(!n) return series;
+  const out={}; items.forEach(i=>out[i.id]=i.s); return out;
 }
 function onbSwapNote(plan){
   if(!plan.swaps.length) return '';
@@ -29274,7 +29302,7 @@ function onbPrefill(){
   const z=(profile.zones||[]).map(onbZoneKey).filter(Boolean);
   mark('zone_opts', z.length ? z : ['none']);
   obObjectifsChoisis=(feedPrefs.onb.objectifs||[]).slice(0,1);
-  profile.semaine=+Object.keys(ONB_SEMAINE).find(w=>ONB_SEMAINE[w]===feedPrefs.goal3) || feedPrefs.semaine || null;
+  profile.jour=FEED_PAR_JOUR.includes(feedPrefs.jour) ? feedPrefs.jour : null;
   profile.barre=typeof feedPrefs.onb.barre==='boolean' ? feedPrefs.onb.barre : null;
   const an=+String(userProfileData.dateNaissance||'').split('/')[2]; if(an) profile.age=String(new Date().getFullYear()-an);
   const pr=feedPrefs.profil||{}; if(pr.poids) profile.poids=String(pr.poids); profile.sexe=pr.sexe||'';
@@ -29285,11 +29313,11 @@ resetDemoState=function(){ onbResetBase(); onbReprendre(); };
 
 /* ---------- Réponses lues à l'écran ---------- */
 function onbSel(box){ return [...document.querySelectorAll('#'+box+' .ob-opt.sel')].map(o=>o.getAttribute('data-val')); }
-function onbSemaine(){
-  if(profile.semaine) return profile.semaine;
+function onbJour(){
+  if(profile.jour) return profile.jour;
   const h=profile.habitude;
-  if(profile.reprise || obObjectifsChoisis[0]==='reprise' || !h || h==='debute') return 45;
-  return h==='occasionnel' ? 75 : h==='habitude' ? 105 : 150;
+  if(profile.reprise || obObjectifsChoisis[0]==='reprise' || !h || h==='debute' || h==='occasionnel') return 5;
+  return 10;
 }
 
 /* ---------- Navigation ---------- */
@@ -29318,19 +29346,19 @@ function onbPickBarre(v){ profile.barre=v; onbBarreRender(); }
 const onbOb1Base=nextIfOb1;
 nextIfOb1=function(){ if(window._onbEdit && posSelections.size) return onbReturn(); return onbOb1Base(); };
 
-/* ---------- Écran « temps par semaine » ---------- */
+/* ---------- Écran « temps par jour » ---------- */
 function onbTempsRender(){
   const el=document.getElementById('obTempsBody'); if(!el) return;
-  const cur=onbSemaine(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
-  el.innerHTML='<h2 class="gap8">'+FT('Combien de temps veux-tu bouger par semaine ?','How long do you want to move each week?')+'</h2>'
-    +'<p class="sub gap20">'+FT('Tu pourras en changer quand tu veux.','You can change it whenever you want.')+'</p>'
+  const cur=onbJour(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  el.innerHTML='<h2 class="gap8">'+FT('Combien de temps par jour ?','How long per day?')+'</h2>'
+    +'<p class="sub gap20">'+FT('Un peu chaque jour, à bonne intensité. Et jamais 3 jours sans.','A little every day, at a good intensity. And never 3 days without.')+'</p>'
     +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">'
-    +Object.keys(ONB_SEMAINE).map(Number).map(w=>'<div class="ob-opt'+(w===cur?' sel':'')+'" onclick="onbPickSemaine('+w+')" data-val="'+w+'"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-clock"/></svg></div>'
-      +'<div style="flex:1"><div class="ob-label">'+w+' min</div><div class="ob-desc">'+FT('soit ','that is ')+ONB_SEMAINE[w]+FT(' min sur 3 jours',' min over 3 days')+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>').join('')
+    +FEED_PAR_JOUR.map(w=>'<div class="ob-opt'+(w===cur?' sel':'')+'" onclick="onbPickJour('+w+')" data-val="'+w+'"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-clock"/></svg></div>'
+      +'<div style="flex:1"><div class="ob-label">'+w+' min</div><div class="ob-desc">'+FT(ONB_JOUR[w][0],ONB_JOUR[w][1])+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>').join('')
     +'</div>';
   document.getElementById('obTempsNext').textContent=FT('Continuer →','Continue →');
 }
-function onbPickSemaine(w){ profile.semaine=w; onbTempsRender(); }
+function onbPickJour(w){ profile.jour=w; onbTempsRender(); }
 
 /* ---------- Écran « À propos de toi » ---------- */
 function onbAgeOk(){ const a=+profile.age; return a>=10 && a<=100; }
@@ -29357,12 +29385,12 @@ function onbRecapRender(){
   const old=scr.querySelector('.scroll:not(#obRecap)'), box=document.getElementById('obRecap');
   old.style.display = onbNew() ? 'none' : 'flex'; box.style.display = onbNew() ? 'block' : 'none';
   if(!onbNew()) return;
-  const w=onbSemaine(), obj=PROGRAMME_OBJECTIFS.find(o=>o.key===obObjectifsChoisis[0]);
+  const w=onbJour(), obj=PROGRAMME_OBJECTIFS.find(o=>o.key===obObjectifsChoisis[0]);
   const pos=onbSel('pos_opts').filter(v=>ONB_POS[v]).map(v=>FT(ONB_POS[v].fr,ONB_POS[v].en));
   const zones=onbSel('zone_opts').filter(v=>ONB_ZONE[v]).map(v=>FT(ONB_ZONE[v].aff[0],ONB_ZONE[v].aff[1]));
   const h=ONB_HAB[profile.habitude], none=FT('Pas précisé','Not set');
   box.innerHTML='<div class="onb-ey" style="color:var(--brand-fixed)">'+FT('C’est prêt','All set')+'</div>'
-    +'<div class="onb-hero" onclick="onbEdit(\'ob_temps\')"><div><div class="n">'+w+' min<span>'+FT('par semaine','a week')+'</span></div><div class="s">'+FT('soit ','that is ')+ONB_SEMAINE[w]+FT(' min sur 3 jours',' min over 3 days')+'</div></div><i class="onb-chev">›</i></div>'
+    +'<div class="onb-hero" onclick="onbEdit(\'ob_temps\')"><div><div class="n">'+w+' min<span>'+FT('par jour','a day')+'</span></div><div class="s">'+FT('jamais 3 jours sans','never 3 days without')+'</div></div><i class="onb-chev">›</i></div>'
     +'<div class="onb-ey">'+FT('Ce qu’on a compris de toi','What we understood about you')+'</div>'
     +onbCard('ki-ob-pulse', FT('Mon objectif','My goal'), obj?trDyn(obj.lbl):none, 'ob_objectif')
     +onbCard('ki-ob-standing', FT('Mes positions','My positions'), pos.length?pos.join(' · '):FT('À vérifier, touche pour choisir','To check, tap to choose'), 'ob1', !pos.length)
@@ -29395,7 +29423,7 @@ function onbDecorate(id){
   if(id==='ob_consent') onbConsentDecor(scr);
   if(id==='ob_consent' && onbNew()){
     const t=document.querySelector('#obSummaryNotifBanner > div');
-    if(t) t.textContent=FT('Active les rappels : on te fait signe avant la fin de tes 3 jours','Turn on reminders: we nudge you before your 3 days end');
+    if(t) t.textContent=FT('Active les rappels : on te fait signe après 2 jours de pause','Turn on reminders: we nudge you after 2 days off');
   }
 }
 const onbHabBase=renderObHabitude;
@@ -29454,8 +29482,7 @@ back=function(){ onbBackBase(); const id=hist[hist.length-1]; if(/^ob/.test(id))
 const onbAfterBase=goAfterSummary;
 goAfterSummary=function(){
   if(onbNew()){
-    const w=onbSemaine();
-    feedPrefs.semaine=w; feedPrefs.goal3=ONB_SEMAINE[w]; feedPrefs.onbDone=true;
+    feedPrefs.jour=onbJour(); feedPrefs.onbDone=true;
     feedPrefs.level={}; feedPrefs.auto={}; feedPrefs.tuned={};   // nouveau profil : les réglages repartent de lui
     const pr=Object.assign({},feedPrefs.profil||{});
     if(+profile.poids>=30 && +profile.poids<=250) pr.poids=+profile.poids; else delete pr.poids;
@@ -29614,12 +29641,45 @@ exerciceMatchesProfile=feedAvecMob(exerciceMatchesProfile);
     ex.photo=EXO_MEDIA[ex.id].photo;
   });
 })();
+
+/* ============================================================================================
+   UNE SÉANCE DURE DE 5 À 30 MINUTES (10 déc. 2026). La limite porte sur les séances, pas sur le fil.
+   Les quatre séances de 45 min passent à 30, et six courtes s'ajoutent (5 et 10 min, à valider par
+   l'équipe comme la mobilité). Durée = séries × (45 s d'effort + 30 s de repos).
+   ============================================================================================ */
+(function(){
+  const trente={
+    'SES-07':['Trente minutes en deux temps : le cardio d’abord, le renforcement ensuite. La séance complète quand tu as le temps devant toi.','Thirty minutes in two parts: cardio first, strength after. The complete session for when you have time ahead of you.'],
+    'SES-15':['Beaucoup de volume sur le haut du corps, trente minutes. À garder pour les semaines où tu te sens solide.','A lot of volume on the upper body, thirty minutes. Keep it for the weeks when you feel strong.'],
+    'SES-18':['Le format le plus exigeant : cardio intense d’abord, renforcement avancé ensuite, corps entier. Trente minutes qui se préparent.','The most demanding format: intense cardio first, then advanced strength, full body. Thirty minutes you plan for.'],
+    'SES-20':['Trente minutes exigeantes, entièrement assises. Le niveau avancé n’est pas réservé à ceux qui tiennent debout.','Thirty demanding minutes, entirely seated. Advanced is not reserved for those who can stand.']
+  };
+  // Les séries se règlent au lancement (onbSessionPlan) pour ne jamais dépasser 30 minutes.
+  SESSIONS.forEach(s=>{ const t=trente[s.id]; if(t){ s.duree=30; s.description=t[0]; s.description_en=t[1]; s.tags=(s.tags||[]).filter(x=>x!=='Long'); } });
+  const courte=(id,nom,duree,objectif,positions,exercices,description,description_en,tags,parExo)=>{
+    const series={}; exercices.forEach((e,i)=>series[e]=parExo ? parExo[i] : duree/5);
+    SESSIONS.push({id, nom, nom_marketing:nom, objectif, intensite:'Intense', niveau_min:'Débutant', duree, positions, accroche:'Sans accroche',
+      exercices, series, echauffement:false, retour_calme:false, description, description_en, tags});
+  };
+  courte('SES-21','Shadow Flash',5,['Cardio'],['Debout'],['EX-S01','EX-S07','EX-S02','EX-S08'],
+    'Cinq minutes qui montent vite, sans rien sortir.','Five minutes that ramp up fast, nothing to take out.',['Sans barre','Express']);
+  courte('SES-22','Chair Flash',5,['Cardio'],['Assis'],['EX-S01','EX-S02','EX-S03','EX-S04'],
+    'Cinq minutes assises, les bras font tout le travail.','Five seated minutes, your arms do all the work.',['Sans barre','Express','Assis']);
+  courte('SES-23','Bar Flash',5,['Cardio'],['Debout','Assis'],['EX-B02','EX-B04','EX-B01','EX-B03'],
+    'Cinq minutes avec la barre seule : ski, scie, kayak, tronc.','Five minutes with the bar alone: ski, saw, kayak, core.',['Barre seule','Express']);
+  courte('SES-24','Shadow Quick',10,['Cardio'],['Debout'],['EX-S01','EX-S07','EX-S06','EX-S08'],
+    'Dix minutes à plein souffle, sans matériel.','Ten breathless minutes, no equipment.',['Sans barre','Express']);
+  courte('SES-25','Legs Quick',10,['Renforcement'],['Debout'],['EX-B06','EX-B07','EX-B09','EX-B08'],
+    'Dix minutes pour les jambes et le dos, avec la barre seule.','Ten minutes for legs and back, with the bar alone.',['Barre seule','Express'],[2,2,1,1]);   // les répétitions ont un repos plus long
+  courte('SES-26','Chair Quick',10,['Cardio'],['Assis'],['EX-S01','EX-B01','EX-S02','EX-B03'],
+    'Dix minutes assises, à la barre et à mains nues.','Ten seated minutes, with the bar and bare-handed.',['Barre seule','Express','Assis']);
+})();
 </script>
 <script id="feedSuiteScript">
 /* ============================================================================================
    APRÈS LA REVUE (8 déc. 2026)
    1. « On allège ? » : un effort intense ne déclenche plus rien ; « gêne » seulement si signalée.
-   2. Défis : plus de « jours d'affilée » ; le badge suit les objectifs de 3 jours tenus.
+   2. Défis : plus de « jours d'affilée » ; le badge suit le rythme (4 semaines sans 3 jours de pause).
    3. Dernier jour : un message du Coach IA, avec la pastille sur l'onglet.
    ============================================================================================ */
 
@@ -29672,6 +29732,18 @@ feedHeadSlides=function(){
   a.bEn='The app sometimes suggests going easier. Five possible reasons, one at a time: discomfort you reported, a last effort at maximum, training that has ramped up a lot over seven days, a return after a break, or how you feel today when you answer “Tired” or “Exhausted”.\n\nAn intense effort triggers nothing: that is the point of HIIT.\n\nYou always see the reason. Apart from how you feel today, nothing changes without your say. Going easier is not failing: it is doing what your body can today.';
 })();
 
+/* « Pourquoi cet objectif aujourd'hui ? » : la réponse suit le rythme, pas la séance programmée d'avant. */
+(function(){
+  const base=assistantComputeAnswer;
+  assistantComputeAnswer=function(id){
+    if(id!=='objectif' || !feedSolo()) return base.apply(this,arguments);
+    const o=feedObjectif();
+    return FT('Tu as choisi '+o.goal+' minutes par jour. Un jour compte dès '+FEED_MIN_JOUR+' minutes, et le repère est de ne jamais passer 3 jours sans.',
+      'You chose '+o.goal+' minutes a day. A day counts from '+FEED_MIN_JOUR+' minutes, and the marker is never 3 days without.')
+      +' '+(o.held ? FT('Aujourd’hui, c’est fait.','Today is done.') : o.counted ? FT('Aujourd’hui compte déjà.','Today already counts.') : '');
+  };
+})();
+
 /* ---------- 2. Défis : des jours d'entraînement, pas des jours d'affilée ---------- */
 DEFI_UNITES.serie=DEFI_UNITES.jours;
 DEFIS_DATES_MODELES.forEach(m=>{ if(m.unite==='serie') m.unite='jours'; });
@@ -29679,23 +29751,23 @@ DEFIS_DATES_MODELES.forEach(m=>{ if(m.unite==='serie') m.unite='jours'; });
   const i=CD_UNITES.findIndex(u=>u.k==='serie'); if(i>=0) CD_UNITES.splice(i,1);
   const d=DEFIS_CATALOGUE.find(x=>x.id==='DEF-04'); if(d) d.sousTitre='Seven days of training in two weeks';
   EN_FR['Seven days of training in two weeks']='Sept jours d’entraînement en deux semaines';
-  EN_FR['Five goals met']='5 objectifs tenus';
-  EN_FR['Five 3-day goals met in a row']='Cinq objectifs de 3 jours tenus d’affilée';
+  EN_FR['A steady month']='Un mois régulier';
+  EN_FR['Four weeks without 3 days off in a row']='Quatre semaines sans 3 jours de pause';
 })();
 openCreerDefi=function(){ cdUnite='jours'; cdJours=14; cdCible=null; cdAmis=[]; go('creer_defi'); setTimeout(renderCreerDefi,20); };
 (function(){
   const o=getRealBadges;
   getRealBadges=function(){
-    return o.apply(this,arguments).map(b=>b.k==='streak' ? Object.assign({},b,{t:'Five goals met', d:'Five 3-day goals met in a row', unlocked:feedRythme().best>=15}) : b);
+    return o.apply(this,arguments).map(b=>b.k==='streak' ? Object.assign({},b,{t:'A steady month', d:'Four weeks without 3 days off in a row', unlocked:feedRythme().best>=28}) : b);
   };
 })();
 
-/* ---------- 3. Dernier jour : le Coach IA le dit (en vrai, ce sera une notification) ---------- */
-function feedRappelDu(){ const o=feedObjectif(); return (o.restants===1 && !o.held && o.done+o.left>0) ? o : null; }
-function feedRappelTexte(o){ return FT('Dernier jour : il te reste '+o.left+' min d’ici ce soir.','Last day: '+o.left+' min left before tonight.'); }
+/* ---------- 3. Après 2 jours de pause : le Coach IA le dit (en vrai, ce sera une notification) ---------- */
+function feedRappelDu(){ const o=feedObjectif(); return (o.reprise && o.pause===2) ? o : null; }
+function feedRappelTexte(){ return FT('Deux jours de pause. '+FEED_MIN_JOUR+' minutes aujourd’hui suffisent.','Two days off. '+FEED_MIN_JOUR+' minutes today are enough.'); }
 function feedRappelPose(){
   const o=feedRappelDu(); if(!o) return;
-  if(!coachHistory.some(h=>h.type==='rappel' && h.start===o.start)) logCoachHistory({type:'rappel', theme:'planification', start:o.start, message:feedRappelTexte(o)});
+  if(!coachHistory.some(h=>h.type==='rappel' && h.start===o.start)) logCoachHistory({type:'rappel', theme:'planification', start:o.start, message:feedRappelTexte()});
 }
 (function(){
   const texte=coachHistoryText;
@@ -29703,8 +29775,8 @@ function feedRappelPose(){
     if(h.type!=='rappel') return texte.apply(this,arguments);
     const o=feedObjectif();
     if(o.start!==h.start) return h.message;
-    if(o.held) return FT('Objectif tenu. Rien à rattraper.','Goal met. Nothing to catch up on.');
-    return feedRappelTexte(o)+'<div><button class="frap-go" onclick="go(\'home\')">'+FT('J’y vais','I am on it')+'</button></div>';
+    if(o.counted) return FT('C’est fait pour aujourd’hui.','Done for today.');
+    return feedRappelTexte()+'<div><button class="frap-go" onclick="go(\'home\')">'+FT('J’y vais','I am on it')+'</button></div>';
   };
   const semaine=coachWeeklyHtml;
   coachWeeklyHtml=function(){ return (feedRappelDu() && !getCoachWeeklyProposal()) ? '' : semaine.apply(this,arguments); };
@@ -29824,7 +29896,7 @@ function fdfCatalogue(){
    DONNÉES D'EXEMPLE DU FEED — PROTOTYPE (7 déc. 2026).
    Tout ce qui est montré dans les artefacts existe ici avec de fausses données, pour que le reste
    de l'équipe code le moteur contre un écran qui montre déjà le bon résultat.
-   - Des fenêtres de 3 jours : objectif tenu depuis 6 semaines, record 9 ; la fenêtre en cours à moitié.
+   - Un peu chaque jour : 14 jours actifs sur 4 semaines, jamais 3 jours sans ; aujourd'hui pas encore fait.
    - Des amis : Léa, Tom, Camille (Camille déjà vue), et ta propre bulle avec un bravo reçu.
    - Un bilan de la veille (Full Burn, 22 min), des courbes par exercice, un profil de mesure.
    Rien de tout ça n'est calculé par un moteur : c'est écrit ici, et lu par les mêmes écrans que
@@ -29854,17 +29926,17 @@ function fdfCatalogue(){
       zoneDuration:{dos:0,epaules:0,bras:0,jambes:0,corps_entier:minutes*6}, zoneMin:Math.round(dC*.7), avecCoach:false, dureeAttendue:minutes, repSource:'sensor', demoGatesSkipped:false,
       recup: o>=-6?32:(o>=-13?27:25), douleurExoMax:null, demo:true };
   }
-  /* Fenêtres de 3 jours, à la taille de l'objectif. La fenêtre en cours a commencé hier (jour -1) :
-     36 fenêtres avant elle = 14 tenues d'affilée (6 semaines), une manquée, 21 tenues (9 semaines). */
+  /* Quatre jours actifs par semaine, jamais 3 jours sans. La semaine en cours : mardi, mercredi, rien encore aujourd'hui.
+     La semaine dernière fait 89 minutes, celle d'avant 79. */
   function buildHistory(){
-    const G=feedPrefs.goal3||30, F=[1.05,1.2,1.0,1.3,1.1,1.0,1.15], out=[]; let c=0;
-    const add=(o,m)=>out.push(entry(o,Math.max(3,Math.round(m)),c++,null));
-    for(let k=36;k>=1;k--){
-      const d=-1-3*k;
-      if(k===15){ add(d,G*.3); continue; }                       // la fenêtre manquée
-      const t=Math.ceil(G*F[k%F.length]); add(d,Math.round(t*.55)); add(d+2,t-Math.round(t*.55));
+    const C=['1010110','0110101','1001011'], F=[1,1.15,.85,1.05,1,.7,1,1.2,.85,1], BASE=[18,22,15,20], out=[]; let c=0;
+    const add=(o,m)=>out.push(entry(o,Math.max(5,Math.round(m)),c++,null));
+    add(-2,16); add(-1,12);
+    for(let k=1;k<=11;k++){
+      const lundi=-3-7*k, pat=C[2-((k-1)%3)];
+      const mins=k===1 ? [31,25,13,20] : k===2 ? [22,18,24,15] : BASE.map(m=>m*F[(k-3)%F.length]);
+      let n=0; for(let j=0;j<7;j++) if(pat[j]==='1') add(lundi+j,mins[n++]);
     }
-    add(-1,G*.4);                                                // 12 min sur 30 : il en reste 18
     return out.sort((a,b)=>b.date-a.date);
   }
   function applyHistory(list){ userSessionHistory.length=0; list.forEach(h=>userSessionHistory.push(h)); }
@@ -29880,13 +29952,13 @@ function fdfCatalogue(){
     const has=id=>FRIENDS.some(f=>f.id===id);
     if(!has('fr4')) FRIENDS.splice(2,0,{id:'fr4', nom:'Tom Girard', ini:'T', statut:'actif', online:false, history:[{date:'5 days ago', exercice:'Jumping jack', mode:'Threshold', resultat:'won'}]},
                                      {id:'fr5', nom:'Camille Roy', ini:'C', statut:'actif', online:true, history:[]});
-    FEED_DEMO_STORIES.fr4={min:25, exo:'Montée de genoux', rythme:3, agoFr:'il y a 4 h', agoEn:'4 h ago', h:4, tagFr:'Debout, sans matériel', tagEn:'Standing, no equipment'};
-    FEED_DEMO_STORIES.fr5={min:12, exo:'Jumping jack', rythme:21, agoFr:'hier', agoEn:'yesterday', h:22, tagFr:'Debout, sans matériel', tagEn:'Standing, no equipment'};
-    Object.assign(FEED_DEMO_STORIES.fr1,{rythme:9, h:2, txt:'Shadow boxing, trois séries, puis montée de genoux.', txtEn:'Shadow boxing, three sets, then high knees.', tagFr:'Debout, sans matériel', tagEn:'Standing, no equipment'});
+    FEED_DEMO_STORIES.fr4={min:25, exo:'Montée de genoux', rythme:7, agoFr:'il y a 4 h', agoEn:'4 h ago', h:4, tagFr:'Debout, sans matériel', tagEn:'Standing, no equipment'};
+    FEED_DEMO_STORIES.fr5={min:12, exo:'Jumping jack', rythme:17, agoFr:'hier', agoEn:'yesterday', h:22, tagFr:'Debout, sans matériel', tagEn:'Standing, no equipment'};
+    Object.assign(FEED_DEMO_STORIES.fr1,{rythme:14, h:2, txt:'Shadow boxing, trois séries, puis montée de genoux.', txtEn:'Shadow boxing, three sets, then high knees.', tagFr:'Debout, sans matériel', tagEn:'Standing, no equipment'});
     feedPrefs.seen=feedPrefs.seen||{};
     feedPrefs.seen.fr5=FT(FEED_DEMO_STORIES.fr5.agoFr,FEED_DEMO_STORIES.fr5.agoEn);     // Camille : déjà vue
     const my=feedPrefs.myStory;
-    if(!my || my.demo || Date.now()-my.ts>=DAY){ feedPrefs.myStory={ts:Date.now()-3*3600000, min:10, exo:'Montée de genoux', rythme:42, demo:true}; }
+    if(!my || my.demo || Date.now()-my.ts>=DAY){ feedPrefs.myStory={ts:Date.now()-3*3600000, min:10, exo:'Montée de genoux', rythme:19, demo:true}; }
   }
 
   /* ---------- 3. Courbes par exercice (lues par « Progrès d'un exercice » et par le bilan) ---------- */
@@ -29949,14 +30021,14 @@ function fdfCatalogue(){
     if(typeof NOTIFS==='undefined') return; const ic=NOTIFS[0]&&NOTIFS[0].ic;
     NOTIFS.length=0;
     NOTIFS.push({ic, t:FT('Léa a dit bravo à ta bulle','Léa said bravo to your bubble'), x:FT('Il y a 1 h','1 h ago'), unread:true, go:'home'},
-                {ic, t:FT('Tenu depuis 6 semaines. Encore 18 min d’ici demain soir.','Held for 6 weeks. 18 min left by tomorrow night.'), x:FT('Hier','Yesterday'), unread:false, go:'progression'},
+                {ic, t:FT('14 jours actifs en 4 semaines. 5 minutes aujourd’hui ?','14 active days in 4 weeks. 5 minutes today?'), x:FT('Hier','Yesterday'), unread:false, go:'progression'},
                 {ic, t:FT('Camille a partagé sa journée','Camille shared her day'), x:FT('Hier','Yesterday'), unread:false, go:'home'});
     try{ syncBell(); }catch(e){}
   }
 
   /* ---------- 5. Mise en route ---------- */
   function seedAll(){
-    delete feedPrefs.ckDay; delete feedPrefs.goalLog; applyHistory(buildHistory()); seedProfile(); seedFriends(); seedLogs(); seedPerf(); seedBilan(); seedNotifs(); feedSave();
+    delete feedPrefs.ckDay; feedPrefs.jour=5; applyHistory(buildHistory()); seedProfile(); seedFriends(); seedLogs(); seedPerf(); seedBilan(); seedNotifs(); feedSave();
   }
   window.feedDemoSeedAll=seedAll;
   seedAll();
@@ -29978,9 +30050,9 @@ function fdfCatalogue(){
     feedPrefs.shareDay=null; delete feedPrefs.shareOff;
     if(s==='base' || s==='risk' || s==='apres' || s==='tenue' || s==='vide'){
       let h=buildHistory(); const now=Date.now();
-      if(s==='risk') h=h.filter(x=>x.date<dayAt(-1,0,0));                  // rien depuis le début de la fenêtre : en retard
-      if(s==='apres') h.unshift(Object.assign(entry(0,Math.ceil((feedPrefs.goal3||30)*.3),3,'SES-01'),{date:now-300000}));
-      if(s==='tenue') h.unshift(Object.assign(entry(0,Math.ceil((feedPrefs.goal3||30)*.65),3,'SES-01'),{date:now-300000}));
+      if(s==='risk') h=[entry(-3,12,3,null)].concat(h.filter(x=>x.date<dayAt(-3,0,0)));   // lundi, puis 2 jours de pause
+      if(s==='apres') h.unshift(Object.assign(entry(0,7,3,'SES-01'),{date:now-300000}));
+      if(s==='tenue') h.unshift(Object.assign(entry(0,3,3,'SES-01'),{date:now-300000}));
       if(s==='vide') h=[];
       feedExoDemoOff=(s==='vide');
       applyHistory(h);
