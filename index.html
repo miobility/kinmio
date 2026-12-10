@@ -30257,6 +30257,12 @@ function feedLigneBarre(){
   const solo=feedSolo();
   document.querySelectorAll('#profil [onclick="go(\'mon_equipement\')"] span:first-child').forEach(s=>{ s.textContent=solo ? FT('Ma barre','My bar') : FT('Mon équipement','My equipment'); });
 }
+/* Pas d'agendas à relier pour la personne seule : elle ne programme pas de séances. */
+function feedSansAgendas(){
+  const solo=feedSolo(), cartes=['calGoogle','calOutlook'].map(k=>{ const s=document.getElementById('sw_'+k); return s && s.closest('.health-card'); }).filter(Boolean);
+  if(!cartes.length) return;
+  [cartes[0].previousElementSibling].concat(cartes).forEach(e=>{ if(e) e.style.display=solo?'none':''; });
+}
 
 /* ---------- Mon profil d'entraînement : objectif, minutes par jour, positions, habitude ---------- */
 const FEED_HAB=[['debute','Je débute','I’m just starting','Pas d’entraînement régulier jusqu’ici','No regular training so far'],
@@ -30311,8 +30317,8 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
   renderEquipmentScreen=function(){ barre.apply(this,arguments); feedMaBarre(); };
   const lignes=renderTrainingProfile;
   renderTrainingProfile=function(){ lignes.apply(this,arguments); feedProfilLignes(); sweepTranslate(document.getElementById('mon_profil_entrainement'), currentLang); };   // la ligne redessinée repassait en anglais
-  const aller=go;
-  go=function(id){ const r=aller.apply(this,arguments); if(id==='profil') feedLigneBarre(); return r; };
+  const profil=feedProfilNav;
+  feedProfilNav=function(){ profil.apply(this,arguments); feedLigneBarre(); feedSansAgendas(); };
   // L'objectif changé depuis le profil n'était pas gardé d'une visite à l'autre.
   const choisir=tpPick;
   tpPick=function(k){ const r=choisir.apply(this,arguments); if(k==='objectif' && feedSolo()) feedProfilGarde(); return r; };
