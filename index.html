@@ -1244,9 +1244,9 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedPanel .fpn-grip{width:40px;height:5px;border-radius:3px;background:rgba(237,239,242,.28);margin:10px auto 0}
 /* Séance en cours */
 #feed.playing .fplay{display:block;margin:6px 16px 0;padding:0;background:none;border:0}
-#feed .fplay .seg{display:flex;gap:4px}
-#feed .fplay .seg i{flex:1;height:4px;border-radius:2px;background:rgba(237,239,242,.28)}
-#feed .fplay .seg i.on{background:var(--brand-fixed)}
+#feed .fplay .seg{display:flex;gap:5px;height:4px;align-items:flex-start}
+#feed .fplay .seg i{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--brand-fixed) var(--p,0%),rgba(237,239,242,.28) var(--p,0%))}
+#feed .fplay .seg i.cur{height:7px;margin-top:-1.5px;border-radius:4px;box-shadow:0 0 0 1.5px #EDEFF2}
 #feed .fplay .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
 #feed .fplay .pill{height:38px;padding:0 16px;border-radius:19px;background:rgba(10,10,15,.62);border:1px solid rgba(237,239,242,.18);display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:#EDEFF2;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #feed.playing .fweek,#feed.playing .fplus{display:none}
@@ -1952,6 +1952,17 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed .fgobj.out .fgc svg{width:16px;height:16px}
 /* zone de toucher plus large que la barre (32 px de haut) */
 #feed .fgobj::before{content:"";position:absolute;inset:-8px -4px -6px;border-radius:20px}
+/* En séance : un segment par exercice (10 déc. 2026) */
+#feedLive .fl-segs{position:absolute;left:0;right:0;top:10px;height:5px;display:flex;gap:9px;pointer-events:none;z-index:4}
+#feedLive .fl-segs:empty{display:none}
+#feedLive .fl-segs > i{flex:1;border-radius:3px;background:linear-gradient(90deg,var(--brand-fixed) var(--p,0%),rgba(237,239,242,.2) var(--p,0%))}
+#feedLive .fl-segs > span{flex:1;display:flex;gap:3px}
+#feedLive .fl-segs > span i{flex:1;border-radius:3px;background:rgba(237,239,242,.2)}
+#feedLive .fl-segs > span i.ok{background:var(--brand-fixed)}
+#feedLive .fl-segs > span i.now{background:#EDEFF2}
+#feedLive .fl-stage.cam .fl-segs{left:26px}
+#feedLive.camon .fl-segs{filter:drop-shadow(0 1px 6px rgba(0,0,0,.75))}
+#feedLive .fl-main:has(#flRest.show) .fl-segs{display:none}
 </style>
 
 </head>
@@ -3110,6 +3121,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
     <div class="fl-video" id="flBg"></div>
     <button class="fl-hide" id="flHide" aria-label="Masquer la vidéo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <div class="fl-main">
+      <div class="fl-segs" id="flSegs"></div>
       <div class="fl-kcal" id="flKcal"></div>
       <div class="fl-title"><div class="fl-name" id="flName"></div><div class="fl-sub" id="flSub"></div></div>
       <div class="fl-big" id="flBig"></div>
@@ -28005,12 +28017,14 @@ function feedTopState(){
 document.addEventListener('scroll',e=>{ if(e.target && e.target.classList && e.target.classList.contains('feed-list')) feedTopState(); },true);
 
 /* ---------- Séance en cours : jauge de progression et « Quitter » ---------- */
+function feedSegPct(id){ const e=feedExById(id), t=Math.max(1,e?feedNbSeries(e):1); return Math.round(Math.min(feedSetsDone(id),t)/t*100); }
 function feedRenderPlaylistBar(){
   const scr=document.getElementById('feed'), bar=document.getElementById('fplay'); if(!scr||!bar) return;
   scr.classList.toggle('playing',!!feedPlaylist);
   if(!feedPlaylist){ bar.innerHTML=''; return; }
   const n=feedPlaylist.ids.length, i=Math.max(0,Math.min(n-1,feedActiveIdx));
-  bar.innerHTML='<div class="seg">'+feedPlaylist.ids.map((_,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('')+'</div>'
+  const faits=feedPlaylist.ids.filter(id=>feedSegPct(id)>=100).length;   // rempli = fait (séries complètes), liseré = celui qu'on regarde
+  bar.innerHTML='<div class="seg" role="img" aria-label="'+faits+(faits>1?FT(' exercices faits sur ',' exercises done out of '):FT(' exercice fait sur ',' exercise done out of '))+n+'">'+feedPlaylist.ids.map((id,k)=>'<i class="'+(k===i?'cur':'')+'" style="--p:'+feedSegPct(id)+'%"></i>').join('')+'</div>'
     +'<div class="row"><span class="pill">'+feedPlaylist.nom+' · '+(i+1)+FT(' sur ',' of ')+n+'</span><button class="pill" onclick="feedEndPlaylist(true)">'+FT('Quitter','Leave')+'</button></div>';
 }
 
@@ -28539,7 +28553,8 @@ function feedLiveBegin(){
   document.getElementById('flName').textContent=ex.nom;
   const total=feedNbSeries(ex), n=feedSetsDone(ex.id)+1;
   const serieTxt=FT('Série ','Set ')+n+(n>total?'':FT(' sur ',' of ')+total), sub=document.getElementById('flSub');
-  sub.innerHTML=!feedPlaylist ? '' : '<span class="fl-dots" role="img" aria-label="'+serieTxt+'">'+Array.from({length:Math.max(n,total)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>';
+  sub.innerHTML='';
+  feedLiveSegs(ex,n,total,serieTxt);   // en séance : un segment par exercice, celui en cours découpé en séries
   document.getElementById('flStage').classList.toggle('gz',!f0.mob);
   feedSetupPlace(false); stage.classList.remove('setting','feeding');
   feedLiveCenterBuild(feedLive); feedVoiceRender();
@@ -28569,6 +28584,14 @@ function feedScoreLive(f){
   return '<div class="fl-score'+(devant?' up':'')+'" role="img" aria-label="'+dit+'">'
     +(assez ? '<b>'+(devant?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>':'')+cur+'<small>%</small></b>' : '')
     +'<span>'+FT('meilleur','best')+' '+best+' %</span></div>';
+}
+function feedLiveSegs(ex,n,total,serieTxt){
+  const el=document.getElementById('flSegs'); if(!el) return;
+  const ids=feedPlaylist ? feedPlaylist.ids : [], k=ids.indexOf(ex.id);
+  if(k<0){ el.innerHTML=''; el.removeAttribute('aria-label'); el.removeAttribute('role'); return; }
+  el.setAttribute('role','img'); el.setAttribute('aria-label',FT('Exercice ','Exercise ')+(k+1)+FT(' sur ',' of ')+ids.length+', '+serieTxt.toLowerCase());
+  el.innerHTML=ids.map((id,i)=> i!==k ? '<i style="--p:'+feedSegPct(id)+'%"></i>'
+    : '<span>'+Array.from({length:Math.max(n,total)},(_,s)=>'<i class="'+(s<n-1?'ok':s===n-1?'now':'')+'"></i>').join('')+'</span>').join('');
 }
 function feedLiveCenterBuild(f){
   const c=document.getElementById('flCenter');
