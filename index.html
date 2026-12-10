@@ -1273,25 +1273,16 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 /* Composer une séance */
 #feedCompose{background:var(--bg)}
 #feedCompose .fco-head{flex:none;padding:6px 20px 0}
-#feedCompose .fco-fill{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(var(--brand-fixed-rgb),.12);border:1px solid rgba(var(--brand-fixed-rgb),.45);color:var(--white);text-align:left;cursor:pointer}
-#feedCompose .fco-body .fco-fill{margin:16px 0 6px}
-#feedCompose .fco-fill b{display:block;font-size:15.5px;font-weight:700}
-#feedCompose .fco-fill small{display:block;font-size:12.5px;color:var(--gray2);margin-top:2px}
-#feedCompose .fco-q,#feedCompose .fco-name{width:100%;box-sizing:border-box;height:46px;border-radius:23px;background:var(--bg2);border:1px solid var(--border);color:var(--white);font-size:15px;padding:0 18px;margin-top:10px;outline:0;font-family:Inter,sans-serif}
+#feedCompose .fco-name{width:100%;box-sizing:border-box;height:46px;border-radius:23px;background:var(--bg2);border:1px solid var(--border);color:var(--white);font-size:15px;padding:0 18px;margin-top:10px;outline:0;font-family:Inter,sans-serif}
 #feedCompose .fco-name{border-radius:14px;font-weight:700;font-size:18px;margin-top:0}
-#feedCompose .fco-chips{display:flex;gap:8px;padding:10px 0 6px;overflow-x:auto}
-#feedCompose .fco-chips button{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--bg2);border:1px solid var(--border);color:var(--white);font-size:13px;font-weight:600;cursor:pointer}
-#feedCompose .fco-chips button.on{background:var(--orange);color:var(--ink-on-accent);border-color:var(--orange)}
 #feedCompose .fco-sum{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gray2);padding:6px 2px 0}
 #feedCompose .fco-sum button{background:none;border:0;color:var(--gray);font-size:13px;font-weight:600;padding:8px 0 8px 12px;cursor:pointer}
 #feedCompose .fco-body{flex:1;min-height:0;overflow-y:auto;padding:0 20px 12px}
-#feedCompose .fco-row{width:100%;display:flex;align-items:center;gap:12px;padding:11px 0;background:none;border:0;border-bottom:1px solid var(--border);color:var(--white);text-align:left;cursor:pointer}
 #feedCompose .tx{flex:1;min-width:0}
 #feedCompose .tx b{display:block;font-size:15px;font-weight:700;color:var(--white)}
 #feedCompose .tx small{display:block;font-size:12.5px;color:var(--gray);margin-top:2px}
 #feedCompose .hrt svg{width:13px;height:13px;fill:var(--brand-fixed);stroke:var(--brand-fixed);vertical-align:-1px}
 #feedCompose .ck{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
-#feedCompose .fco-row.on .ck{background:var(--brand-fixed);border-color:var(--brand-fixed);color:var(--ink-on-accent)}
 #feedCompose .fco-sw{position:relative;border-bottom:1px solid var(--border);background:var(--bg)}
 #feedCompose .fco-line{position:relative;overflow:hidden}
 #feedCompose .fco-del{position:absolute;right:0;top:0;bottom:0;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#8c3f45;border:0;color:#fff;font-size:13px;font-weight:700;cursor:pointer;visibility:hidden}
@@ -1318,7 +1309,6 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedCompose .fco-hint{font-size:12.5px;color:var(--gray);text-align:center;margin-top:12px}
 #feedCompose .fco-link{display:block;margin:6px auto 0;background:none;border:0;color:var(--white);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
 #feedCompose .fco-link.dim{color:var(--gray2);font-weight:500}
-#feedCompose .fco-empty{padding:40px 20px;text-align:center;color:var(--gray);font-size:14.5px;line-height:1.5}
 #feedCompose .fco-foot{flex:none;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px)}
 #feedCompose .fco-go{width:100%;height:56px;border-radius:28px;background:var(--orange);border:0;color:var(--ink-on-accent);font-family:var(--font-head);font-weight:800;font-size:16px;cursor:pointer}
 #feedCompose .fco-go:disabled{background:var(--bg3);color:var(--gray);cursor:default}
@@ -1529,6 +1519,19 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 .pr-eff b{width:18px;flex:none;text-align:right;color:var(--white);font-variant-numeric:tabular-nums}
 .bnav .fpdot{display:none;position:absolute;top:-3px;right:-5px;width:8px;height:8px;border-radius:50%;background:var(--brand-fixed)}
 #feed .bnav .fpdot{background:#00C0BA}
+/* Réglages (10 déc.) : séance vide, rappel matériel, choix du profil, tuto sur une ligne */
+#feedCompose .fco-vide{padding:48px 4px 0}
+#feedCompose .fco-vide p{text-align:center;color:var(--gray);font-size:14.5px;margin:0 0 40px}
+#feedCompose .fco-vide .fco-two{margin-top:12px}
+#feed .fmat{position:absolute;top:100%;left:16px;margin-top:10px;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(13,14,17,.72);border:1px solid rgba(255,255,255,.22);color:#fff;font:700 13px var(--font-body);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#feed .fmat::after{content:"";position:absolute;inset:-4px}
+#feed.playing .fmat{display:none!important}
+.fchx{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;margin-bottom:8px;border-radius:14px;border:1.5px solid var(--border);background:var(--bg2);color:var(--white);text-align:left;cursor:pointer;font:inherit}
+.fchx.on{border-color:var(--orange)}
+.fchx b{display:block;font-size:15px;font-weight:700}
+.fchx small{display:block;font-size:12.5px;color:var(--gray2);margin-top:2px}
+.fchx .ki{color:var(--orange);flex:none}
+#mon_equipement .tap44{display:inline-flex;align-items:center;gap:6px}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -25702,7 +25705,7 @@ function renderDemoSection(containerId){
       + row('','Journée en cours','3 minutes faites, encore 2','feedDemoState(\'tenue\')',O)
       + row('','Départ à zéro','Aucun historique, aucune bulle','feedDemoState(\'vide\')',O)
       + row('','Bilan de séance','Full Burn, 22 minutes','feedDemoState(\'bilan\')',O)
-      + row('','Composer une séance','Avec « Remplir pour moi »','feedDemoState(\'composer\')',O)
+      + row('','Ma séance','Choisir, ou « Remplir pour moi »','feedDemoState(\'composer\')',O)
       + row('','Coach : plus léger','Le mouvement ralentit depuis 2 séries','feedDemoState(\'coach\')',O)
       + row('','Partager à mes amis','Après une série','feedDemoState(\'partage\')',O)
       + row('','Installe-toi puis effort','Shadow boxing, en secondes','feedDemoState(\'setup\')',O)
@@ -27130,6 +27133,7 @@ const FEED_MUSCLES={epaules:['Épaules','Deltoïdes','Deltoïdes avant'], bras:[
   dos:['Dos','Rhomboïdes','Grands dorsaux','Trapèzes','Lombaires'], abdos:['Abdos','Obliques'], jambes:['Jambes','Fessiers','Quadriceps','Ischio-jambiers','Adducteurs']};
 /* k = clé, m = plusieurs choix, o = [valeur, français, anglais, libellé du filtre actif s'il diffère] */
 const FEED_FILTRES=[
+  {k:'nat', t:['Type','Type'], m:1, o:[['Cardio','Cardio','Cardio'],['Renforcement','Renfo','Strength'],['Mobilité','Mobilité','Mobility']]},
   {k:'dur', t:['Durée','Length'], m:1, o:[['5','5 min','5 min'],['10','10 min','10 min'],['15','15 min','15 min'],['30','30 min','30 min']]},
   {k:'type', t:['Séance','Session'], o:[['full','Full body','Full body'],['cible','Ciblée','Targeted']]},
   {k:'mu', t:['Muscles','Muscles'], m:1, o:[['epaules','Épaules','Shoulders'],['bras','Bras','Arms'],['pecs','Pectoraux','Chest'],['dos','Dos','Back'],['abdos','Abdos','Abs'],['jambes','Jambes','Legs']]},
@@ -27139,13 +27143,20 @@ const FEED_FILTRES=[
   {k:'pos', t:['Position','Position'], m:1, o:[['Debout','Debout','Standing'],['Assis','Assis','Seated'],['Allongé','Au sol','On the floor']]}
 ];
 const feedFiltreDef=k=>FEED_FILTRES.find(d=>d.k===k);
-const feedFiltreVierge=()=>({dur:[], type:'', mu:[], int:'', acc:[], pos:[]});
+const feedFiltreVierge=()=>({nat:[], dur:[], type:'', mu:[], int:'', acc:[], pos:[]});
 let feedLibF=feedFiltreVierge(), feedSheetCle=null;
-const feedMat=()=>feedPrefs.mat!==undefined ? feedPrefs.mat : (feedPrefs.sansBarre ? 'rien' : '');
+/* Un seul réglage : ce qu'on a sous la main. Les filtres, le fil et « Remplir pour moi » lisent le même. */
+const feedMat=()=>{ const e=userProfileData.equipement||{bar:true,elastique:true}; return !e.bar ? 'rien' : !e.elastique ? 'barre' : ''; };
+function feedMatSet(m){
+  const eq={bar:m!=='rien', elastique:m===''};
+  userProfileData.equipement=eq; feedPrefs.equip=Object.assign({},eq); delete feedPrefs.mat; delete feedPrefs.sansBarre;
+  if(!feedPlaylist){ feedQueue=[]; feedActiveIdx=0; feedLastEx=null; feedPosMap={}; }
+  feedSave();
+}
 const feedF=()=>Object.assign({mat:feedMat()}, feedLibF);
 const FEED_CHEV_F='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const FEED_REGL_F='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11M18 7h3M3 17h3M10 17h11"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
-const feedLibCles=()=>feedLibTab==='exercices' ? ['mu','int','mat','acc','pos'] : ['dur','type','mu','int','mat','acc','pos'];
+const feedLibCles=()=>feedLibTab==='exercices' ? ['nat','mu','int','mat','acc','pos'] : ['dur','type','mu','int','mat','acc','pos'];
 const feedExMuscle=(e,m)=>(e.zones||[]).some(x=>FEED_MUSCLES[m].includes(x));
 const feedAccFam=e=>!e.accroche || /^Sans/.test(e.accroche) ? 'aucune' : /^Point/.test(e.accroche) ? 'fixe' : 'toi';
 const feedMatOk=(e,m)=>!m || (m==='rien' ? e.equipement==='Aucun' : e.equipement!=='Barre avec élastique');
@@ -27174,6 +27185,7 @@ function feedSessOk(s,f){
   return !f.pos.length || f.pos.some(p=>(s.positions||[]).includes(p));
 }
 function feedExOk(e,f){
+  if(f.nat.length && !f.nat.includes(e.type)) return false;
   if(f.mu.length && !f.mu.some(m=>feedExMuscle(e,m))) return false;
   if(f.int && feedMob(e)!==(f.int==='leger')) return false;
   if(!feedMatOk(e,f.mat)) return false;
@@ -27204,12 +27216,12 @@ function feedFiltreAvec(f,k,v){
 }
 function feedFiltrePose(g){
   const mat=g.mat; delete g.mat; feedLibF=g;
-  if(mat!==feedMat()){ feedPrefs.mat=mat; delete feedPrefs.sansBarre; feedSave(); }
+  if(mat!==feedMat()) feedMatSet(mat);
   feedLibRender(); const b=document.getElementById('flibBody'); if(b) b.scrollTop=0;
 }
 function feedFiltreTouche(k,v){ feedFiltrePose(feedFiltreAvec(feedF(),k,v)); feedFiltreFeuille(); }
 function feedFiltreRetire(k,v){ feedFiltrePose(feedFiltreAvec(feedF(),k,k==='mat'?'':v)); }
-function feedFiltreVide(){ feedFiltrePose(Object.assign(feedFiltreVierge(),{mat:''})); feedFiltreFeuille(); }
+function feedFiltreVide(){ feedFiltrePose(Object.assign(feedFiltreVierge(),{mat:feedMat()})); feedFiltreFeuille(); }   // « Effacer » ne dit pas qu'on a retrouvé sa barre
 function feedFiltreEfface(){
   if(!feedSheetCle) return feedFiltreVide();
   const g=feedF(), k=feedSheetCle; g[k]=feedFiltreDef(k).m ? [] : ''; if(k==='mu') g.type=''; feedFiltrePose(g); feedFiltreFeuille();
@@ -28292,12 +28304,12 @@ function feedProfileHead(){
 </script>
 <script id="feedComposeScript">
 /* ============================================================================================
-   COMPOSER UNE SÉANCE (le « + » en haut à gauche) : choisir, ou « Remplir pour moi ».
+   MA SÉANCE : ce qu'on a choisi avec « + », ou « Remplir pour moi ». Pas de seconde liste d'exercices.
    ============================================================================================ */
 let feedCo=null;
 function feedComposeOpen(from){
-  const items=feedDraft().map(it=>Object.assign({},it)), step=items.length?'list':'pick';
-  feedCo={step, root:step, from:from||'lib', q:'', f:'tous', items, nom:feedPrefs.draftNom||'', named:!!feedPrefs.draftNom, filled:false};
+  const items=feedDraft().map(it=>Object.assign({},it));
+  feedCo={from:from||'lib', items, nom:feedPrefs.draftNom||'', named:!!feedPrefs.draftNom, filled:false};
   go('feedCompose'); feedComposeRender();
 }
 /* Ce qu'on voit à l'écran est « Ma séance » : rien à enregistrer pour la retrouver. */
@@ -28306,9 +28318,10 @@ function feedCoKeep(){
   feedPrefs.draft=c.items.map(i=>Object.assign({},i)); feedPrefs.draftNom=c.named&&c.items.length ? c.nom : ''; feedSave();
 }
 function feedComposeBack(){
-  const c=feedCo; if(c && c.step!==c.root && c.items.length){ c.step=c.root; feedComposeRender(); return; }
-  const home=c && c.from==='home'; feedCo=null; if(home) go('home'); else feedLibOpen();
+  const home=feedCo && feedCo.from==='home'; feedCo=null; if(home) go('home'); else feedLibOpen();
 }
+/* On choisit dans « Exercices » : le « + » ajoute, la flèche ramène ici. */
+function feedCoChoisir(){ feedCo=null; feedLibTab='exercices'; feedLibOpen(); }
 function feedCoMin(items){
   const s=items.reduce((a,it)=>{ const ex=feedExById(it.id); return ex ? a+it.s*(feedSec(ex)+(getParamsExercice(ex).recup||30)) : a; },0);
   return items.length ? Math.max(1,Math.round(s/60)) : 0;
@@ -28318,26 +28331,16 @@ function feedCoAutoName(){
   if(ex.length && ex.every(feedMob)) return FT('Séance mobilité','Mobility session');
   return !ex.length ? FT('Ma séance','My session') : c===ex.length ? FT('Séance cardio','Cardio session') : c===0 ? FT('Séance renfo','Strength session') : FT('Cardio et renfo','Cardio and strength');
 }
-function feedCoPool(){
-  let l=getExercicesCompatibles();
-  if(feedCo.f==='fav') l=feedAllEx().filter(e=>feedPrefs.kept.includes(e.id) && !onbZoneHit(e).length);
-  else if(feedCo.f==='cardio') l=l.filter(e=>e.type==='Cardio');
-  else if(feedCo.f==='renfo') l=l.filter(e=>e.type==='Renforcement');
-  else if(feedCo.f==='mob') l=l.filter(feedMob);
-  l=l.filter(e=>feedLibMatch(feedExHay(e),feedCo.q));
-  return l.sort((a,b)=>(feedPrefs.kept.includes(b.id)?1:0)-(feedPrefs.kept.includes(a.id)?1:0) || feedNom(a.nom).localeCompare(feedNom(b.nom),'fr'));
-}
 function feedComposeRender(){
   const c=feedCo; if(!c) return;
   feedCoKeep();
   const head=document.getElementById('fcoHead'), body=document.getElementById('fcoBody'), foot=document.getElementById('fcoFoot');
-  document.getElementById('fcoTitle').textContent = c.step==='pick' ? FT('Composer une séance','Build a session') : FT('Ma séance','My session');
-  if(c.step==='pick'){
-    const f=[['tous',FT('Tous','All')],['fav',FT('Favoris','Favourites')],['cardio','Cardio'],['renfo',FT('Renfo','Strength')],['mob',FT('Mobilité','Mobility')]];
-    head.innerHTML='<button class="fco-fill" onclick="feedCoFill()">'+FEED_ICO.spark.replace('width="14" height="14"','width="18" height="18"')+'<span><b>'+FT('Remplir pour moi','Fill it for me')+'</b><small>'+FT('Selon ce qu’il te reste et tes favoris','From what is left and your favourites')+'</small></span></button>'
-      +'<input class="fco-q" type="search" id="fcoQ" placeholder="'+FT('Chercher un exercice','Search an exercise')+'" aria-label="'+FT('Chercher un exercice','Search an exercise')+'" value="'+c.q.replace(/"/g,'&quot;')+'" oninput="feedCo.q=this.value;feedCoList()">'
-      +'<div class="fco-chips">'+f.map(x=>'<button class="'+(c.f===x[0]?'on':'')+'" onclick="feedCo.f=\''+x[0]+'\';feedComposeRender()">'+x[1]+'</button>').join('')+'</div>';
-    feedCoList(); feedCoFoot();
+  document.getElementById('fcoTitle').textContent=FT('Ma séance','My session');
+  if(!c.items.length){
+    head.innerHTML=''; foot.innerHTML='';
+    body.innerHTML='<div class="fco-vide"><p>'+FT('Ta séance est vide.','Your session is empty.')+'</p>'
+      +'<button class="fco-go" onclick="feedCoChoisir()">'+FT('Choisir des exercices','Choose exercises')+'</button>'
+      +'<div class="fco-two"><button class="c" onclick="feedCoFill()">'+FEED_ICO.spark.replace('width="14" height="14"','width="17" height="17"')+FT('Remplir pour moi','Fill it for me')+'</button></div></div>';
   } else {
     head.innerHTML='<input class="fco-name" id="fcoName" aria-label="'+FT('Nom de la séance','Session name')+'" value="'+(c.named?c.nom:feedCoAutoName()).replace(/"/g,'&quot;')+'" oninput="feedCo.nom=this.value;feedCo.named=true;feedCoKeep()">'
       +'<div class="fco-sum"><span>'+c.items.length+' '+FT(c.items.length>1?'exercices':'exercice',c.items.length>1?'exercises':'exercise')+' · '+FT('environ ','about ')+feedCoMin(c.items)+' min</span><button onclick="feedCoClear()">'+FT('Tout retirer','Remove all')+'</button></div>';
@@ -28349,29 +28352,14 @@ function feedComposeRender(){
       +'<span class="stp"><button onclick="feedCoSeries('+i+',-1)" aria-label="'+FT('Une série de moins','One set less')+'">−</button><em>'+it.s+'</em><button onclick="feedCoSeries('+i+',1)" aria-label="'+FT('Une série de plus','One more set')+'">+</button></span></div></div>'
       +(ouvert?'<div class="fco-act"><button '+(i?'':'disabled')+' onclick="feedCoMove('+i+',-1)">↑ '+FT('Monter','Up')+'</button><button '+(i<n-1?'':'disabled')+' onclick="feedCoMove('+i+',1)">↓ '+FT('Descendre','Down')+'</button><button class="r" onclick="feedCoRemove('+i+')">'+FT('Retirer','Remove')+'</button></div>':'')
       +'</div>'; }).join('')
-      +'<div class="fco-two"><button onclick="feedCo.step=\'pick\';feedComposeRender()">+ '+FT('Ajouter','Add')+'</button>'
+      +'<div class="fco-two"><button onclick="feedCoChoisir()">+ '+FT('Ajouter','Add')+'</button>'
       +'<button class="c" onclick="'+(c.filled?'feedCoFill()':'feedCoComplete()')+'">'+FEED_ICO.spark.replace('width="14" height="14"','width="17" height="17"')+(c.filled?FT('Autre proposition','Another one'):FT('Compléter pour moi','Complete it'))+'</button></div>'
       +(feedPrefs.coGeste?'':'<div class="fco-hint">'+FT('Glisse pour retirer, maintiens ≡ pour déplacer','Swipe to remove, hold ≡ to move')+'</div>');
     feedCoGestes();
     foot.innerHTML='<button class="fco-go" onclick="feedCoStart()">'+FT('Lancer la séance','Start the session')+'</button><button class="fco-save" onclick="feedCoSave()">'+FT('Enregistrer pour plus tard','Save for later')+'</button>';
   }
 }
-function feedCoList(){
-  const l=feedCoPool(), sel=feedCo.items.map(i=>i.id);
-  document.getElementById('fcoBody').innerHTML = l.length ? l.map(ex=>'<button class="fco-row'+(sel.includes(ex.id)?' on':'')+'" onclick="feedCoToggle(\''+ex.id+'\')" aria-pressed="'+sel.includes(ex.id)+'"><span class="tx"><b>'+ex.nom+(feedPrefs.kept.includes(ex.id)?' <i class="hrt">'+FEED_HEART+'</i>':'')+'</b><small>'+feedNature(ex)+' · '+(ex.zones||[]).slice(0,2).join(', ')+' · '+feedGoLabel(ex)+'</small></span><span class="ck">'+(sel.includes(ex.id)?FEED_CHECK:'+')+'</span></button>').join('')
-    : '<div class="fco-empty">'+(feedCo.f==='fav' ? FT('Touche le cœur sur un exercice : tu le retrouves ici.','Tap the heart on an exercise: it will show up here.') : FT('Aucun exercice trouvé.','No exercise found.'))+'</div>';
-}
-function feedCoFoot(){
-  feedCoKeep();
-  const n=feedCo.items.length;
-  document.getElementById('fcoFoot').innerHTML='<button class="fco-go" '+(n?'':'disabled')+' onclick="feedCo.step=\'list\';feedComposeRender()">'+FT('Voir ma séance','See my session')+(n?' · '+n+' · ~'+feedCoMin(feedCo.items)+' min':'')+'</button>';
-}
-function feedCoToggle(id){
-  const i=feedCo.items.findIndex(x=>x.id===id);
-  if(i>=0) feedCo.items.splice(i,1); else feedCo.items.push({id, s:getParamsExercice(feedExById(id)).series||3});
-  feedCo.filled=false; feedCoList(); feedCoFoot();
-}
-function feedCoClear(){ const c=feedCo; c.items=[]; c.nom=''; c.named=false; c.filled=false; c.step=c.root='pick'; feedComposeRender(); }
+function feedCoClear(){ const c=feedCo; c.items=[]; c.nom=''; c.named=false; c.filled=false; feedComposeRender(); }
 function feedCoMove(i,d){ const a=feedCo.items, j=i+d; if(j<0||j>=a.length) return; const t=a[i]; a[i]=a[j]; a[j]=t; feedComposeRender(); }
 const FCO_GRIP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>';
 const FCO_TRASH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5"/></svg>';
@@ -28419,7 +28407,7 @@ function feedCoGestes(){
   });
 }
 function feedCoSeries(i,d){ const it=feedCo.items[i]; it.s=Math.max(1,Math.min(6,it.s+d)); feedComposeRender(); }
-function feedCoRemove(i){ feedCo.items.splice(i,1); if(!feedCo.items.length) feedCo.step='pick'; feedComposeRender(); }
+function feedCoRemove(i){ feedCo.items.splice(i,1); feedComposeRender(); }
 /* Ce qu'il manque aujourd'hui pour la durée choisie (5 à 15 min) ; 5 après une pause ; 10 de plus si c'est fait. Les
    favoris d'abord, cardio et renfo mêlés, le moins de changements de set-up possible. */
 function feedCoFill(){
@@ -28438,7 +28426,7 @@ function feedCoFill(){
     while(s>1 && feedCoMin(items.concat({id:ex.id,s}))>target+2) s--;
     items.push({id:ex.id, s, a:1}); prev=ex;
   }
-  feedCo.items=items; feedCo.step='list'; feedCo.filled=items.length>mine.length; feedComposeRender();
+  feedCo.items=items; feedCo.filled=items.length>mine.length; feedComposeRender();
   if(!feedCo.filled) toast(FT('Ta séance remplit déjà ton temps.','Your session already fills your time.'));
 }
 /* Sur « Ma séance » : tout ce qui est à l'écran est gardé, on ajoute seulement ce qui manque. */
@@ -30238,6 +30226,97 @@ function feedNavProgres(){
   selectVoice=function(i){ const r=choisir.apply(this,arguments); feedPrefs.voix=selectedVoiceURI; feedSave(); return r; };
   const vers=feedVersProgres;
   feedVersProgres=function(){ feedProgSub='donnees'; return vers.apply(this,arguments); };
+})();
+</script>
+<script id="feedReglages">
+/* ============================================================================================
+   LES RÉGLAGES, UNE SEULE FOIS (10 déc. 2026)
+   Matériel : un seul réglage (feedMat / feedMatSet, filtres d'Entraînement) ; le fil le suit et le rappelle.
+   « Ma barre » : le matériel posé (numéro, connexion, tuto). Profil d'entraînement : quatre réponses.
+   ============================================================================================ */
+/* Le rappel sur l'accueil : il ne règle rien, il mène aux filtres. */
+function feedMatRappel(){
+  const top=document.querySelector('#feed .ftop'); if(!top) return;
+  let b=document.getElementById('fmat');
+  if(!b){ b=document.createElement('button'); b.id='fmat'; b.className='fmat'; b.setAttribute('data-notranslate',''); b.onclick=feedMatOuvre; top.appendChild(b); }
+  const m=feedSolo() ? feedMat() : '';
+  b.style.display=m?'':'none';
+  b.textContent=(m==='rien' ? FT('Sans barre','No bar') : FT('Sans bande','No band'))+' ›';
+}
+function feedMatOuvre(){ openLibrary(); feedFiltreOuvre('mat'); }
+
+/* « Mon équipement » devient « Ma barre » : plus de case « Élastiques », qui doublait le réglage. */
+function feedMaBarre(){
+  const solo=feedSolo(), ecran=document.getElementById('mon_equipement'), carte=document.getElementById('equipElastiqueCard');
+  if(!ecran || !carte) return;
+  const freres=[...carte.parentElement.children], i=freres.indexOf(carte);
+  freres.slice(i-1).forEach(e=>{ e.style.display=solo?'none':''; });
+  const t=ecran.querySelector('.topnav-title'); if(t) t.textContent=solo ? FT('Ma barre','My bar') : FT('Mon équipement','My equipment');
+}
+function feedLigneBarre(){
+  const solo=feedSolo();
+  document.querySelectorAll('#profil [onclick="go(\'mon_equipement\')"] span:first-child').forEach(s=>{ s.textContent=solo ? FT('Ma barre','My bar') : FT('Mon équipement','My equipment'); });
+}
+
+/* ---------- Mon profil d'entraînement : objectif, minutes par jour, positions, habitude ---------- */
+const FEED_HAB=[['debute','Je débute','I’m just starting','Pas d’entraînement régulier jusqu’ici','No regular training so far'],
+  ['occasionnel','Je m’entraîne de temps en temps','I train now and then','Moins d’une séance par semaine','Less than one session a week'],
+  ['habitude','J’ai l’habitude de m’entraîner','I’m used to training','1 à 2 séances par semaine, depuis plusieurs mois','1 or 2 sessions a week, for several months'],
+  ['intensif','Je m’entraîne plusieurs fois par semaine','I train several times a week','3 séances ou plus, dont des séances intenses','3 sessions or more, some of them intense']];
+function feedProfilLignes(){
+  const list=document.getElementById('mpe_list'); if(!list) return;
+  list.querySelectorAll('[data-solo]').forEach(e=>e.remove());
+  const ligne=k=>list.querySelector('[onclick="editTrainingField(\''+k+'\')"]'), obj=ligne('objectif');
+  if(!feedSolo() || !obj) return;
+  ['grip','grip_ease','warmupPref','cooldownPref','freq','jours','duree','zones'].forEach(k=>{ const r=ligne(k); if(r) r.style.display='none'; });
+  const ajoute=(label,valeur,icone,fn,apres)=>{
+    const n=obj.cloneNode(true); n.dataset.solo='1'; n.setAttribute('data-notranslate',''); n.setAttribute('onclick',fn);
+    n.children[0].innerHTML='<svg class="ki"><use href="#'+icone+'"/></svg>';
+    n.children[1].children[0].textContent=label; n.children[1].children[1].textContent=valeur;
+    if(apres) apres.after(n); else list.appendChild(n);
+  };
+  const h=FEED_HAB.find(x=>x[0]===userProfileData.habitude);
+  ajoute(FT('Minutes par jour','Minutes a day'), feedJourCible()+' min', 'ki-timer', 'feedProfilMinutes()', obj);
+  ajoute(FT('Mon habitude','My habit'), h ? FT(h[1],h[2])+(userProfileData.reprise ? FT(' · je reprends',' · coming back') : '') : FT('Pas précisé','Not set'), 'ki-ob-pulse', 'feedProfilHabitude()');
+}
+function feedChoix(titre,rangs,pied){
+  const coche='<svg class="ki"><use href="#ki-check"/></svg>';
+  showModal('<div data-notranslate><div style="font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">'+titre+'</div>'
+    +rangs.map(r=>'<button class="fchx'+(r.on?' on':'')+'" aria-pressed="'+r.on+'" onclick="'+r.fn+'"><span><b>'+r.t+'</b>'+(r.s?'<small>'+r.s+'</small>':'')+'</span>'+(r.on?coche:'')+'</button>').join('')
+    +(pied||'')+'<button class="btn-ghost" style="width:100%;margin-top:2px;color:var(--gray2)" onclick="closeModal()">'+FT('Fermer','Close')+'</button></div>');
+}
+function feedProfilMinutes(){
+  feedChoix(FT('Minutes par jour','Minutes a day'), FEED_PAR_JOUR.map(t=>({t:t+' min', on:t===feedJourCible(), fn:'feedProfilMinutesSet('+t+')'})));
+}
+function feedProfilMinutesSet(t){ feedSetJour(t); closeModal(); renderTrainingProfile(); }
+function feedProfilHabitude(){
+  const h=userProfileData.habitude, sportif=h==='habitude'||h==='intensif';
+  feedChoix(FT('Mon habitude','My habit'), FEED_HAB.map(x=>({t:FT(x[1],x[2]), s:FT(x[3],x[4]), on:x[0]===h, fn:'feedProfilHabitudeSet(\''+x[0]+'\')'})),
+    sportif ? '<button class="fchx'+(userProfileData.reprise?' on':'')+'" aria-pressed="'+!!userProfileData.reprise+'" onclick="feedProfilReprise()"><span><b>'+FT('Je reprends après une pause','I’m coming back after a break')+'</b></span>'+(userProfileData.reprise?'<svg class="ki"><use href="#ki-check"/></svg>':'')+'</button>' : '');
+}
+function feedProfilGarde(){ onbStore(); feedQueue=[]; feedActiveIdx=0; feedSave(); renderTrainingProfile(); }
+function feedProfilHabitudeSet(k){
+  profile.habitude=userProfileData.habitude=k;
+  if(k!=='habitude' && k!=='intensif') profile.reprise=userProfileData.reprise=false;
+  closeModal(); feedProfilGarde();
+}
+function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfileData.reprise; closeModal(); feedProfilGarde(); }
+
+(function(){
+  // Ancien réglage « Mon matériel » des filtres : repris une fois, puis oublié.
+  if(feedPrefs.mat || feedPrefs.sansBarre) feedMatSet(feedPrefs.mat || 'rien'); else delete feedPrefs.mat;
+  const chips=feedRefreshChips;
+  feedRefreshChips=function(){ chips.apply(this,arguments); feedMatRappel(); };
+  const barre=renderEquipmentScreen;
+  renderEquipmentScreen=function(){ barre.apply(this,arguments); feedMaBarre(); };
+  const lignes=renderTrainingProfile;
+  renderTrainingProfile=function(){ lignes.apply(this,arguments); feedProfilLignes(); sweepTranslate(document.getElementById('mon_profil_entrainement'), currentLang); };   // la ligne redessinée repassait en anglais
+  const aller=go;
+  go=function(id){ const r=aller.apply(this,arguments); if(id==='profil') feedLigneBarre(); return r; };
+  // L'objectif changé depuis le profil n'était pas gardé d'une visite à l'autre.
+  const choisir=tpPick;
+  tpPick=function(k){ const r=choisir.apply(this,arguments); if(k==='objectif' && feedSolo()) feedProfilGarde(); return r; };
+  feedMatRappel();
 })();
 </script>
 
