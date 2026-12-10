@@ -1548,10 +1548,10 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 .pv-sec{padding:18px 2px 6px;font-size:13px;font-weight:800;color:var(--gray)}
 .pv-li,.pv-rec,.pv-jour,.pv-cran{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:58px;padding:10px 2px;background:none;border:0;border-bottom:1px solid var(--border);text-align:left;font-family:inherit;color:var(--white);cursor:pointer}
 .pv-li .n{flex:1;min-width:0;font-size:16px;font-weight:700}.pv-li em{font-style:normal;font-size:13px;font-weight:800}.pv-li b{width:30px;text-align:right;font-size:19px}
-.pv-li i,.pv-jour i,.pv-cran i{font-style:normal;color:var(--gray);font-size:19px}
+.pv-li i,.pv-rec i,.pv-jour i,.pv-cran i{font-style:normal;color:var(--gray);font-size:19px}
 .pv-rec .n{flex:1;min-width:0}.pv-rec .n b{display:block;font-size:16.5px;font-weight:800}.pv-rec .n small{font-size:12.5px;font-weight:700;color:var(--gray)}
 .pv-rec .n em{font-style:normal;font-size:11px;font-weight:800;color:var(--bg);background:var(--brand-fixed);border-radius:8px;padding:2px 7px;margin-left:7px;vertical-align:2px}
-.pv-rec .v{flex:none;font-size:17px;white-space:nowrap}
+.pv-rec .v{flex:none;font-size:17px;white-space:nowrap;text-align:right}.pv-rec .v small{display:block;font-size:12.5px;font-weight:700;color:var(--gray)}
 .pv-cran{display:block;padding:16px 2px}.pv-cran .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pv-cran .h b{font-size:17px}.pv-cran .h>span{font-size:15px;font-weight:700;white-space:nowrap}
 .pv-cran .c{display:flex;gap:5px;margin-top:11px}.pv-cran u{flex:1;height:11px;border-radius:5px;background:rgba(237,239,242,.12);text-decoration:none}.pv-cran u.a{background:rgba(var(--brand-fixed-rgb),.4)}.pv-cran u.b{background:var(--brand-fixed)}
 .pv-hsem{display:flex;justify-content:space-between;width:100%;box-sizing:border-box;padding:16px 2px 8px;background:none;border:0;border-bottom:1px solid var(--border);font-family:inherit;font-size:13px;font-weight:800;color:var(--gray);text-align:left}
@@ -2233,7 +2233,7 @@ button.pv-hsem{cursor:pointer}
 <!-- ÉCRAN 2 : Vidéo + choix barre -->
 <div class="screen" id="screen2">
   <div class="splash-video-fallback"></div>
-  <video class="splash-video" src="onboarding.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <video class="splash-video" src="onboarding-720.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <div class="splash-overlay"></div>
   <!-- Logo + slogan -->
   <div style="position:relative;z-index:3;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:14vh 28px 0;">
@@ -2262,7 +2262,7 @@ button.pv-hsem{cursor:pointer}
 <!-- ÉCRAN 3 : Intro onboarding -->
 <div class="screen" id="ob_intro">
   <div class="splash-video-fallback"></div>
-  <video class="splash-video" id="obIntroVideo" muted loop playsinline preload="none" data-src="onboarding2.mp4"></video>
+  <video class="splash-video" id="obIntroVideo" muted loop playsinline preload="none" data-src="onboarding2-720.mp4"></video>
   <div class="splash-overlay"></div>
   <div style="position:relative;z-index:3;padding:52px 20px 0;flex-shrink:0;"><button class="btn-back" onclick="back()"><svg class="ki"><use href="#ki-back"/></svg></button></div>
   <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:24px 28px 0;">
@@ -17816,9 +17816,9 @@ function nextIfOb1(){
 // Démo/prise en main de la barre (P1) — 3 étapes réellement navigables (tap sur la vidéo ou le
 // bouton), pas juste des dots décoratifs figés sur l'étape 1.
 const OB_DEMO_STEPS = [
-  { title: 'Choose your session', sub: 'Pick what you\'re training today, right from the app', video: 'ob_demo_step1.mp4' },
-  { title: 'Clip your phone onto the bar', sub: 'It becomes your screen and sensor for the session', video: 'ob_demo_step2.mp4' },
-  { title: 'Get in position and go', sub: 'Bar in hand, an elastic band, or just in front of it — standing, seated, or however works for you', video: 'ob_demo_step3.mp4' }
+  { title: 'Choose your session', sub: 'Pick what you\'re training today, right from the app', video: 'ob_demo_step1-720.mp4' },
+  { title: 'Clip your phone onto the bar', sub: 'It becomes your screen and sensor for the session', video: 'ob_demo_step2-720.mp4' },
+  { title: 'Get in position and go', sub: 'Bar in hand, an elastic band, or just in front of it — standing, seated, or however works for you', video: 'ob_demo_step3-720.mp4' }
 ];
 let obDemoStepIdx = 0;
 function renderObDemoStep(){
@@ -30274,7 +30274,7 @@ function feedRecHtml(){
   const neuf=feedDayStart(6);
   return [[FT('Force','Strength'), r=>r.e.type!=='Cardio'],['Cardio', r=>r.e.type==='Cardio']].map(g=>{
     const R=L.filter(g[1]).sort((a,b)=>b.best.ts-a.best.ts); if(!R.length) return '';
-    return '<div class="pv-sec">'+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')"><span class="n"><b>'+feedNom(r.e.nom)+(r.L.length>1 && r.best.ts>=neuf?' <em>'+FT('Nouveau','New')+'</em>':'')+'</b><small>'+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+FT('cran ','notch ')+r.best.lv+' · '+r.best.pct+' %</b></button>').join('');
+    return '<div class="pv-sec">'+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')"><span class="n"><b>'+feedNom(r.e.nom)+(r.L.length>1 && r.best.ts>=neuf?' <em>'+FT('Nouveau','New')+'</em>':'')+'</b><small>'+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+FT('cran ','notch ')+r.best.lv+'<small>'+FT('tenu à ','held at ')+r.best.pct+' %</small></b><i>›</i></button>').join('');
   }).join('');
 }
 
@@ -30725,6 +30725,11 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 })();
 </script>
 
+<script id="feedVideosStop">
+(function(){ const stop=()=>document.querySelectorAll('#screen2 video, #ob_intro video, #ob_vision video, #ob_demo video').forEach(v=>{ const sc=v.closest('.screen'); if(sc && !sc.classList.contains('active') && !v.paused) v.pause(); });
+let t=0; const o=new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(stop,500); });
+document.querySelectorAll('.screen').forEach(s=>o.observe(s,{attributes:true,attributeFilter:['class']})); })();
+</script>
 <script id="feedEntry">
 if(/[?&]onboarding(=|&|$)/.test(location.search)) window.addEventListener('load',()=>{ let n=0; const t=setInterval(()=>{ const a=document.querySelector('.screen.active'); if((a&&a.id==='screen2')||++n>40){ clearInterval(t); currentRole='user'; userParcours='A'; obExpress=false; majOb1Express(); go('ob_intro'); } },200); });
 if(/[?&]feed(=|&|$)/.test(location.search)) window.addEventListener('load',()=>{ let n=0; const t=setInterval(()=>{ const a=document.querySelector('.screen.active'); if((a&&a.id==='screen2')||++n>40){ clearInterval(t); try{ currentRole='user'; go('home'); }catch(e){ console.error(e); } } },200); });
