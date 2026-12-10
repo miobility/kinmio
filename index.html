@@ -2149,6 +2149,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
     <div style="text-align:center;margin-bottom:8px;">
       <button class="btn-ghost" style="color:var(--gray);font-size:13px;text-decoration:underline;" onclick="userParcours='B';go('ob_intro')">I'm discovering kinmio</button>
     </div>
+    <div style="text-align:center;font-size:11px;color:rgba(255,255,255,.6);line-height:1.5;margin-bottom:6px;">By continuing you accept our Terms<br>and Privacy Policy</div>
     <div style="text-align:center;">
       <button onclick="showLang()" id="langBtn" style="background:none;border:none;color:var(--gray);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:10px 4px;"><svg class="ki" style="width:15px;height:15px;"></svg><span>English</span></button>
     </div>
@@ -28313,7 +28314,9 @@ function feedSetupOpen(ex, prev){
   clearInterval(feedSetupT); window._feedPendingEx=ex;
   const gap=Date.now()-feedLastLive.ts, same=gap<15*60e3 && (feedSameSetup(prev,ex) || (prev&&prev.id===ex.id));
   // Bande à poser : on ouvre sur « Installation » ; sinon sur « Le geste ».
-  feedSetupState={ex, same, vid:(!same && ex.equipement==='Barre avec élastique') ? 'inst' : 'geste'};
+  // La toute première fiche s'ouvre aussi sur « Installation » : elle remplace le tutoriel d'inscription.
+  const premiere=feedPrefs.instVu===false; if(premiere){ feedPrefs.instVu=true; feedSave(); }
+  feedSetupState={ex, same, vid:(premiere || (!same && ex.equipement==='Barre avec élastique')) ? 'inst' : 'geste'};
   document.getElementById('fsTitle').textContent=ex.nom;
   feedSetupVideo(); feedSetupTxt(); feedSetupDur(); feedVoiceRender();
   const sc=document.getElementById('fsScroll'); if(sc) sc.scrollTop=0;
@@ -29081,8 +29084,11 @@ window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} feedC
 <script id="onbScript">
 /* ============================================================================================
    ONBOARDING (7 déc. 2026) — validé question par question. Personne seule uniquement : le parcours
-   centre (centreMode) garde ses écrans. 5 questions : objectif, positions, habitude, zone, temps par
-   semaine ; puis « À propos de toi » (âge, poids, sexe — PAS la taille) et le récapitulatif.
+   centre (centreMode) garde ses écrans. Questions : objectif, positions, habitude, zone, temps par
+   semaine, la barre (découverte seulement) ; puis « À propos de toi » (âge, poids, sexe — PAS la
+   taille), et le feed. Inscription raccourcie (10 déc. 2026) : plus d'intro, de récapitulatif,
+   d'arguments ni de tutoriel (la fiche s'ouvre sur « Installation ») ; la santé, les rappels et le
+   compte viennent après le premier exercice.
    Et ce que chaque réponse change dans le feed :
      objectif  → dosage cardio / renfo (oriente, ne bloque pas)
      positions → toutes les cochées comptent, 3 exercices dans la même avant d'en changer
@@ -29224,7 +29230,8 @@ function onbAddPosition(p){
 /* ---------- Réponses : synchronisation et mémoire ---------- */
 function onbStore(){
   feedPrefs.onb={ positions:userProfileData.positions||null, objectifs:userProfileData.objectifs||[], habitude:userProfileData.habitude||null, reprise:!!userProfileData.reprise,
-    zones:userProfileData.zones_eviter||[], zonesUI:profile.zones||[], niveau:userProfileData.niveau, naissance:userProfileData.dateNaissance||'' };
+    zones:userProfileData.zones_eviter||[], zonesUI:profile.zones||[], niveau:userProfileData.niveau, naissance:userProfileData.dateNaissance||'',
+    barre:typeof profile.barre==='boolean' ? profile.barre : null };
   feedSave();
 }
 const onbSyncBase=syncUserProfileDataFromOnboarding;
@@ -29247,6 +29254,7 @@ function onbRestore(){
   userProfileData.zones_eviter=(o.zones||[]).slice(); profile.zones=(o.zonesUI||[]).slice();
   if(o.niveau){ userProfileData.niveau=o.niveau; userNiveau = o.niveau==='Avancé'?4 : o.niveau==='Intermédiaire'?3 : 2; }
   userProfileData.dateNaissance=o.naissance||'';
+  if(feedPrefs.equip) userProfileData.equipement=Object.assign({},feedPrefs.equip);
 }
 /* Rouvrir le lien : « J'ai déjà un compte » mène au fil, « Je découvre kinmio » relance les questions,
    déjà remplies avec les réponses gardées (une zone à ménager ne se perd pas en repassant). */
@@ -29267,6 +29275,7 @@ function onbPrefill(){
   mark('zone_opts', z.length ? z : ['none']);
   obObjectifsChoisis=(feedPrefs.onb.objectifs||[]).slice(0,1);
   profile.semaine=+Object.keys(ONB_SEMAINE).find(w=>ONB_SEMAINE[w]===feedPrefs.goal3) || feedPrefs.semaine || null;
+  profile.barre=typeof feedPrefs.onb.barre==='boolean' ? feedPrefs.onb.barre : null;
   const an=+String(userProfileData.dateNaissance||'').split('/')[2]; if(an) profile.age=String(new Date().getFullYear()-an);
   const pr=feedPrefs.profil||{}; if(pr.poids) profile.poids=String(pr.poids); profile.sexe=pr.sexe||'';
 }
@@ -29288,7 +29297,24 @@ function onbReturn(){ window._onbEdit=false; back(); }
 function onbNext(id){ if(window._onbEdit) return onbReturn(); go(id); }
 function onbEdit(id){ window._onbEdit=true; go(id); }
 function onbAfterZone(){ if(window._onbEdit) return onbReturn(); if(onbNew()) go('ob_temps'); else { renderObDaysChips(); go('ob7'); } }
-function onbAfterAbout(){ go('ob_projection'); }
+function onbAfterTemps(){ onbNext(userParcours==='B' ? 'ob_barre' : 'ob_about'); }
+function onbAfterAbout(){ if(window._onbEdit) return onbReturn(); if(onbNew()) goAfterSummary(); else go('ob_projection'); }
+
+/* ---------- Écran « la barre » : découverte seulement, tout le monde ne l'a pas encore ---------- */
+function onbBarreRender(){
+  const el=document.getElementById('obBarreBody'); if(!el) return;
+  const cur=profile.barre, check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  const opt=(v,ic,l,d)=>'<div class="ob-opt'+(cur===v?' sel':'')+'" onclick="onbPickBarre('+v+')"><div class="ob-icon"><svg class="ki"><use href="#'+ic+'"/></svg></div>'
+    +'<div style="flex:1"><div class="ob-label">'+l+'</div><div class="ob-desc">'+d+'</div></div><div class="ob-check">'+(cur===v?check:'')+'</div></div>';
+  el.innerHTML='<h2 class="gap8">'+FT('As-tu la barre kinmio ?','Do you have the kinmio bar?')+'</h2>'
+    +'<p class="sub gap20">'+FT('Elle change les exercices qu’on te propose.','It changes the exercises we offer you.')+'</p>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">'
+    +opt(true,'ki-ob-dumbbell',FT('Oui, je l’ai','Yes, I have it'),FT('Tous les exercices, avec la barre et les bandes','Every exercise, with the bar and bands'))
+    +opt(false,'ki-ob-clock',FT('Pas encore','Not yet'),FT('Les exercices sans matériel pour commencer','No-equipment exercises to start with'))
+    +'</div>';
+  const b=document.getElementById('obBarreNext'); b.textContent=FT('Continuer →','Continue →'); b.disabled=cur!==true && cur!==false;
+}
+function onbPickBarre(v){ profile.barre=v; onbBarreRender(); }
 const onbOb1Base=nextIfOb1;
 nextIfOb1=function(){ if(window._onbEdit && posSelections.size) return onbReturn(); return onbOb1Base(); };
 
@@ -29317,7 +29343,7 @@ function onbAboutRender(){
     +'<label class="onb-lab" for="obPoids">'+FT('Ton poids','Your weight')+opt+'</label><div class="onb-field"><input id="obPoids" inputmode="numeric" maxlength="3" autocomplete="off" value="'+(profile.poids||'')+'" oninput="onbAboutSet(\'poids\',this)"><em>kg</em></div>'
     +'<div class="onb-lab">'+FT('Ton sexe','Your sex')+opt+'</div><div class="onb-sexe">'
     +[['F',FT('Femme','Woman')],['H',FT('Homme','Man')],['',FT('Je ne réponds pas','Prefer not to say')]].map(o=>'<button class="'+(profile.sexe===o[0]?'on':'')+'" onclick="onbAboutSexe(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
-  const b=document.getElementById('obAboutNext'); b.textContent=FT('Continuer →','Continue →'); b.disabled=!onbAgeOk();
+  const b=document.getElementById('obAboutNext'); b.textContent=onbNew() ? FT('Voir mon fil →','See my feed →') : FT('Continuer →','Continue →'); b.disabled=!onbAgeOk();
 }
 function onbAboutSet(k,input){ input.value=input.value.replace(/\D/g,''); profile[k]=input.value; document.getElementById('obAboutNext').disabled=!onbAgeOk(); }
 function onbAboutSexe(s){ profile.sexe=s; onbAboutRender(); }
@@ -29345,14 +29371,14 @@ function onbRecapRender(){
 }
 
 /* ---------- Écrans : ajout et mise à niveau ---------- */
-const ONB_NUM={ob_objectif:1, ob1:2, ob_habitude:3, ob6:4, ob_temps:5};
+const ONB_NUM={ob_objectif:1, ob1:2, ob_habitude:3, ob6:4, ob_temps:5, ob_barre:6};
 function onbDecorate(id){
   const scr=document.getElementById(id); if(!scr) return;
   const n=ONB_NUM[id];
   if(n){
-    const lab=id==='ob_temps' ? document.getElementById('obTempsNum') : [...scr.querySelectorAll('div')].find(d=>!d.children.length && /^Question \d/.test(d.textContent.trim()));
+    const lab=(id==='ob_temps'||id==='ob_barre') ? scr.querySelector('.onb-num') : [...scr.querySelectorAll('div')].find(d=>!d.children.length && /^Question \d/.test(d.textContent.trim()));
     if(lab){
-      const total=onbNew()?5:7;
+      const total=onbNew() ? (userParcours==='B'?6:5) : 7;
       lab.textContent=FT('Question '+n+' sur '+total,'Question '+n+' of '+total);
       const bar=lab.nextElementSibling && lab.nextElementSibling.firstElementChild;
       if(bar) bar.style.width=Math.round(n/total*100)+'%';
@@ -29363,8 +29389,10 @@ function onbDecorate(id){
     renderObHabitude();
   }
   if(id==='ob_temps') onbTempsRender();
+  if(id==='ob_barre') onbBarreRender();
   if(id==='ob_about') onbAboutRender();
   if(id==='ob_projection') onbRecapRender();
+  if(id==='ob_consent') onbConsentDecor(scr);
   if(id==='ob_consent' && onbNew()){
     const t=document.querySelector('#obSummaryNotifBanner > div');
     if(t) t.textContent=FT('Active les rappels : on te fait signe avant la fin de tes 3 jours','Turn on reminders: we nudge you before your 3 days end');
@@ -29387,12 +29415,13 @@ renderOb6Echo=function(){
 };
 (function(){
   const head=(num,w)=>'<div class="topnav"><button class="btn-back" onclick="back()"><svg class="ki"><use href="#ki-back"/></svg></button><div class="topnav-r"></div></div>'
-    +'<div style="padding:2px 20px 10px;flex-shrink:0;"><div'+(num?' id="obTempsNum"':'')+' style="font-size:12px;color:var(--gray);font-weight:600;"></div>'
+    +'<div style="padding:2px 20px 10px;flex-shrink:0;"><div'+(num?' class="onb-num"':'')+' style="font-size:12px;color:var(--gray);font-weight:600;"></div>'
     +'<div style="height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:8px;"><div style="height:100%;width:'+w+'%;background:var(--brand-fixed);border-radius:2px;"></div></div></div>';
   const foot=(id,click)=>'<div style="padding:12px 20px calc(24px + env(safe-area-inset-bottom));flex-shrink:0;background:var(--bg);"><button class="btn btn-brand-fixed" id="'+id+'" onclick="'+click+'"></button></div>';
   const ref=document.getElementById('ob_projection');
   const mk=(id,html)=>{ const d=document.createElement('div'); d.className='screen ob-light'; d.id=id; d.setAttribute('data-notranslate',''); d.innerHTML=html; ref.parentElement.insertBefore(d,ref); return d; };
-  mk('ob_temps', head(true,100)+'<div class="scroll px pt pb" id="obTempsBody"></div>'+foot('obTempsNext',"onbNext('ob_about')")).style.setProperty('--ob-x','40%');
+  mk('ob_temps', head(true,100)+'<div class="scroll px pt pb" id="obTempsBody"></div>'+foot('obTempsNext','onbAfterTemps()')).style.setProperty('--ob-x','40%');
+  mk('ob_barre', head(true,100)+'<div class="scroll px pt pb" id="obBarreBody"></div>'+foot('obBarreNext',"onbNext('ob_about')")).style.setProperty('--ob-x','42%');
   mk('ob_about', head(false,100)+'<div class="scroll px pt pb" id="obAboutBody"></div>'+foot('obAboutNext','onbAfterAbout()')).style.setProperty('--ob-x','44%');
   const box=document.createElement('div'); box.className='scroll px pt pb'; box.id='obRecap'; box.setAttribute('data-notranslate',''); box.style.display='none';
   ref.querySelector('.scroll').after(box);
@@ -29411,7 +29440,13 @@ renderTrainingProfile=function(){
   if(feedSolo()) ['freq','jours','duree'].forEach(k=>{ const r=document.querySelector('#mpe_list [onclick="editTrainingField(\''+k+'\')"]'); if(r) r.style.display='none'; });
 };
 const onbGoBase=go;
-go=function(id){ const r=onbGoBase.apply(this,arguments); if(/^ob/.test(id)) setTimeout(()=>onbDecorate(id),80); return r; };
+go=function(id){
+  if(id==='ob_intro' && window.FEED_ON){ centreMode=false; obExpress=false; majOb1Express(); return go('ob_objectif'); }   // plus d'écran d'intro
+  const r=onbGoBase.apply(this,arguments);
+  if(/^ob/.test(id)) setTimeout(()=>onbDecorate(id),80);
+  if(id==='signup_decouverte') setTimeout(onbCompteDecor,80);
+  return r;
+};
 const onbBackBase=back;
 back=function(){ onbBackBase(); const id=hist[hist.length-1]; if(/^ob/.test(id)){ if(id==='ob_projection') window._onbEdit=false; setTimeout(()=>onbDecorate(id),80); } };
 
@@ -29428,10 +29463,92 @@ goAfterSummary=function(){
     userProfileData.dateNaissance = onbAgeOk() ? '01/01/'+(new Date().getFullYear()-(+profile.age)) : '';
     if(!obObjectifsChoisis.length) userProfileData.objectifs=[];
     userProfileData.positions=null; userProfileData.habitude=null; userProfileData.reprise=false;
+    const bar=userParcours!=='B' || profile.barre!==false;
+    userProfileData.equipement={bar, elastique:bar}; feedPrefs.equip={bar, elastique:bar};
+    feedPrefs.instVu=false;   // la première fiche s'ouvre sur « Installation »
+    feedPrefs.aFaire={sante:true, compte:userParcours==='B' && !userFirstName, tard:null};
     feedPlaylist=null; feedSave();
   }
   onbAfterBase();
 };
+/* ---------- Après le premier exercice : santé et rappels, puis le compte ----------
+   « Plus tard » est permis une fois ; à la visite suivante, le compte est demandé sans échappatoire. */
+const ONB_VISITE=Date.now();
+function onbSuiteDue(){
+  const a=feedPrefs.aFaire; if(!a || !feedSolo()) return null;
+  if(a.sante) return 'ob_consent';
+  if(a.compte && a.tard!==ONB_VISITE) return 'signup_decouverte';
+  return null;
+}
+const onbBilanBase=feedBilanClose;
+feedBilanClose=function(){
+  const next=window._feedBilanLive && onbSuiteDue();
+  if(!next) return onbBilanBase();
+  window._feedBilanLive=false; feedRunSession=null; feedLight=0; feedLastLive={ts:0,hr:feedLastLive.hr};
+  setTimeout(feedRefreshChips,200);
+  window._onbSuite=true; go(next);
+};
+function onbConsentDecor(scr){
+  const suite=!!window._onbSuite, cta=document.getElementById('obConsentCta');
+  const retour=scr.querySelector('.btn-back'), sur=scr.querySelector('.eyebrow');
+  if(retour) retour.style.visibility=suite?'hidden':'';
+  if(sur) sur.style.display=suite?'none':'';
+  const h2=scr.querySelector('h2'); if(h2) h2.textContent=h2.textContent.replace(/ \?$/,'\u00a0?');   // le « ? » ne passe pas seul à la ligne
+  if(!cta) return;
+  if(!cta.dataset.base) cta.dataset.base=cta.textContent;
+  cta.textContent=!suite ? cta.dataset.base : (feedPrefs.aFaire||{}).compte ? FT('Créer mon compte →','Create my account →') : FT('Continuer →','Continue →');
+}
+function onbCompteDecor(){
+  const scr=document.getElementById('signup_decouverte'); if(!scr || !window._onbSuite) return;
+  const oblige=!!(feedPrefs.aFaire||{}).tard, b=feedPrefs.lastBilan||{};
+  const pct=b.sets ? feedScorePct(b.sets) : null, nom=b.nom || (b.sets && b.sets.length===1 && b.sets[0].nom) || '';
+  const dit=(sel,t)=>{ const e=scr.querySelector(sel); if(e){ e.setAttribute('data-notranslate',''); e.textContent=t; } };
+  dit('.eyebrow', nom ? feedNom(nom)+(pct!=null ? ' · '+pct+FT(' % au-dessus du seuil','% above threshold') : '') : FT('Essai gratuit','Free trial'));
+  dit('h2', oblige ? FT('Garde tes résultats','Keep your results') : FT('Garde ton premier résultat','Keep your first result'));
+  dit('p.sub', FT('Crée ton compte. 7 jours gratuits, sans engagement.','Create your account. 7 days free, no commitment.'));
+  scr.querySelector('.btn-back').style.visibility=oblige?'hidden':'';
+  let t=document.getElementById('onbTard');
+  if(!t){ t=document.createElement('button'); t.id='onbTard'; t.className='btn-ghost'; t.setAttribute('data-notranslate',''); t.style.cssText='display:block;width:100%;color:var(--gray2);font-weight:600;font-size:14px;margin-top:6px;'; t.onclick=onbCompteTard; document.getElementById('signupCta').after(t); }
+  t.textContent=FT('Plus tard','Later'); t.style.display=oblige?'none':'block';
+}
+function onbCompteTard(){ feedPrefs.aFaire.tard=ONB_VISITE; feedSave(); window._onbSuite=false; go('home'); }
+const onbConsentBase=finishConsent;
+finishConsent=function(){
+  if(!window._onbSuite) return onbConsentBase();
+  feedPrefs.aFaire.sante=false; feedSave();
+  if(feedPrefs.aFaire.compte) return go('signup_decouverte');
+  window._onbSuite=false; go('home');
+};
+const onbSignupBase=finishSignupDecouverte;
+finishSignupDecouverte=function(){
+  if(!window._onbSuite) return onbSignupBase();
+  const v=id=>((document.getElementById(id)||{}).value||'').trim();
+  if(!userFirstName) userFirstName=v('signupPrenom');
+  if(!userEmail) userEmail=v('signupEmailNew');
+  feedPrefs.aFaire.compte=false; feedSave(); window._onbSuite=false;
+  showSuccessOverlay('','Account created',null,1200);
+  setTimeout(()=>go('home'),1200);
+};
+const onbEquipBase=toggleEquipOwned;   // « Mon équipement » : la barre arrive, le fil suit
+toggleEquipOwned=function(k){
+  onbEquipBase(k);
+  const own=userProfileData.equipement;
+  if(k==='bar' && own.bar && !own.elastique){ own.elastique=true; renderEquipmentScreen(); }   // les élastiques sont livrés avec la barre
+  feedPrefs.equip=Object.assign({},own); feedQueue=[]; feedActiveIdx=0; feedSave();
+};
+const onbEquipRender=renderEquipmentScreen;   // pas de numéro de série pour une barre qu'on n'a pas
+renderEquipmentScreen=function(){
+  onbEquipRender();
+  sweepTranslate(document.getElementById('mon_equipement'), currentLang);   // les états réécrits au toucher restaient en anglais
+  const serie=document.querySelector('#equipBarCard > div:nth-child(2) > div:nth-child(2)');
+  if(!serie) return;
+  const own=userProfileData.equipement.bar;
+  serie.style.display=own?'':'none';
+  const t=document.getElementById('equipBarStatusTxt');
+  if(!own && t){ t.setAttribute('data-notranslate',''); t.textContent=FT('Pas encore reçue ? Touche ici quand elle arrive.','Not here yet? Tap when it arrives.'); }
+  if(own && t && t.firstElementChild) t.firstElementChild.textContent=FT('Barre connectée','Bar connected');
+};
+
 onbRestore();
 onbReprendre();
 </script>
