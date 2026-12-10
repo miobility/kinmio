@@ -1128,11 +1128,19 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #feedLib .flib-chips::-webkit-scrollbar{display:none}
 #feedLib .flib-chips button{flex:none;display:flex;align-items:center;gap:4px;white-space:nowrap;height:34px;padding:0 8px;border-radius:17px;background:var(--bg2);border:1px solid var(--border);color:var(--white);font-size:13px;font-weight:600;cursor:pointer}
 #feedLib .flib-chips button.on{background:var(--orange);color:var(--ink-on-accent);border-color:var(--orange)}
-.flib-opt-t{font-family:var(--font-head);font-size:19px;font-weight:800;color:var(--white);margin-bottom:6px}
-.flib-opt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;background:none;border:0;border-top:1px solid var(--border);color:var(--white);font:600 15px inherit;font-family:inherit;text-align:left;cursor:pointer;padding:0 2px}
-.flib-opt-t+.flib-opt{border-top:0}
-.flib-opt.on{color:var(--orange)}
-.flib-opt i{font-style:normal}
+#flibSheet{position:absolute;inset:0;z-index:290;display:flex;align-items:flex-end;background:rgba(0,0,0,.62);font-family:Inter,sans-serif}
+#flibSheet .fs-p{width:100%;max-height:94%;display:flex;flex-direction:column;background:var(--bg2);border-radius:24px 24px 0 0;color:var(--white);padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#flibSheet .fs-h{display:flex;align-items:center;gap:12px;flex:none}
+#flibSheet .fs-h b{flex:1;font-family:var(--font-head);font-size:20px;font-weight:800}
+#flibSheet .fs-h button{background:none;border:0;min-height:36px;padding:0 4px;color:var(--orange);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#flibSheet .fs-h button.x{color:var(--gray);font-size:25px;font-weight:400;line-height:1;width:32px}
+#flibSheet .fs-b{overflow-y:auto;min-height:0;scrollbar-width:none;padding-top:2px}
+#flibSheet .fs-l{font-size:13px;font-weight:700;color:var(--gray2);margin:12px 0 7px}
+#flibSheet .fs-c{display:flex;flex-wrap:wrap;gap:7px}
+#flibSheet .fs-c button{height:36px;padding:0 13px;border-radius:18px;background:none;border:1px solid var(--border);color:var(--white);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#flibSheet .fs-c button.on{background:var(--orange);border-color:var(--orange);color:var(--ink-on-accent)}
+#flibSheet .fs-c button:disabled{opacity:.3;cursor:default}
+#flibSheet .fs-f{flex:none;margin-top:16px;height:50px;border:0;border-radius:25px;background:var(--orange);color:var(--ink-on-accent);font-family:inherit;font-size:15.5px;font-weight:800;cursor:pointer}
 #feedLib .flib-body{flex:1;min-height:0;overflow-y:auto;padding:6px 0 24px;-webkit-overflow-scrolling:touch;display:block}
 #feedLib .flib-sh{padding:18px 0 0 20px}
 #feedLib .flib-sh .t{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:18px;letter-spacing:-.2px;margin-bottom:12px;color:var(--white)}
@@ -27072,65 +27080,132 @@ function feedKeptSess(){ feedPrefs.keptSess=feedPrefs.keptSess||[]; return feedP
 function feedLibOpen(){ go('feedLib'); renderLibBnav(); feedLibRender(); }
 function feedLibSearch(v){ feedLibQ=v; feedLibRender(); }
 function feedLibClear(){ const i=document.getElementById('flibQ'); if(i){ i.value=''; i.focus(); } feedLibQ=''; feedLibRender(); }
-function feedLibSetTab(t){ feedLibTab=t; feedLibRender(); const b=document.getElementById('flibBody'); if(b) b.scrollTop=0; }
+function feedLibSetTab(t){ feedFiltreFerme(); feedLibTab=t; feedLibRender(); const b=document.getElementById('flibBody'); if(b) b.scrollTop=0; }
 /* ---------- Les filtres (10 déc. 2026) : ce qu'on veut aujourd'hui se trouve ici, et seulement ici.
-   Ils se combinent. « Sans barre » reste coché tant qu'on ne le décoche pas (un week-end) ; les autres
-   repartent à zéro à la prochaine ouverture de l'app. */
-let feedLibF={duree:0, intensite:'', zone:'', pos:''};
-const FEED_FILTRES={
-  duree:{t:['Durée','Length'], o:[[5,'5 min','5 min'],[10,'10 min','10 min'],[15,'15 min','15 min'],[30,'30 min','30 min']]},
-  intensite:{t:['Intensité','Intensity'], o:[['leger','Léger','Light'],['intense','Intense','Intense']]},
-  zone:{t:['Zone','Area'], o:[['corps','Tout le corps','Full body'],['bras','Bras et épaules','Arms and shoulders'],['pecs','Pectoraux','Chest'],['dos','Dos','Back'],['abdos','Abdos','Abs'],['jambes','Jambes','Legs']]},
-  pos:{t:['Position','Position'], o:[['Debout','Debout','Standing'],['Assis','Assis','Seated'],['Allongé','Au sol','On the floor']]}
-};
-const FEED_ZONE_G={bras:['Épaules','Deltoïdes','Deltoïdes avant','Bras','Biceps','Triceps','Avant-bras'], pecs:['Pectoraux'],
-  dos:['Dos','Rhomboïdes','Grands dorsaux','Trapèzes','Lombaires'], abdos:['Abdos','Obliques'], jambes:['Jambes','Fessiers','Quadriceps','Ischio-jambiers','Adducteurs'], corps:['Corps entier']};
+   Une feuille à choix multiples ; ce qui ne donnerait rien est grisé ; chaque filtre actif se retire d'un toucher.
+   Le matériel reste retenu (un week-end sans barre), le reste repart à zéro à la prochaine ouverture. */
+const FEED_MUSCLES={epaules:['Épaules','Deltoïdes','Deltoïdes avant'], bras:['Bras','Biceps','Triceps','Avant-bras'], pecs:['Pectoraux'],
+  dos:['Dos','Rhomboïdes','Grands dorsaux','Trapèzes','Lombaires'], abdos:['Abdos','Obliques'], jambes:['Jambes','Fessiers','Quadriceps','Ischio-jambiers','Adducteurs']};
+/* k = clé, m = plusieurs choix, o = [valeur, français, anglais, libellé du filtre actif s'il diffère] */
+const FEED_FILTRES=[
+  {k:'dur', t:['Durée','Length'], m:1, o:[['5','5 min','5 min'],['10','10 min','10 min'],['15','15 min','15 min'],['30','30 min','30 min']]},
+  {k:'type', t:['Séance','Session'], o:[['full','Full body','Full body'],['cible','Ciblée','Targeted']]},
+  {k:'mu', t:['Muscles','Muscles'], m:1, o:[['epaules','Épaules','Shoulders'],['bras','Bras','Arms'],['pecs','Pectoraux','Chest'],['dos','Dos','Back'],['abdos','Abdos','Abs'],['jambes','Jambes','Legs']]},
+  {k:'int', t:['Intensité','Intensity'], o:[['leger','Léger','Light'],['intense','Intense','Intense']]},
+  {k:'mat', t:['Mon matériel','My equipment'], o:[['','Tout','Everything'],['barre','Barre sans bande','Bar, no band'],['rien','Rien','Nothing',['Sans barre','No bar']]]},
+  {k:'acc', t:['Accroche','Anchor'], m:1, o:[['aucune','Aucune','None',['Sans accroche','No anchor']],['toi','Sur toi','On you'],['fixe','Point fixe','Fixed point']]},
+  {k:'pos', t:['Position','Position'], m:1, o:[['Debout','Debout','Standing'],['Assis','Assis','Seated'],['Allongé','Au sol','On the floor']]}
+];
+const feedFiltreDef=k=>FEED_FILTRES.find(d=>d.k===k);
+const feedFiltreVierge=()=>({dur:[], type:'', mu:[], int:'', acc:[], pos:[]});
+let feedLibF=feedFiltreVierge(), feedSheetCle=null;
+const feedMat=()=>feedPrefs.mat!==undefined ? feedPrefs.mat : (feedPrefs.sansBarre ? 'rien' : '');
+const feedF=()=>Object.assign({mat:feedMat()}, feedLibF);
 const FEED_CHEV_F='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-const feedLibCles=()=>feedLibTab==='exercices' ? ['intensite','zone','pos'] : ['duree','intensite','zone'];
-function feedLibActif(){ return !!feedPrefs.sansBarre || feedLibCles().some(k=>feedLibF[k]); }
-function feedExZone(e,z){ return (e.zones||[]).some(x=>FEED_ZONE_G[z].includes(x)); }
-/* Une séance : tout le corps = le haut et le bas ; sinon c'est le muscle principal qui compte, pour au moins un
-   exercice sur deux (un sur trois pour le dos et les pectoraux, toujours partagés). */
-function feedSessZone(ex,z){
-  const n=g=>ex.filter(e=>feedExZone(e,g)).length;
-  if(z==='corps') return (n('jambes')>0 && n('bras')+n('dos')+n('pecs')>0) || n('corps')>=ex.length/3;
-  return ex.filter(e=>FEED_ZONE_G[z].includes((e.zones||[])[0])).length >= ex.length*(z==='dos'||z==='pecs' ? .33 : .5);
+const FEED_REGL_F='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11M18 7h3M3 17h3M10 17h11"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
+const feedLibCles=()=>feedLibTab==='exercices' ? ['mu','int','mat','acc','pos'] : ['dur','type','mu','int','mat','acc','pos'];
+const feedExMuscle=(e,m)=>(e.zones||[]).some(x=>FEED_MUSCLES[m].includes(x));
+const feedAccFam=e=>!e.accroche || /^Sans/.test(e.accroche) ? 'aucune' : /^Point/.test(e.accroche) ? 'fixe' : 'toi';
+const feedMatOk=(e,m)=>!m || (m==='rien' ? e.equipement==='Aucun' : e.equipement!=='Barre avec élastique');
+/* Full body : le haut et le bas ; sinon la séance est ciblée. */
+function feedSessFull(ex){
+  const n=m=>ex.filter(e=>feedExMuscle(e,m)).length;
+  return (n('jambes')>0 && n('epaules')+n('bras')+n('dos')+n('pecs')>0) || ex.filter(e=>(e.zones||[]).includes('Corps entier')).length>=ex.length/3;
 }
-function feedSessOk(s){
-  const ex=(s.exercices||[]).map(feedExById).filter(Boolean), f=feedLibF;
+function feedSessOk(s,f){
+  const ex=(s.exercices||[]).map(feedExById).filter(Boolean);
   if(!ex.length) return false;
-  if(f.duree && (s.duree<=5?5 : s.duree<=10?10 : s.duree<=15?15 : 30)!==f.duree) return false;
-  if(f.intensite && (s.intensite==='Doux' || ex.every(feedMob))!==(f.intensite==='leger')) return false;
-  if(f.zone && !feedSessZone(ex,f.zone)) return false;
-  return !feedPrefs.sansBarre || ex.every(e=>e.equipement==='Aucun');
+  if(f.dur.length && !f.dur.includes(s.duree<=5?'5' : s.duree<=10?'10' : s.duree<=15?'15' : '30')) return false;
+  if(f.type && feedSessFull(ex)!==(f.type==='full')) return false;
+  if(f.mu.length){
+    /* c'est le muscle principal qui compte : un exercice sur deux (un sur trois si l'on ne vise que dos et pectoraux) */
+    const vise=f.mu.flatMap(m=>FEED_MUSCLES[m]), part=f.mu.every(m=>m==='dos'||m==='pecs') ? .33 : .5;
+    if(ex.filter(e=>vise.includes((e.zones||[])[0])).length < ex.length*part) return false;
+  }
+  if(f.int && (s.intensite==='Doux' || ex.every(feedMob))!==(f.int==='leger')) return false;
+  if(!ex.every(e=>feedMatOk(e,f.mat))) return false;
+  if(f.acc.length){
+    const fam=ex.map(feedAccFam);
+    if(fam.some(x=>x!=='aucune' && !f.acc.includes(x))) return false;
+    if(!f.acc.includes('aucune') && !fam.some(x=>f.acc.includes(x))) return false;
+  }
+  return !f.pos.length || f.pos.some(p=>(s.positions||[]).includes(p));
 }
-function feedExOk(e){
-  const f=feedLibF;
-  if(f.intensite && feedMob(e)!==(f.intensite==='leger')) return false;
-  if(f.zone && !feedExZone(e,f.zone)) return false;
-  if(f.pos && !(e.positions||[]).includes(f.pos)) return false;
-  return !feedPrefs.sansBarre || e.equipement==='Aucun';
+function feedExOk(e,f){
+  if(f.mu.length && !f.mu.some(m=>feedExMuscle(e,m))) return false;
+  if(f.int && feedMob(e)!==(f.int==='leger')) return false;
+  if(!feedMatOk(e,f.mat)) return false;
+  if(f.acc.length && !f.acc.includes(feedAccFam(e))) return false;
+  return !f.pos.length || f.pos.some(p=>(e.positions||[]).includes(p));
+}
+/* La liste de l'onglet pour un jeu de filtres, recherche comprise. */
+function feedLibListe(f){
+  return feedLibTab==='exercices' ? feedAllEx().filter(e=>feedLibMatch(feedExHay(e),feedLibQ) && feedExOk(e,f))
+    : feedAllSessions().filter(s=>feedLibMatch(feedSessHay(s),feedLibQ) && feedSessOk(s,f));
+}
+/* Les filtres actifs, un par pastille. « Ciblée » ne se répète pas quand des muscles sont nommés. */
+function feedFiltresActifs(){
+  const f=feedF(), l=[];
+  feedLibCles().forEach(k=>{ const v=f[k]; (Array.isArray(v) ? v : v ? [v] : []).forEach(x=>{ if(k==='type' && x==='cible' && f.mu.length) return;
+    const o=feedFiltreDef(k).o.find(o=>o[0]===x); l.push([k,x,o[3] ? FT(o[3][0],o[3][1]) : FT(o[1],o[2])]); }); });
+  return l;
+}
+function feedLibActif(){ return feedFiltresActifs().length>0; }
+/* Le jeu de filtres après un toucher. Nommer un muscle, c'est vouloir une séance ciblée. */
+function feedFiltreAvec(f,k,v){
+  const g=Object.assign({},f);
+  if(feedFiltreDef(k).m) g[k]=f[k].includes(v) ? f[k].filter(x=>x!==v) : f[k].concat(v);
+  else g[k]=k==='mat' ? v : f[k]===v ? '' : v;
+  if(k==='mu' && feedLibTab!=='exercices') g.type=g.mu.length ? 'cible' : '';
+  if(k==='type' && g.type!=='cible') g.mu=[];
+  return g;
+}
+function feedFiltrePose(g){
+  const mat=g.mat; delete g.mat; feedLibF=g;
+  if(mat!==feedMat()){ feedPrefs.mat=mat; delete feedPrefs.sansBarre; feedSave(); }
+  feedLibRender(); const b=document.getElementById('flibBody'); if(b) b.scrollTop=0;
+}
+function feedFiltreTouche(k,v){ feedFiltrePose(feedFiltreAvec(feedF(),k,v)); feedFiltreFeuille(); }
+function feedFiltreRetire(k,v){ feedFiltrePose(feedFiltreAvec(feedF(),k,k==='mat'?'':v)); }
+function feedFiltreVide(){ feedFiltrePose(Object.assign(feedFiltreVierge(),{mat:''})); feedFiltreFeuille(); }
+function feedFiltreEfface(){
+  if(!feedSheetCle) return feedFiltreVide();
+  const g=feedF(), k=feedSheetCle; g[k]=feedFiltreDef(k).m ? [] : ''; if(k==='mu') g.type=''; feedFiltrePose(g); feedFiltreFeuille();
 }
 function feedLibChips(){
-  const b=(on,click,txt,extra)=>'<button class="'+(on?'on':'')+'" '+extra+' onclick="'+click+'">'+txt+'</button>';
-  return feedLibCles().map(k=>{ const d=FEED_FILTRES[k], v=d.o.find(o=>o[0]===feedLibF[k]);
-      return b(!!v, 'feedFiltreOuvre(\''+k+'\')', (v?FT(v[1],v[2]):FT(d.t[0],d.t[1]))+FEED_CHEV_F, 'aria-haspopup="dialog"'); }).join('')
-    +b(!!feedPrefs.sansBarre, 'feedFiltreBarre()', FT('Sans barre','No bar'), 'aria-pressed="'+!!feedPrefs.sansBarre+'"');
+  const act=feedFiltresActifs(), tout='feedFiltreOuvre()';
+  if(!act.length) return '<button onclick="'+tout+'" aria-haspopup="dialog">'+FEED_REGL_F+FT('Filtres','Filters')+'</button>'
+    +(feedLibTab==='exercices' ? ['mu','mat','pos'] : ['dur','mu','mat']).map(k=>{ const t=k==='mat' ? FT('Matériel','Equipment') : FT(feedFiltreDef(k).t[0],feedFiltreDef(k).t[1]);
+      return '<button onclick="feedFiltreOuvre(\''+k+'\')" aria-haspopup="dialog">'+t+FEED_CHEV_F+'</button>'; }).join('');
+  return '<button class="on" onclick="'+tout+'" aria-haspopup="dialog" aria-label="'+FT('Filtres, '+act.length+' actifs','Filters, '+act.length+' on')+'">'+FEED_REGL_F+act.length+'</button>'
+    +act.map(a=>'<button class="on" onclick="feedFiltreRetire(\''+a[0]+'\',\''+a[1]+'\')" aria-label="'+FT('Retirer ','Remove ')+a[2]+'">'+a[2]+' <span aria-hidden="true">✕</span></button>').join('');
 }
 function feedFiltreOuvre(k){
-  const d=FEED_FILTRES[k], cur=feedLibF[k];
-  const row=(i,txt)=>'<button class="flib-opt'+((i<0?!cur:d.o[i][0]===cur)?' on':'')+'" onclick="feedFiltreChoisit(\''+k+'\','+i+')"><span>'+txt+'</span>'+((i<0?!cur:d.o[i][0]===cur)?'<i>✓</i>':'')+'</button>';
-  showModal('<div class="flib-opt-t">'+FT(d.t[0],d.t[1])+'</div>'+row(-1,FT('Peu importe','Any'))+d.o.map((o,i)=>row(i,FT(o[1],o[2]))).join(''));
+  feedSheetCle=k||null;
+  let el=document.getElementById('flibSheet');
+  if(!el){ el=document.createElement('div'); el.id='flibSheet'; el.onclick=e=>{ if(e.target===el) feedFiltreFerme(); }; document.getElementById('app').appendChild(el); }
+  feedFiltreFeuille();
 }
-function feedFiltreChoisit(k,i){ feedLibF[k]=i<0 ? (k==='duree'?0:'') : FEED_FILTRES[k].o[i][0]; closeModal(); feedLibRender(); const b=document.getElementById('flibBody'); if(b) b.scrollTop=0; }
-function feedFiltreBarre(){ feedPrefs.sansBarre=!feedPrefs.sansBarre; feedSave(); feedLibRender(); }
-function feedFiltreVide(){ feedLibF={duree:0, intensite:'', zone:'', pos:''}; feedPrefs.sansBarre=false; feedSave(); feedLibRender(); }
+function feedFiltreFerme(){ const el=document.getElementById('flibSheet'); if(el) el.remove(); }
+function feedFiltreFeuille(){
+  const el=document.getElementById('flibSheet'); if(!el) return;
+  const f=feedF(), sc=el.querySelector('.fs-b'), y=sc ? sc.scrollTop : 0, un=feedSheetCle && feedFiltreDef(feedSheetCle);
+  const secs=(un ? [feedSheetCle] : feedLibCles()).map(k=>{ const d=feedFiltreDef(k);
+    return (un?'':'<div class="fs-l">'+FT(d.t[0],d.t[1])+'</div>')+'<div class="fs-c">'+d.o.map(o=>{
+      const on=d.m ? f[k].includes(o[0]) : f[k]===o[0], off=!on && !feedLibListe(feedFiltreAvec(f,k,o[0])).length;
+      return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'"'+(off?' disabled':'')+' onclick="feedFiltreTouche(\''+k+'\',\''+o[0]+'\')">'+FT(o[1],o[2])+'</button>'; }).join('')+'</div>'; }).join('');
+  const n=feedLibListe(f).length, nom=feedLibTab==='exercices' ? FT(n>1?'exercices':'exercice', n>1?'exercises':'exercise') : FT(n>1?'séances':'séance', n>1?'sessions':'session');
+  el.innerHTML='<div class="fs-p" role="dialog" aria-modal="true" aria-label="'+FT('Filtres','Filters')+'"><div class="fs-h"><b>'+(un ? FT(un.t[0],un.t[1]) : FT('Filtres','Filters'))+'</b>'
+    +'<button onclick="feedFiltreEfface()">'+FT('Effacer','Clear')+'</button><button class="x" onclick="feedFiltreFerme()" aria-label="'+FT('Fermer','Close')+'">×</button></div>'
+    +'<div class="fs-b">'+secs+'</div><button class="fs-f" onclick="feedFiltreFerme()">'+(n ? FT('Voir '+n+' ','Show '+n+' ')+nom : FT('Aucun résultat','No results'))+'</button></div>';
+  el.querySelector('.fs-b').scrollTop=y;
+}
 function feedLibExos(){
   let l=feedAllEx().filter(e=>feedLibMatch(feedExHay(e),feedLibQ));
-  if(feedLibTab==='exercices') l=l.filter(feedExOk);
+  if(feedLibTab==='exercices') l=l.filter(e=>feedExOk(e,feedF()));
   return l.sort((a,b)=>(onbZoneHit(a).length?1:0)-(onbZoneHit(b).length?1:0) || (exerciceMatchesProfile(b)?1:0)-(exerciceMatchesProfile(a)?1:0));
 }
-function feedLibSess(){ const l=feedAllSessions().filter(s=>feedLibMatch(feedSessHay(s),feedLibQ)); return feedLibTab==='seances' && feedLibActif() ? l.filter(feedSessOk) : l; }
+function feedLibSess(){ const l=feedAllSessions().filter(s=>feedLibMatch(feedSessHay(s),feedLibQ)); return feedLibTab==='seances' && feedLibActif() ? l.filter(s=>feedSessOk(s,feedF())) : l; }
 function feedLibFavs(){
   return { ex: feedPrefs.kept.map(feedExById).filter(Boolean).filter(e=>feedLibMatch(feedExHay(e),feedLibQ)),
            se: feedKeptSess().map(feedSessById).filter(Boolean).filter(s=>feedLibMatch(feedSessHay(s),feedLibQ)) };
@@ -27795,7 +27870,7 @@ function feedSetLevel(id,n){ feedPrefs.level=feedPrefs.level||{}; feedPrefs.leve
 <script id="feedHomeScript">
 /* ============================================================================================
    ACCUEIL (10 déc. 2026) — un peu chaque jour, chiffres au toucher, carte, bulles, barre.
-   - Un jour compte à partir de 5 minutes (FEED_MIN_JOUR), quelle que soit la durée choisie.
+   - Un jour compte dès qu'un exercice est terminé (ou à partir de 5 minutes). Les minutes choisies restent le repère.
    - La durée choisie (5, 10 ou 15 : feedPrefs.jour) règle ce que l'app propose, pas la pastille.
    - Repère : jamais 3 jours sans. Après 2 jours sans : « 2 jours de pause », en ambre. Au-delà : « On repart ».
    - Le fil ne s'arrête jamais : « Fait » n'enlève rien.
@@ -27825,21 +27900,22 @@ function feedJourCible(){ return FEED_PAR_JOUR.includes(feedPrefs.jour) ? feedPr
 /* Minutes par jour calendaire (numéro de jour → minutes arrondies).
    Une séance annoncée 5 min ou plus, allée jusqu'au bout, valide le jour même sans les repos (h.valide). */
 function feedMinParJour(){
-  const t={}, fini={}; userSessionHistory.forEach(h=>{ const i=feedDayIdx(h.date); t[i]=(t[i]||0)+feedEntryMin(h); if(h.valide) fini[i]=1; });
+  const t={}, fini={}, fait={}; userSessionHistory.forEach(h=>{ const i=feedDayIdx(h.date); t[i]=(t[i]||0)+feedEntryMin(h); if(h.valide) fini[i]=1; if(!h.arret) fait[i]=1; });
   const court={};   // jours validés par la séance terminée : on dit « Fait » sans chiffre, le bilan montre le temps réel
   Object.keys(t).forEach(i=>{ if(fini[i] && Math.round(t[i])<FEED_MIN_JOUR) court[i]=1; t[i]=t[i]>0 ? Math.max(fini[i] ? FEED_MIN_JOUR : 1, Math.round(t[i])) : 0; });
-  feedMinParJour.court=court;
+  Object.keys(t).forEach(i=>{ if(t[i]>=FEED_MIN_JOUR) fait[i]=1; });   // 5 min passées comptent aussi, même séries arrêtées
+  feedMinParJour.court=court; feedMinParJour.fait=fait;
   return t;
 }
 /* Où on en est aujourd'hui.
    done = minutes du jour ; goal = durée choisie ; left = ce qu'il manque pour y arriver ;
-   counted = le jour compte (5 min) ; held = durée choisie faite ; pause = jours sans, avant aujourd'hui ;
+   counted = le jour compte (un exercice terminé) ; held = durée choisie faite ; pause = jours sans, avant aujourd'hui ;
    reprise = 2 jours sans, ou plus. */
 function feedObjectif(){
   const t=feedMinParJour(), today=feedDayIdx(Date.now()), goal=feedJourCible(), done=t[today]||0;
-  const actifs=Object.keys(t).map(Number).filter(i=>i<today && t[i]>=FEED_MIN_JOUR);
+  const fait=feedMinParJour.fait, actifs=Object.keys(fait).map(Number).filter(i=>i<today);
   const pause=actifs.length ? today-Math.max(...actifs)-1 : 0;
-  const counted=done>=FEED_MIN_JOUR, held=done>=goal;
+  const counted=!!fait[today], held=done>=goal;
   return {today, goal, done, counted, held, court:!!feedMinParJour.court[today], pause, reprise:!counted && pause>=2, left:Math.max(0,goal-done), start:today};
 }
 /* La phrase du jour, la même partout. Sans HTML quand txt=true. */
@@ -27848,19 +27924,19 @@ function feedPhrase(o,txt){
   if(o.held) return FT('Fait aujourd’hui','Done today')+(o.court ? '' : ' · '+b(o.done+' min'));
   if(o.counted) return b(o.done+' min')+FT(' sur ',' of ')+o.goal;
   if(o.done) return FT('Encore ','Still ')+b(o.left+' min');
-  if(o.reprise) return (o.pause===2 ? FT('2 jours de pause','2 days off') : FT('On repart','Fresh start'))+' · '+b(FEED_MIN_JOUR+' min');
+  if(o.reprise) return (o.pause===2 ? FT('2 jours de pause','2 days off') : FT('On repart','Fresh start'))+' · '+b(FT('1 exercice','1 exercise'));
   return b(o.goal+' min')+FT(' aujourd’hui',' today');
 }
 /* La semaine en cours, du lundi au dimanche : minutes par jour (null = pas encore là). */
 function feedSemaineJours(){
   const t=feedMinParJour(), today=feedDayIdx(Date.now()), wd=(new Date().getDay()+6)%7;
-  return Array.from({length:7},(_,i)=>({min:i<=wd ? (t[today-wd+i]||0) : null, jour:i===wd, passe:i<wd}));
+  return Array.from({length:7},(_,i)=>({min:i<=wd ? (t[today-wd+i]||0) : null, on:i<=wd && !!feedMinParJour.fait[today-wd+i], jour:i===wd, passe:i<wd}));
 }
 /* Les 4 dernières semaines calendaires : jours actifs, et le repère « jamais 3 jours sans ».
    tenu ne regarde qu'à partir du premier jour d'activité ; best = plus long enchaînement sans 3 jours vides. */
 function feedRythme(){
   const t=feedMinParJour(), today=feedDayIdx(Date.now()), wd=(new Date().getDay()+6)%7, debut=today-wd-21;
-  const ok=i=>(t[i]||0)>=FEED_MIN_JOUR;
+  const fait=feedMinParJour.fait, ok=i=>!!fait[i];
   const jours=Array.from({length:28},(_,k)=>{ const i=debut+k; return i<=today ? {on:ok(i), jour:i===today} : null; });
   const actifs=Object.keys(t).map(Number).filter(i=>i<=today && ok(i)).sort((a,b)=>a-b);
   let tenu=actifs.length>0, best=0, d=actifs[0];
@@ -27873,7 +27949,7 @@ const FEED_CHEVRON='<svg class="fchev" width="14" height="14" viewBox="0 0 24 24
 const FEED_INFO_ICO='<svg class="fi" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2"/><path d="M12 7.7h.01" stroke-width="2.6"/></svg>';
 /* Les 7 pastilles de la semaine, dans la ligne du haut : pleine = le jour compte. */
 function feedPastilles(o){
-  return '<span class="fpts" aria-hidden="true">'+feedSemaineJours().map(j=>'<i class="'+(j.min>=FEED_MIN_JOUR?'on':'')+(j.jour?' now'+(o.reprise&&o.pause===2?' amb':''):'')+'"></i>').join('')+'</span>';
+  return '<span class="fpts" aria-hidden="true">'+feedSemaineJours().map(j=>'<i class="'+(j.on?'on':'')+(j.jour?' now'+(o.reprise&&o.pause===2?' amb':''):'')+'"></i>').join('')+'</span>';
 }
 function feedWeekChipHtml(){
   const o=feedObjectif(), cls=o.reprise&&o.pause===2?'warn':'ok';
@@ -27891,7 +27967,7 @@ function feedBarre(){
   el.className='fgobj '+(o.reprise&&o.pause===2?'warn':'ok')+(o.held?' held':'');
   el.style.visibility=feedProfil().showWeek===false?'hidden':'';
   el.innerHTML='<div class="fgb"><s style="width:'+pct+'%"></s><span class="fgl">'+(o.held?FEED_COCHE:'')+'<span>'+feedPhrase(o)+'</span></span>'+feedPastilles(o)+'<span class="fgc">'+FEED_CHEVRON_D+'</span></div>';
-  const n=feedSemaineJours().filter(j=>j.min>=FEED_MIN_JOUR).length;
+  const n=feedSemaineJours().filter(j=>j.on).length;
   el.setAttribute('aria-label',feedPhrase(o,true)+'. '+n+' '+FT(n>1?'jours actifs cette semaine':'jour actif cette semaine',n>1?'active days this week':'active day this week')+'. '+FT('Voir mes chiffres','See my figures'));
 }
 function feedRefreshChips(){
@@ -27968,13 +28044,13 @@ function feedSetJour(t){ feedPrefs.jour=t; feedSave(); feedPanelMode='tiles'; fe
 /* La semaine dans le panneau : les minutes de chaque jour. */
 function feedPanelSemaine(){
   const L=currentLang==='fr' ? ['L','M','M','J','V','S','D'] : ['M','T','W','T','F','S','S'];
-  return '<div class="fpn-sem">'+feedSemaineJours().map((j,i)=>'<div class="'+(j.jour?'now':'')+'"><span class="r'+(j.min>=FEED_MIN_JOUR?' on':'')+'">'+(j.min||'')+'</span><span class="l">'+L[i]+'</span></div>').join('')+'</div>';
+  return '<div class="fpn-sem">'+feedSemaineJours().map((j,i)=>'<div class="'+(j.jour?'now':'')+'"><span class="r'+(j.on?' on':'')+'">'+(j.min||'')+'</span><span class="l">'+L[i]+'</span></div>').join('')+'</div>';
 }
 function feedPanelRender(){
   const el=document.getElementById('feedPanelBody'); if(!el) return;
   const o=feedObjectif(), cal=feedProfil().calories!==false;
   let h='<button class="fpn-h '+(o.reprise&&o.pause===2?'warn':'ok')+'" onclick="feedPanelClose()"><span>'+feedPhrase(o)+'</span></button>'
-    +'<div class="fpn-s">'+FT('Un jour compte à partir de '+FEED_MIN_JOUR+' min','A day counts from '+FEED_MIN_JOUR+' min')+'</div>'+feedPanelSemaine();
+    +'<div class="fpn-s">'+FT('Un exercice terminé, et le jour compte','Finish one exercise and the day counts')+'</div>'+feedPanelSemaine();
   if(feedPanelMode==='goal'){
     h+='<div class="fpn-t">'+FT('Mes minutes par jour','My minutes per day')+'</div><div class="fpn-goals">'+FEED_PAR_JOUR.map(t=>'<button class="'+(t===feedJourCible()?'on':'')+'" aria-pressed="'+(t===feedJourCible())+'" onclick="feedSetJour('+t+')">'+t+'</button>').join('')+'</div>'
       +'<button class="fpn-link" onclick="feedPanelSet(\'tiles\')">'+FT('Revenir','Back')+'</button>';
@@ -28307,7 +28383,7 @@ function feedCoRemove(i){ feedCo.items.splice(i,1); if(!feedCo.items.length) fee
 function feedCoFill(){
   const o=feedObjectif(), target=o.held ? 10 : o.reprise ? FEED_MIN_JOUR : Math.max(FEED_MIN_JOUR,Math.min(15,o.left));
   const mine=feedCo.items.filter(i=>!i.a), items=mine.slice();
-  const pool=getExercicesCompatibles().filter(e=>!feedMob(e) && (!feedPrefs.sansBarre || e.equipement==='Aucun') && !mine.some(i=>i.id===e.id)); let prev=mine.length?feedExById(mine[mine.length-1].id):null, guard=0;
+  const pool=getExercicesCompatibles().filter(e=>!feedMob(e) && feedMatOk(e,feedMat()) && !mine.some(i=>i.id===e.id)); let prev=mine.length?feedExById(mine[mine.length-1].id):null, guard=0;
   while(pool.length && feedCoMin(items)<target && guard++<12){
     const dose=onbDose(), want=dose[items.length%dose.length];
     let cand=pool.filter(onbNiveauOk); if(!cand.length) cand=pool;
@@ -28975,7 +29051,7 @@ function feedCommitSet(attente){
   if(userSessionHistory.length>before){
     const h=userSessionHistory[0];
     Object.assign(h,{date:r.set.ts, sec:Math.round(sec), cardio, mob:!!r.set.mob, duree:Math.max(1,Math.round(sec/60)), dureeCardio:cardio?Math.max(1,Math.round(sec/60)):0, dureeRenfo:cardio||r.set.mob?0:Math.max(1,Math.round(sec/60)),
-      kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall,r.set.mob)), effort:r.eff||null, douleur:0, reps:r.set.reps});
+      kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall,r.set.mob)), effort:r.eff||null, douleur:0, reps:r.set.reps, arret:!!r.set.stopped});
     // Dernière série de la dernière ligne : la séance est terminée.
     if(feedPlaylist && feedPlaylist.duree>=FEED_MIN_JOUR && feedPlaylist.ids.every(i=>feedSetsDone(i)>=feedNbSeries(feedExById(i)))) h.valide=true;
     r.h=h;
@@ -29744,8 +29820,8 @@ feedHeadSlides=function(){
   assistantComputeAnswer=function(id){
     if(id!=='objectif' || !feedSolo()) return base.apply(this,arguments);
     const o=feedObjectif();
-    return FT('Tu as choisi '+o.goal+' minutes par jour. Un jour compte dès '+FEED_MIN_JOUR+' minutes, et le repère est de ne jamais passer 3 jours sans.',
-      'You chose '+o.goal+' minutes a day. A day counts from '+FEED_MIN_JOUR+' minutes, and the marker is never 3 days without.')
+    return FT('Tu as choisi '+o.goal+' minutes par jour. Un jour compte dès qu’un exercice est terminé, et le repère est de ne jamais passer 3 jours sans.',
+      'You chose '+o.goal+' minutes a day. A day counts as soon as you finish one exercise, and the marker is never 3 days without.')
       +' '+(o.held ? FT('Aujourd’hui, c’est fait.','Today is done.') : o.counted ? FT('Aujourd’hui compte déjà.','Today already counts.') : '');
   };
 })();
@@ -29770,7 +29846,7 @@ openCreerDefi=function(){ cdUnite='jours'; cdJours=14; cdCible=null; cdAmis=[]; 
 
 /* ---------- 3. Après 2 jours de pause : le Coach IA le dit (en vrai, ce sera une notification) ---------- */
 function feedRappelDu(){ const o=feedObjectif(); return (o.reprise && o.pause===2) ? o : null; }
-function feedRappelTexte(){ return FT('Deux jours de pause. '+FEED_MIN_JOUR+' minutes aujourd’hui suffisent.','Two days off. '+FEED_MIN_JOUR+' minutes today are enough.'); }
+function feedRappelTexte(){ return FT('Deux jours de pause. Un exercice aujourd’hui suffit.','Two days off. One exercise today is enough.'); }
 function feedRappelPose(){
   const o=feedRappelDu(); if(!o) return;
   if(!coachHistory.some(h=>h.type==='rappel' && h.start===o.start)) logCoachHistory({type:'rappel', theme:'planification', start:o.start, message:feedRappelTexte()});
