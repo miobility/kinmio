@@ -1963,6 +1963,16 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLive .fl-stage.cam .fl-segs{left:26px}
 #feedLive.camon .fl-segs{filter:drop-shadow(0 1px 6px rgba(0,0,0,.75))}
 #feedLive .fl-main:has(#flRest.show) .fl-segs{display:none}
+/* ce qui manque au profil */
+.fm-r .val.def{color:var(--gray);text-align:right}
+.fm-r .val.def em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--vigilance);margin-top:3px}
+.fprof-card{margin:16px 20px 0;padding:16px;border-radius:18px;background:var(--bg2);border:1px solid color-mix(in srgb,var(--vigilance) 45%,transparent)}
+.fprof-card b{display:block;font-size:16px;color:var(--white)}
+.fprof-card p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:var(--gray)}
+.fprof-card div{display:flex;gap:10px;margin-top:12px}
+.fprof-card button{height:44px;border:0;border-radius:22px;font-family:inherit;font-size:14px;cursor:pointer}
+.fprof-card .go{flex:1;background:var(--orange);color:var(--ink-on-accent);font-weight:800}
+.fprof-card .tard{padding:0 16px;background:none;color:var(--gray);font-weight:600}
 </style>
 
 </head>
@@ -27236,6 +27246,32 @@ const feedFmt1=n=>String(Math.round(n*10)/10).replace('.',',');
 /* ---------- Profil de mesure ---------- */
 function feedProfil(){ return Object.assign({poids:72, sexe:'', fcMax:null, calories:true, hr:true, watch:false, showWeek:true}, feedPrefs.profil||{}); }
 function feedSetProfil(k,v){ feedPrefs.profil=Object.assign(feedPrefs.profil||{}, {[k]:v}); feedSave(); }
+/* Ce que la personne a vraiment donné : sans réponse, les calculs prennent 72 kg et 40 ans, et l'app le dit. */
+function feedPoidsDonne(){
+  // L'ancienne semaine de démo écrivait « 72 » à la place de la personne : on l'efface une fois.
+  if(feedPrefs.demoProfil===1){ if(feedPrefs.profil && feedPrefs.profil.poids===72) delete feedPrefs.profil.poids; feedPrefs.demoProfil=2; feedSave(); }
+  return !!(feedPrefs.profil||{}).poids;
+}
+function feedAgeDonne(){ return /\d{1,2}\/\d{1,2}\/\d{4}/.test(String(userProfileData.dateNaissance||'')); }
+/* La carte de « Mon profil » : une seule info à la fois, et seulement si elle change un chiffre affiché. */
+function feedProfManque(){
+  const pd=feedPoidsDonne(), p=feedProfil();
+  if(p.calories && !pd) return 'poids';
+  if(p.hr && !feedAgeDonne()) return 'age';
+  return null;
+}
+function feedProfCard(){
+  const rs=document.getElementById('roleSwitcherProfil'); if(!rs) return;
+  let el=document.getElementById('profCard');
+  const k=(feedSolo() && !(Date.now()-(feedPrefs.profTard||0)<30*864e5)) ? feedProfManque() : null;
+  if(!k){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='profCard'; el.className='fprof-card'; rs.parentNode.insertBefore(el,rs); }
+  el.innerHTML='<b>'+(k==='poids'?FT('Il me manque ton poids','Your weight is missing'):FT('Il me manque ton âge','Your age is missing'))+'</b>'
+    +'<p>'+(k==='poids'?FT('En attendant, tes calories sont calculées avec '+feedProfil().poids+'&nbsp;kg.','Until then, your calories are worked out with '+feedProfil().poids+'&nbsp;kg.')
+                      :FT('En attendant, ta fréquence cardiaque max est calculée avec '+feedAge()+'&nbsp;ans.','Until then, your max heart rate is worked out with age '+feedAge()+'.'))+'</p>'
+    +'<div><button class="go" onclick="feedMesureEdit(\''+k+'\')">'+FT('Je l’ajoute','Add it')+'</button><button class="tard" onclick="feedProfTard()">'+FT('Plus tard','Later')+'</button></div>';
+}
+function feedProfTard(){ feedPrefs.profTard=Date.now(); feedSave(); feedProfCard(); }
 function feedAge(){
   const m=String(userProfileData.dateNaissance||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(!m) return 40;
   const b=new Date(+m[3],+m[2]-1,+m[1]), n=new Date(); let a=n.getFullYear()-b.getFullYear();
@@ -27540,14 +27576,15 @@ function feedRng(seed){ let s=(seed>>>0)||1; return ()=>{ s=(s*1664525+101390422
    ============================================================================================ */
 function feedMesureOpen(){ feedMesureRender(); go('feedMesure'); }
 function feedMesureRender(){
-  const p=feedProfil(), age=feedAge(), est=Math.round(208-0.7*age);
+  const pd=feedPoidsDonne(), ad=feedAgeDonne(), p=feedProfil(), age=feedAge(), est=Math.round(208-0.7*age);
+  const val=(t,donne)=>donne?'<span class="val">'+t+'</span>':'<span class="val def">'+t+'<em>'+FT('par défaut','default')+'</em></span>';
   const row=(t,sub,right,click)=>'<button class="fm-r" '+(click?'onclick="'+click+'"':'style="cursor:default"')+'><span><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+right+'</button>';
   const sw=(on,fn)=>'<span class="fm-sw'+(on?' on':'')+'"><i></i></span>';
   const sexe=p.sexe==='F'?FT('Femme','Woman'):p.sexe==='H'?FT('Homme','Man'):FT('Non renseigné','Not given');
   let h='<div class="fp-h" style="font-size:28px;margin-top:2px">'+FT('Pour mesurer juste','To measure accurately')+'</div><div style="font-size:14px;line-height:1.5;color:var(--gray2);margin:8px 0 18px">'+FT('Trois infos, une fois. Elles servent à estimer tes calories et ta fréquence cardiaque maximale. Rien n’est partagé.','Three details, once. They are used to estimate your calories and your maximum heart rate. Nothing is shared.')+'</div>'
     +'<div class="fm-card">'
-    +row(FT('Poids','Weight'),'','<span class="val">'+p.poids+' kg</span>',"feedMesureEdit('poids')")
-    +row(FT('Âge','Age'),'','<span class="val">'+age+FT(' ans',' yrs')+'</span>',"feedMesureEdit('age')")
+    +row(FT('Poids','Weight'), pd||!p.calories?'':FT('Mets le tien : tes calories en dépendent.','Add yours: your calories depend on it.'), val(p.poids+' kg',pd), "feedMesureEdit('poids')")
+    +row(FT('Âge','Age'), ad?'':FT('Mets le tien : ta fréquence cardiaque max en dépend.','Add yours: your max heart rate depends on it.'), val(age+FT(' ans',' yrs'),ad), "feedMesureEdit('age')")
     +row(FT('Sexe','Sex'),FT('Tu peux ne pas répondre : l’estimation des calories sera moins précise.','You may skip this: the calorie estimate will be less precise.'),'<span class="val">'+sexe+'</span>',"feedMesureEdit('sexe')")
     +row(FT('Fréquence cardiaque max','Max heart rate'),FT('Estimée : 208 − 0,7 × ton âge. Tu peux la corriger si tu la connais.','Estimated: 208 − 0.7 × your age. Correct it if you know it.'),'<span class="val">'+(p.fcMax||est)+' bpm</span>',"feedMesureEdit('fcMax')")
     +'</div>'
@@ -27561,6 +27598,7 @@ function feedMesureRender(){
     +row(FT('Mon objectif en haut de l’accueil','My goal at the top of home'),FT('Visible pour toi seulement.','Shown to you only.'),sw(p.showWeek),"feedMesureToggle('showWeek')")
     +'</div><button class="fbl-link" style="margin-top:18px" onclick="feedMesuresOpen()">'+FT('Ce que kinmio mesure, et où tu le vois','What kinmio measures, and where you see it')+' →</button>';
   document.getElementById('fmBody').innerHTML=h;
+  feedProfCard();   // « Je l'ajoute » se fait depuis le profil : la carte s'en va dès la saisie
 }
 function feedMesureToggle(k){ const p=feedProfil(); feedSetProfil(k,!p[k]); feedMesureRender(); feedRefreshBanners(); }
 function feedMesureEdit(k){
@@ -27571,7 +27609,7 @@ function feedMesureEdit(k){
     return;
   }
   const cfg={poids:[FT('Poids (kg)','Weight (kg)'),p.poids,30,250], age:[FT('Âge (ans)','Age (years)'),feedAge(),10,100], fcMax:[FT('Fréquence cardiaque max (bpm)','Max heart rate (bpm)'),p.fcMax||Math.round(208-.7*feedAge()),120,220]}[k];
-  showModal('<div style="font-size:19px;font-weight:800;color:var(--white)">'+cfg[0]+'</div><input id="fmIn" class="fm-in" type="number" inputmode="numeric" min="'+cfg[2]+'" max="'+cfg[3]+'" value="'+cfg[1]+'">'
+  showModal('<div style="font-size:19px;font-weight:800;color:var(--white)">'+cfg[0]+'</div><input id="fmIn" class="fm-in" type="number" inputmode="numeric" min="'+cfg[2]+'" max="'+cfg[3]+'" value="'+((k==='poids'&&!feedPoidsDonne())||(k==='age'&&!feedAgeDonne())?'':cfg[1])+'">'
     +'<button class="fbl-btn" style="height:50px;font-size:16px" onclick="feedMesureSave()">'+FT('Enregistrer','Save')+'</button>'
     +(k==='fcMax'?'<button class="fbl-gh" onclick="feedMesureSet(\'fcMax\',null)">'+FT('Revenir à l’estimation','Back to the estimate')+'</button>':''));
 }
@@ -29013,7 +29051,7 @@ function feedAwayRefresh(){ const a=document.querySelector('.screen.active'); if
 /* Lancer une séance pendant le repos le termine : on passe à autre chose. */
 ['feedPlaySession','feedCoStart'].forEach(n=>{ const o=window[n]; window[n]=function(){ if(feedRest && feedRest.where==='home'){ feedCommitSet(); feedRestClear(); } return o.apply(this,arguments); }; });
 (function(){ const o=window.feedAppend; window.feedAppend=function(){ const r=o.apply(this,arguments); if(feedRest && feedRest.where==='home') feedRestDecorate(); return r; }; })();
-(function(){ const g=window.go; window.go=function(id){ if(id!=='feedLive'){ feedCamStop(); feedSetupPlace(false); } const r=g.apply(this,arguments); if(id==='profil') feedVoiceRender(); return r; }; })();
+(function(){ const g=window.go; window.go=function(id){ if(id!=='feedLive'){ feedCamStop(); feedSetupPlace(false); } const r=g.apply(this,arguments); if(id==='profil'){ feedVoiceRender(); feedProfCard(); } return r; }; })();
 window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} feedCamStop(); });
 </script>
 <style id="onbCss">
@@ -29719,7 +29757,7 @@ function fdfCatalogue(){
     if(!(userProfileData.prenom||'').trim()) userProfileData.prenom='Benjamin';
     if(typeof userFirstName!=='undefined' && !userFirstName) userFirstName='Benjamin';
     const y=new Date().getFullYear(); userProfileData.dateNaissance='14/03/'+(y-34);
-    if(!feedPrefs.demoProfil){ feedPrefs.profil=Object.assign({poids:72,sexe:'F',hr:true,calories:true,showWeek:true},feedPrefs.profil||{}); feedPrefs.demoProfil=1; }
+    if(!feedPrefs.demoProfil){ feedPrefs.profil=Object.assign({sexe:'F',hr:true,calories:true,showWeek:true},feedPrefs.profil||{}); feedPrefs.demoProfil=2; }
   }
   function seedFriends(){
     const has=id=>FRIENDS.some(f=>f.id===id);
