@@ -1445,6 +1445,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #defis.ftab #defisBadgesCount{font-size:13px!important;text-transform:none;letter-spacing:0}
 #defis.ftab button.more{background:none;border:0;padding:6px 0 6px 12px;margin:-6px 0;color:var(--brand-fixed);font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer}
 #defis.ftab .fdf-hero{display:block;width:calc(100% - 40px);margin:6px 20px 0;padding:16px;border-radius:18px;background:var(--bg2);border:1px solid var(--border);text-align:left;color:var(--white);cursor:pointer}
+#defis.ftab .fdf-hero .titre{display:block;font-family:var(--font-head);font-weight:800;font-size:16px;margin-bottom:6px;color:var(--white)}
 #defis.ftab .fdf-hero .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 #defis.ftab .fdf-hero .v{font-family:var(--font-head);font-weight:800;font-size:30px}
 #defis.ftab .fdf-hero .v small{font-size:14px;font-weight:600;color:var(--gray2)}
@@ -3178,7 +3179,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
     <div class="fs-seg" id="fsTabs"></div>
     <div class="fs-txt" id="fsTxt"></div>
   </div>
-  <div class="fs-foot"><div class="fs-last" id="fsLast"></div><div class="fs-dur" id="fsDur"></div><button class="fs-go" id="fsGo" onclick="feedSetupGo()">Je suis prêt</button></div>
+  <div class="fs-foot"><div class="fs-last" id="fsLast"></div><div class="fs-dur" id="fsDur"></div><button class="fs-go" id="fsGo" onclick="feedSetupGo()">J’y vais</button></div>
 </div>
 
 <!-- ================= LIVE PAYSAGE ================= -->
@@ -15875,6 +15876,12 @@ const EN_FR = {
   "Health data processed under GDPR · read/write only with your consent.": "Données de santé traitées dans le respect du RGPD · lecture/écriture uniquement avec ton consentement.",
   "Not connected": "Non connecté",
   "Synced data": "Données synchronisées",
+  "Heart rate": "Fréquence cardiaque",
+  "Sleep": "Sommeil",
+  "Training sessions": "Séances",
+  "Energy expenditure": "Dépense énergétique",
+  "Android platform detected · Health Connect recommended.": "Téléphone Android détecté · Health Connect conseillé.",
+  "iOS platform detected · Apple Health recommended.": "iPhone détecté · Apple Santé conseillé.",
   "✓ Heart rate": "✓ Fréquence cardiaque",
   "✓ Sleep": "✓ Sommeil",
   "✓ Training sessions": "✓ Séances d'entraînement",
@@ -26698,7 +26705,7 @@ function feedReasons(ex){
 function feedCheckinDue(){ return !feedPlaylist && !feedRest && !checkInDone && feedPrefs.ckDay!==feedDayKey(); }
 /* Trois réponses, une par effet réel, écrit dessous. Le prénom est dans la question. */
 function feedCheckinHtml(){
-  const opts=[['fatigue',FT('Fatigué','Tired'),FT('on allège','we ease off')],['neutre',FT('Normal','Normal'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('cardio +1 cran','cardio +1 notch')]];
+  const opts=[['fatigue',FT('À plat','Tired'),FT('on allège','we ease off')],['neutre',FT('Normal','Normal'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('cardio +1 cran','cardio +1 notch')]];
   const pn=(userProfileData.prenom||'').trim().replace(/</g,'&lt;');
   return '<div class="fck"><div class="fck-t">'+FT('Comment tu te sens'+(pn?', '+pn:'')+' ?','How are you feeling'+(pn?', '+pn:'')+'?')+'</div><div class="fci-row">'
     +opts.map(o=>'<button onclick="feedCheckin(\''+o[0]+'\')"><svg class="ki" style="width:34px;height:34px;"><use href="#ki-f-'+o[0]+'"/></svg><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')
@@ -28671,7 +28678,7 @@ function feedLiveLayout(){
 window.addEventListener('resize',()=>feedOrient());
 window.addEventListener('orientationchange',()=>setTimeout(feedLiveLayout,150));
 function feedLiveFlip(){ feedPrefs.flip=!feedPrefs.flip; feedSave(); feedLiveLayout(); if(feedLive&&feedLive.phase==='count'){ feedLive.cntT=0; feedLive.said=0; } }
-function feedSay(txt){ if(feedPrefs.voiceOff||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(txt); u.lang=currentLang==='fr'?'fr-FR':'en-GB'; u.rate=1.05; speechSynthesis.speak(u); }catch(e){} }
+function feedSay(txt){ if(feedPrefs.voiceOff||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(txt); u.lang=currentLang==='fr'?'fr-FR':'en-GB'; u.rate=1.05; if(selectedVoiceURI){ const v=speechSynthesis.getVoices().find(x=>x.voiceURI===selectedVoiceURI); if(v){ u.voice=v; u.lang=v.lang; } } speechSynthesis.speak(u); }catch(e){} }
 /* La voix se coupe sur « Installe-toi », pendant la série, à la pause et dans le profil. */
 function feedVoiceRender(){
   const off=!!feedPrefs.voiceOff;
@@ -29845,7 +29852,7 @@ feedHeadSlides=function(){
   const s=GUIDE_SECTIONS.find(x=>x.key==='seance'), a=s&&s.articles[3]; if(!a) return;
   a.tFr='Pourquoi on te propose d’alléger'; a.tEn='Why we sometimes suggest going easier';
   a.sFr='Quatre raisons, une seule à la fois'; a.sEn='Four reasons, one at a time';
-  a.bFr='L’app te propose parfois d’y aller plus doucement. Quatre raisons possibles, et une seule à la fois : un dernier effort au maximum, un entraînement qui a beaucoup augmenté sur sept jours, un retour après une coupure, ou ton ressenti du jour quand tu réponds « Fatigué » ou « Épuisé ».\n\nUn effort intense ne déclenche rien : c’est le but d’une séance HIIT.\n\nTu vois toujours la raison. Sauf pour ton ressenti du jour, rien ne change sans ton accord. Aller plus doucement n’est pas rater : c’est faire ce que ton corps peut aujourd’hui.';
+  a.bFr='L’app te propose parfois d’y aller plus doucement. Quatre raisons possibles, et une seule à la fois : un dernier effort au maximum, un entraînement qui a beaucoup augmenté sur sept jours, un retour après une coupure, ou ton ressenti du jour quand tu réponds « À plat » ou « Épuisé ».\n\nUn effort intense ne déclenche rien : c’est le but d’une séance HIIT.\n\nTu vois toujours la raison. Sauf pour ton ressenti du jour, rien ne change sans ton accord. Aller plus doucement n’est pas rater : c’est faire ce que ton corps peut aujourd’hui.';
   a.bEn='The app sometimes suggests going easier. Four possible reasons, one at a time: a last effort at maximum, training that has ramped up a lot over seven days, a return after a break, or how you feel today when you answer “Tired” or “Exhausted”.\n\nAn intense effort triggers nothing: that is the point of HIIT.\n\nYou always see the reason. Apart from how you feel today, nothing changes without your say. Going easier is not failing: it is doing what your body can today.';
 })();
 
@@ -29955,7 +29962,8 @@ function fdfEnCours(){
     const pct=cible ? Math.min(100,Math.round(x.val/cible*100)) : (x.cl.length?Math.round(x.val/Math.max(1,x.cl[0].valeur)*100):0);
     const noms=x.cl.slice(0,2).map(p=>p.id==='me'?FT('toi','you'):p.nom).join(FT(' et ',' and '));
     h+=fdfBtn('fdf-hero','openDefiPartage(\''+dp.id+'\')',
-      '<span class="top"><span class="v">'+x.val+'<small>'+(cible?' / '+cible:'')+' '+u+'</small></span><span class="r">'+fdfRestants(x.r,x.fini)+'</span></span>'
+      '<span class="titre">'+dpNom(dp)+'</span>'
+      +'<span class="top"><span class="v">'+x.val+'<small>'+(cible?' / '+cible:'')+' '+u+'</small></span><span class="r">'+fdfRestants(x.r,x.fini)+'</span></span>'
       +'<span class="bar"><i style="width:'+pct+'%;background:'+(FDF_COL[dp.unite]||FDF_COL.minutes)+'"></i></span>'
       +'<span class="who">'+(x.cl.length>1?'<b>'+rang(x.moi)+' '+FT('sur','of')+' '+x.cl.length+'</b> · '+noms:noms)+(reste?' · '+FT('encore ','')+reste+' '+u+FT('',' to go'):'')+'</span>');
   }
@@ -29968,7 +29976,7 @@ function fdfEnCours(){
 }
 function fdfCatalogue(){
   const dates=defisDatesProposes().filter(d=>!defiDateDejaRejoint(d));
-  let h=dates.length ? '<div class="fdf-lbl"><span>'+FT('Cette semaine','This week')+'</span></div>'
+  let h=dates.length ? '<div class="fdf-lbl"><span>'+FT('En ce moment','Right now')+'</span></div>'
     +dates.map(d=>{ const n=dpParticipantsProbables(d).length; return fdfRow(d.unite, d.cible, d.cible+' '+uniteLbl(d.unite,d.cible), libelleCadence(d.cadence)+(n?' · '+fdfGens(n):''), 'apercuDefiDate(\''+d.modeleId+'\')'); }).join('') : '';
   const libres=DEFIS_CATALOGUE.filter(d=>!getUserDefi(d.id) && defiVisiblePourProfil(d));
   if(libres.length){
@@ -30152,8 +30160,9 @@ function feedProgShow(){
     b.style.display='block'; feedBilansRender();
     if(scr.classList.contains('active')){ feedPrefs.bilanVu=Date.now(); feedSave(); feedBilanPoint(); }
   } else {
-    b.style.display='none'; tabs.style.display='';
+    b.style.display='none';
     const t=document.getElementById('progTabHome'); if(t){ t.style.display=''; setProgTab(t,'accueil'); }
+    tabs.style.display='none';   // 10 déc. : une seule page, plus de 7 / 30 / 90 jours (l'ancienne vue affichait encore la douleur)
   }
 }
 window.feedProgHead=function(){
@@ -30178,6 +30187,16 @@ function feedProfilNav(){
   if(solo && !n && src){ n=document.createElement('div'); n.id='profilBnav'; n.className='bnav'; n.innerHTML=src.innerHTML; p.appendChild(n); }
   if(!solo && n) n.remove();
   if(solo) BNAV_ROOTS.add('profil'); else BNAV_ROOTS.delete('profil');
+  feedProfilVoix(p,solo);
+}
+/* Une seule section pour la voix : l'interrupteur du fil, et le choix de la voix à côté. */
+function feedProfilVoix(p,solo){
+  const ligne=p.querySelector('[onclick="showVoicePicker()"]:not([data-solo])'), sw=document.getElementById('feedVoiceSw'); if(!ligne || !sw) return;
+  const ancienne=ligne.parentElement, titre=ancienne.previousElementSibling, carte=sw.parentElement.parentElement;
+  ancienne.style.display=solo?'none':''; if(titre) titre.style.display=solo?'none':'';
+  let c=carte.querySelector('[data-solo]');
+  if(solo && !c){ c=ligne.cloneNode(true); c.dataset.solo='1'; c.style.borderTop='1px solid var(--border)'; carte.appendChild(c); updateVoiceRowLabel(); }
+  if(!solo && c) c.remove();
 }
 function feedNavProgres(){
   const solo=feedSolo(); feedProfilNav();
@@ -30213,6 +30232,10 @@ function feedNavProgres(){
   };
   const badge=updateCoachIaBadge;
   updateCoachIaBadge=function(){ const r=badge.apply(this,arguments); if(feedSolo()) feedBilanPoint(); return r; };
+  // La voix choisie est gardée, et le fil s'en sert.
+  selectedVoiceURI=feedPrefs.voix||selectedVoiceURI;
+  const choisir=selectVoice;
+  selectVoice=function(i){ const r=choisir.apply(this,arguments); feedPrefs.voix=selectedVoiceURI; feedSave(); return r; };
   const vers=feedVersProgres;
   feedVersProgres=function(){ feedProgSub='donnees'; return vers.apply(this,arguments); };
 })();
