@@ -1523,6 +1523,21 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedLive .fl-big .v.below{color:#8F8E9E}
 #feedLive .fl-big .l{display:flex;justify-content:flex-end;color:#A8A7B8}
 #feedLive .fl-big .l svg{width:22px;height:22px}
+/* Se comparer à soi-même : « la dernière fois », l'anneau, le score */
+:is(#feedSetup,#flSetup) .fs-last{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:#A8A7B8;text-align:center}
+:is(#feedSetup,#flSetup) .fs-last:empty{display:none}
+@media (max-width:360px){ #feedSetup .fs-last{font-size:12.5px;gap:6px} }
+:is(#feedSetup,#flSetup) .fs-last svg{width:16px;height:16px;flex:none;color:var(--brand-fixed)}
+:is(#feedSetup,#flSetup) .fs-last b{color:#EDEFF2}
+#feedLive .ls-col > .fs-last{grid-column:1/-1}
+#feedLive .fg .ghost{fill:none;stroke:#EDEFF2;stroke-opacity:.75;stroke-width:3.5}
+#feedLive .fl-score{display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#EDEFF2;font-variant-numeric:tabular-nums}
+#feedLive .fl-score b{display:flex;align-items:center;gap:4px;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:44px;line-height:1;letter-spacing:-1px}
+#feedLive .fl-score b small{font-size:22px;letter-spacing:0}
+#feedLive .fl-score b svg{width:24px;height:24px}
+#feedLive .fl-score span{font-size:15px;font-weight:700;color:#A8A7B8}
+#feedLive .fl-score.up b{color:var(--brand-fixed)}
+#feedLive.camon .fl-score{filter:drop-shadow(0 1px 6px rgba(0,0,0,.75))}
 #feedLive .fl-center{position:absolute;left:0;right:0;top:130px;height:172px}
 #feedLive .fl-center.gauge{top:0;bottom:0;height:auto;pointer-events:none}
 #feedLive .fg{position:absolute;left:50%;margin-left:-278px;bottom:0;overflow:visible;pointer-events:none}
@@ -3085,7 +3100,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
     <div class="fs-seg" id="fsTabs"></div>
     <div class="fs-txt" id="fsTxt"></div>
   </div>
-  <div class="fs-foot"><div class="fs-dur" id="fsDur"></div><button class="fs-go" id="fsGo" onclick="feedSetupGo()">Je suis prêt</button></div>
+  <div class="fs-foot"><div class="fs-last" id="fsLast"></div><div class="fs-dur" id="fsDur"></div><button class="fs-go" id="fsGo" onclick="feedSetupGo()">Je suis prêt</button></div>
 </div>
 
 <!-- ================= LIVE PAYSAGE ================= -->
@@ -26918,10 +26933,10 @@ function feedOpenStory(id){
   ov.innerHTML='<div class="sbg" style="background-image:url(\''+photo+'\')"></div><div class="sov"></div><div class="sin">'
     +'<div class="sh">'+(FEED_PORTRAITS[s.nom.split(' ')[0]] ? '<img class="av" style="object-fit:cover" src="'+FEED_PORTRAITS[s.nom.split(' ')[0]]+'" alt="">' : (s.mine ? '<img class="av" style="object-fit:cover" src="'+feedAvatarSrc()+'" alt="">' : '<span class="av">'+s.ini+'</span>'))+'<div><div style="font-weight:700;font-size:15px;">'+s.nom+'</div><div style="font-size:12.5px;color:#A8A7B8;">'+s.ago+'</div></div>'
     +'<button class="sx" onclick="feedCloseStory()" aria-label="'+FT('Fermer','Close')+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
-    +'<div class="sc"><div style="font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#A8A7B8;">'+FT('Aujourd’hui','Today')+'</div>'
-    +'<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif;font-weight:800;font-size:96px;line-height:1;letter-spacing:-3px;">'+s.min+'</span><span style="font-size:20px;font-weight:600;color:#A8A7B8;">'+FT('minutes','minutes')+'</span></div>'
-    +'<div style="font-size:16px;line-height:1.45;margin-top:6px;">'+(s.txt||s.exo)+'</div>'
-    +(s.rythme>=3?'<div style="font-size:14px;color:#A8A7B8;">'+feedTenuTxt(s.rythme)+(s.tag?' · '+s.tag:'')+'</div>':'')+'</div>'
+    +'<div class="sc"><div style="font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#A8A7B8;">'+(s.kind==='week'?FT('Ta semaine','Your week'):FT('Aujourd’hui','Today'))+'</div>'
+    +'<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif;font-weight:800;font-size:96px;line-height:1;letter-spacing:-3px;">'+feedStoryBig(s)[0]+'</span><span style="font-size:20px;font-weight:600;color:#A8A7B8;">'+feedStoryBig(s)[1]+'</span></div>'
+    +'<div style="font-size:16px;line-height:1.45;margin-top:6px;">'+(s.kind==='week' ? feedWeekTxt(s) : (s.txt||s.exo))+'</div>'
+    +(s.kind==='week' ? feedWeekStrip(s.days) : s.rythme>=3?'<div style="font-size:14px;color:#A8A7B8;">'+feedTenuTxt(s.rythme)+(s.tag?' · '+s.tag:'')+'</div>':'')+'</div>'
     +(mine
       ? '<button class="sbtn sb2" onclick="feedRemoveMyStory()">'+FT('Retirer ma bulle','Remove my bubble')+'</button>'
       : '<div style="display:flex;gap:10px;"><button class="sbtn sb1'+(bravo?' on':'')+'" style="flex:1" onclick="feedBravo(\''+id+'\',this)">'+(bravo?FT('Bravo envoyé','Bravo sent'):FT('Bravo','Bravo'))+'</button>'
@@ -26934,6 +26949,19 @@ function feedCloseStory(){ const o=document.getElementById('feedStory'); if(o) o
 function feedBravo(id,btn){ feedPrefs.bravo=feedPrefs.bravo||{}; feedPrefs.bravo[id]=feedDayKey(); feedSave(); btn.classList.add('on'); btn.textContent=FT('Bravo envoyé','Bravo sent'); }
 function feedRemoveMyStory(){ delete feedPrefs.myStory; feedSave(); feedCloseStory(); feedRenderBubbles(); toast(FT('Bulle retirée','Bubble removed')); }
 /* ----- Proposition de partage : au bilan (quand on arrête), une fois par jour, jamais seul ----- */
+/* Carte « Ta semaine » (9 déc. 2026) : proposée au bilan, une fois par semaine calendaire, dès 3 jours faits. Remplace la carte du jour ce jour-là. */
+function feedWeekKey(){ const wd=(new Date().getDay()+6)%7; return String(feedDayStart(wd)); }
+function feedWeekData(){ const wd=(new Date().getDay()+6)%7, days=[]; for(let i=0;i<7;i++) days.push(i<=wd ? feedDayMin(wd-i) : null); return {days, min:days.reduce((a,x)=>a+(x||0),0), nb:days.filter(x=>x>0).length}; }
+function feedShareWeekDue(){ if(feedPrefs.shareOff || feedPrefs.shareWeekKey===feedWeekKey()) return false; return feedWeekData().nb>=3; }
+function feedNbJours(n){ return n+' '+(n>1?FT('jours','days'):FT('jour','day')); }
+function feedWeekStrip(days,mini){
+  if(!days) return '';
+  const L=currentLang==='fr' ? ['L','M','M','J','V','S','D'] : ['M','T','W','T','F','S','S'], h=mini?20:34;
+  return '<div style="display:flex;gap:'+(mini?3:6)+'px;margin-top:'+(mini?7:16)+'px">'+days.map((m,i)=>'<div style="flex:1;text-align:center"><div style="height:'+h+'px;border-radius:'+(mini?5:8)+'px;background:'+(m>0?'var(--brand-fixed)':m===null?'rgba(255,255,255,.05)':'rgba(255,255,255,.14)')+'"></div>'
+    +'<div style="font-size:'+(mini?8:11)+'px;font-weight:700;color:#A8A7B8;margin-top:4px">'+L[i]+'</div></div>').join('')+'</div>';
+}
+function feedWeekTxt(s){ const nb=(s.days||[]).filter(x=>x>0).length; return s.min && nb ? feedNbJours(nb) : ''; }
+function feedStoryBig(s){ if(s.kind==='week' && !s.min){ const nb=(s.days||[]).filter(x=>x>0).length; return [nb, FT(nb>1?'jours':'jour', nb>1?'days':'day')]; } return [s.min, FT('minutes','minutes')]; }
 function feedShareDue(){
   if(feedPrefs.shareOff) return false;
   if(feedPrefs.shareDay===feedDayKey()) return false;
@@ -26942,6 +26970,12 @@ function feedShareDue(){
 }
 function feedShareDraftCard(){
   const d=window._feedShareDraft||{}, on=window._feedShareOn||{exo:true,min:true,rythme:true}, el=document.getElementById('fshPrev'); if(!el) return;
+  if(d.kind==='week'){
+    el.innerHTML='<div style="position:absolute;inset:0;background:linear-gradient(160deg,#10343a,#0c1a1e 70%)"></div><div style="position:absolute;left:10px;right:10px;bottom:10px;"><div style="font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--brand-fixed)">'+FT('Ta semaine','Your week')+'</div>'
+      +'<div style="font-family:var(--font-head);font-weight:800;font-size:26px;line-height:1.1;color:#fff">'+(on.min?d.min+'<span style="font-size:12px;font-weight:700;margin-left:3px">min</span>':feedNbJours(d.nb))+'</div>'
+      +(on.min?'<div style="font-size:11.5px;font-weight:700;color:#fff;margin-top:2px">'+feedNbJours(d.nb)+'</div>':'')+(on.days?feedWeekStrip(d.days,true):'')+'</div>';
+    return;
+  }
   const r=d.rythme||0, line=[(on.exo&&d.exo)?d.exo:'', (on.rythme&&r>=3)?feedTenuTxt(r):''].filter(Boolean).join(' · ');
   el.innerHTML='<div style="position:absolute;inset:0;background:'+(d.photo?'url(\''+d.photo+'\') center/cover':'var(--bg3)')+'"></div><div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,10,15,.92) 8%,rgba(10,10,15,.2) 70%)"></div>'
     +'<div style="position:absolute;left:10px;right:10px;bottom:10px;"><div style="font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--brand-fixed)">'+FT('Aujourd’hui','Today')+'</div>'
@@ -26956,16 +26990,17 @@ function feedOfferShare(done){
   const rs=feedRunSession; if(rs && rs.sets && rs.sets.length) exo=rs.sets[rs.sets.length-1].nom;
   if(!exo){ const last=[...userSessionHistory].sort((a,b)=>b.date-a.date)[0]; if(last){ const e=feedExById((last.exoIds||[])[0]); exo=e?e.nom:(last.nom||''); } }
   const px=feedExPhotoByName(exo); photo=px.photo||'';
-  window._feedShareDraft={min, exo, rythme:r, photo}; window._feedShareOn={exo:true,min:true,rythme:true};
+  const wk = feedShareWeekDue() ? feedWeekData() : null;
+  window._feedShareDraft = wk ? {kind:'week', min:wk.min, days:wk.days, nb:wk.nb} : {min, exo, rythme:r, photo}; window._feedShareOn = wk ? {min:true,days:true} : {exo:true,min:true,rythme:true};
   const tg=(k,l)=>'<button id="fsh_'+k+'" class="fsh-t on" onclick="feedShareTog(\''+k+'\')"><span>'+l+'</span><i><b></b></i></button>';
   showModal(
     '<div style="text-align:center;"><div style="width:52px;height:52px;border-radius:50%;margin:2px auto 8px;border:1.5px solid var(--brand-fixed);display:flex;align-items:center;justify-content:center;color:var(--brand-fixed)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 12.6l4.2 4.2 8.6-9.4"/></svg></div>'
     +'<div style="font-size:21px;font-weight:800;color:var(--white);font-family:var(--font-head);">'+FT('Séance faite','Done')+'</div>'
-    +'<div style="font-size:13.5px;color:var(--gray2);margin-top:2px;">'+min+' '+FT('minutes aujourd’hui','minutes today')+(r>=3?' · '+feedTenuTxt(r):'')+'</div></div>'
-    +'<div style="font-size:18px;font-weight:800;color:var(--white);margin-top:18px;font-family:var(--font-head);">'+FT('Partager à tes amis ?','Share with your friends?')+'</div>'
+    +'<div style="font-size:13.5px;color:var(--gray2);margin-top:2px;">'+(wk ? wk.min+' '+FT('minutes cette semaine','minutes this week')+' · '+feedNbJours(wk.nb) : min+' '+FT('minutes aujourd’hui','minutes today')+(r>=3?' · '+feedTenuTxt(r):''))+'</div></div>'
+    +'<div style="font-size:18px;font-weight:800;color:var(--white);margin-top:18px;font-family:var(--font-head);">'+(wk ? FT('Partager ta semaine à tes amis ?','Share your week with your friends?') : FT('Partager à tes amis ?','Share with your friends?'))+'</div>'
     +'<div style="font-size:13px;color:var(--gray);margin-top:3px;line-height:1.45;">'+FT('Ils verront ça 24 heures, et pourront te dire bravo. C’est tout.','They will see it for 24 hours and can say bravo. That’s all.')+'</div>'
     +'<div style="display:flex;gap:12px;margin:14px 0 12px;align-items:stretch;"><div id="fshPrev" style="position:relative;width:104px;min-height:150px;border-radius:14px;overflow:hidden;flex:none;border:1px solid var(--border)"></div>'
-    +'<div style="flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;">'+tg('exo',FT('Exercice','Exercise'))+tg('min',FT('Minutes du jour','Minutes today'))+tg('rythme',FT('Ma régularité','My consistency'))+'</div></div>'
+    +'<div style="flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;">'+(wk ? tg('min',FT('Minutes de la semaine','Minutes this week'))+tg('days',FT('Jours faits','Days done')) : tg('exo',FT('Exercice','Exercise'))+tg('min',FT('Minutes du jour','Minutes today'))+tg('rythme',FT('Ma régularité','My consistency')))+'</div></div>'
     +'<div style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--gray);line-height:1.45;margin-bottom:10px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>'+FT('Ta gêne, ta charge et ta jauge ne sont jamais partagées, même si tu le voulais.','Your discomfort, load and gauge are never shared, even if you wanted to.')+'</span></div>'
     +'<button class="fshare-b" onclick="feedShareYes()">'+FT('Partager · 24 h','Share · 24 h')+'</button>'
     +'<button class="fshare-g" onclick="feedShareNo()">'+FT('Pas cette fois','Not this time')+'</button>'
@@ -26974,8 +27009,8 @@ function feedOfferShare(done){
   feedShareDraftCard();
 }
 function feedShareFinish(){ closeModal(); const f=window._feedShareDone; window._feedShareDone=null; if(f) f(); }
-function feedShareYes(){ const d=window._feedShareDraft||{}, on=window._feedShareOn||{exo:true,min:true,rythme:true}; feedPrefs.myStory={ts:Date.now(), min:on.min?d.min:0, exo:on.exo?d.exo:'', rythme:on.rythme?d.rythme:0}; feedPrefs.shareDay=feedDayKey(); feedSave(); feedRenderBubbles(); feedShareFinish(); toast(FT('Partagé à tes amis pour 24 h','Shared with your friends for 24 h')); }
-function feedShareNo(){ feedPrefs.shareDay=feedDayKey(); feedSave(); feedShareFinish(); }
+function feedShareYes(){ const d=window._feedShareDraft||{}, on=window._feedShareOn||{exo:true,min:true,rythme:true}; feedPrefs.myStory = d.kind==='week' ? {ts:Date.now(), kind:'week', min:on.min?d.min:0, days:on.days?d.days:null} : {ts:Date.now(), min:on.min?d.min:0, exo:on.exo?d.exo:'', rythme:on.rythme?d.rythme:0}; if(d.kind==='week') feedPrefs.shareWeekKey=feedWeekKey(); feedPrefs.shareDay=feedDayKey(); feedSave(); feedRenderBubbles(); feedShareFinish(); toast(FT('Partagé à tes amis pour 24 h','Shared with your friends for 24 h')); }
+function feedShareNo(){ feedPrefs.shareDay=feedDayKey(); if((window._feedShareDraft||{}).kind==='week') feedPrefs.shareWeekKey=feedWeekKey(); feedSave(); feedShareFinish(); }
 function feedShareNever(){ feedPrefs.shareDay=feedDayKey(); feedPrefs.shareOff=true; feedSave(); feedShareFinish(); feedSyncShareSw(); }
 function feedSyncShareSw(){ const sw=document.getElementById('feedShareSw'); if(sw) sw.classList.toggle('on', !feedPrefs.shareOff); }
 function feedToggleShare(){ feedPrefs.shareOff=!feedPrefs.shareOff; feedSave(); feedSyncShareSw(); }
@@ -27282,11 +27317,12 @@ function feedPerfCompare(id,run){
   if(!b) return {up:false, t:FT('Première fois : ce sera ta référence','First time: this is your baseline'), court:FT('première fois','first time')};
   const w=feedQuandAvant(b.ts,a.ts), m=FT('Meilleure série ','Best set ')+a.pct+' % · ', d=a.pct-b.pct;
   if(a.lv>b.lv) return {up:true, t:FT('Un cran de plus depuis ','One notch up since ')+w, court:FT('un cran de plus','one notch up')};
-  if(a.lv<b.lv) return {up:false, t:FT('Au cran ','At notch ')+b.lv+' : '+b.pct+' % '+w, court:FT('avant : cran ','before: notch ')+b.lv};
+  const seul={up:false, t:FT('Meilleure série ','Best set ')+a.pct+' %', court:''};   // quand c'est moins, on ne rappelle pas le chiffre d'avant (10 déc. 2026)
+  if(a.lv<b.lv) return seul;
   if(d>=5) return {up:true, t:m+'+'+d+FT(' depuis ',' since ')+w, court:'+'+d+FT(' depuis ',' since ')+w};
   if(d>-5 && a.len>b.len) return {up:true, t:FT('Une série plus longue depuis ','A longer set since ')+w, court:FT('série plus longue','longer set')};
   if(d>-5) return {up:false, t:m+FT('comme ','same as ')+w, court:FT('comme ','same as ')+w};
-  return {up:false, t:m+b.pct+' % '+w, court:b.pct+' % '+w};
+  return seul;
 }
 
 /* ---------- Le bilan : le score, quatre chiffres, une proposition. Le reste au toucher. ---------- */
@@ -28277,9 +28313,17 @@ function feedSetupTxt(){
       +'</li>').join('')+'</ul>';
 }
 function feedSetupTab(t){ if(!feedSetupState) return; feedSetupState.vid=t; feedSetupVideo(); feedSetupTxt(); }
+function feedLastTxt(ex){
+  const L=feedExoLog(ex.id), x=L[L.length-1], secs=feedFmt(ex)==='s'; if(!x) return '';
+  const q = secs ? (x.sec ? x.sec+FT(' s au-dessus du seuil',' s above the threshold') : '') : (Math.round(x.reps)>0 ? Math.round(x.reps)+(Math.round(x.reps)>1?FT(' répétitions',' reps'):FT(' répétition',' rep')) : '');
+  if(!q) return '';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>'
+    +'<span>'+FT('La dernière fois : ','Last time: ')+'<b>'+q+'</b>'+(x.lv?', '+FT('cran ','notch ')+x.lv:'')+'</span>';
+}
 function feedSetupDur(){
   const st=feedSetupState, el=document.getElementById('fsDur'); if(!st||!el) return;
   const secs=feedFmt(st.ex)==='s', cur=secs?feedSec(st.ex):feedRepsGoal(st.ex), u=secs?' s':FT(' rép.',' reps');
+  const l=document.getElementById('fsLast'); if(l) l.innerHTML=feedLastTxt(st.ex);
   el.innerHTML=(secs?FEED_DUREES:feedRepsChoix(st.ex)).map(d=>'<button class="'+(d===cur?'on':'')+'" aria-pressed="'+(d===cur)+'" onclick="feedSetDur('+d+')">'+d+u+'</button>').join('');
 }
 function feedSetDur(d){
@@ -28316,7 +28360,7 @@ function feedSetupPlace(land){
   const move=(n,to)=>{ const mark=document.createComment('fs'); n.before(mark); to.appendChild(n); feedSetupMoved.push([n,mark]); };
   move(document.getElementById('fsVideo'),v);
   move(document.querySelector('#feedSetup .fs-back'),v); move(document.getElementById('fsVoice'),v);
-  ['fsTitle','fsTabs','fsTxt','fsDur','fsGo'].forEach(i=>move(document.getElementById(i),col));
+  ['fsTitle','fsTabs','fsTxt','fsLast','fsDur','fsGo'].forEach(i=>move(document.getElementById(i),col));
 }
 /* « Changer d’exercice » : le feed, téléphone dans le clapet. On fait défiler de bas en haut. */
 function feedLandOpen(want){
@@ -28512,6 +28556,20 @@ function feedLiveBegin(){
 const FG={cx:278, cy:296, r:200};
 function fgPt(t,r){ const a=Math.PI*(1-t); return [+(FG.cx+r*Math.cos(a)).toFixed(1), +(FG.cy-r*Math.sin(a)).toFixed(1)]; }
 function fgArc(t0,t1){ if(t1-t0<.004) return ''; const a=fgPt(t0,FG.r), b=fgPt(t1,FG.r); return 'M'+a[0]+' '+a[1]+'A'+FG.r+' '+FG.r+' 0 0 1 '+b[0]+' '+b[1]; }
+/* ---------- Se comparer à soi-même (9 déc. 2026) : toujours à cran égal, jamais « moins bien ». ---------- */
+function feedGhost(f){ if(f.mob) return null; const L=feedExoLog(f.ex.id); for(let i=L.length-1;i>=0;i--) if(L[i].lv===f.level && L[i].int) return L[i].int; return null; }
+function feedBestPct(f){ const v=feedPerfLog(f.ex.id).filter(x=>x.lv===f.level).map(x=>x.pct); return v.length ? Math.max(...v) : null; }
+/* Même score que le bilan (part faite au-dessus du seuil), calculé au fil de l'eau. Rien tant qu'il n'y a pas de meilleur à ce cran. */
+function feedScoreLive(f){
+  const best=f.mob ? null : feedBestPct(f); if(best==null) return '';
+  const assez = f.sec ? f.wall>=f.dur0/2 : f.tries>=Math.ceil(f.goalReps/2);   // pas avant la mi-série : sinon 5 sur 5 crie « 100 % »
+  const cur = f.sec ? Math.round(Math.min(f.effort,f.dur0)/Math.max(1,f.wall)*100) : Math.round(f.reps/Math.max(1,f.tries)*100);
+  const devant = assez && cur>=best;
+  const dit = (assez ? FT('Score en direct '+cur+' %. ','Live score '+cur+'%. ') : '')+FT('Ton meilleur à ce cran : '+best+' %.','Your best at this notch: '+best+'%.');
+  return '<div class="fl-score'+(devant?' up':'')+'" role="img" aria-label="'+dit+'">'
+    +(assez ? '<b>'+(devant?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>':'')+cur+'<small>%</small></b>' : '')
+    +'<span>'+FT('meilleur','best')+' '+best+' %</span></div>';
+}
 function feedLiveCenterBuild(f){
   const c=document.getElementById('flCenter');
   c.classList.toggle('gauge',!f.mob); c.parentElement.classList.toggle('gz',!f.mob); c.parentElement.classList.toggle('reps',!f.sec && !f.mob);
@@ -28521,6 +28579,7 @@ function feedLiveCenterBuild(f){
     c.innerHTML='<svg class="fg" id="fg" viewBox="0 0 556 390" width="556" height="390">'
       +'<path class="tr" d="'+fgArc(0,1)+'"/><path id="fgFill" class="fill"/>'
       +'<path id="fgTh" class="th"/><circle id="fgHandle" class="handle" r="11"/>'
+      +'<circle id="fgGhost" class="ghost" r="10" style="display:none"/>'
       +'<circle id="fgDot" class="dot" r="16"/><text id="fgSec" class="sec" x="278" y="290"></text>'
       +'<path class="hit" d="'+fgArc(0,1)+'"/></svg>';
     const g=document.getElementById('fg'); let drag=false;
@@ -28551,6 +28610,8 @@ function feedGaugeRender(f){
   el('fgTh').setAttribute('d','M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]);
   el('fgHandle').setAttribute('cx',h[0]); el('fgHandle').setAttribute('cy',h[1]);
   el('fgDot').setAttribute('cx',p[0]); el('fgDot').setAttribute('cy',p[1]);
+  const gh=feedGhost(f), gEl=el('fgGhost');   // où tu en étais la dernière fois, à ce cran
+  if(gEl){ gEl.style.display=gh==null?'none':''; if(gh!=null){ const g=fgPt(feedClamp(gh/100,0,1),FG.r); gEl.setAttribute('cx',g[0]); gEl.setAttribute('cy',g[1]); } }
   const n=f.sec ? Math.max(0,Math.ceil(f.dur0-f.effort)) : f.reps;
   el('fgSec').innerHTML = f.sec ? n : n+'<tspan class="of"> / '+f.goalReps+'</tspan>';
   el('fg').setAttribute('role','img');
@@ -28597,6 +28658,7 @@ function feedLiveStep(f,dt){
     const sd = f.int>=f.lo+2 ? 1 : f.int<f.lo-2 ? -1 : f.side;
     if(sd!==f.side && f.wall-(f.sideT===undefined?-9:f.sideT)>=1){ f.side=sd; f.sideT=f.wall; feedBuzz(sd>0 ? [35] : [200]); }
   }
+  if(!f.mob && f.phase==='effort' && !f.ghostHit){ const gh=feedGhost(f); if(gh!=null && gh>f.lo+4){ if(f.int<gh) f.ghostArme=true; else if(f.ghostArme){ f.ghostHit=true; if(f.wall-(f.sideT===undefined?-9:f.sideT)>1) feedBuzz([35]); } } }   // pas de double vibration avec le seuil
   const hrT=70+(feedHrMax()-70)*(f.int/100)*.97; f.hr+=(hrT-f.hr)*Math.min(1,dt/16);
   const working = !f.sec || f.mob || f.int>=f.lo;
   f.below = f.sec && !working;
@@ -28643,7 +28705,7 @@ function feedLiveRender(){
   const kc=Math.round(f.kcal0 + (f.n ? feedSetKcal(f.cardio,f.intSum/f.n,f.wall,f.mob) : 0));
   const hr=Math.round(f.hr);
   document.getElementById('flKcal').innerHTML = (pr.calories!==false ? '<span role="img" aria-label="'+FT('Environ '+kc+' kilocalories aujourd’hui','About '+kc+' kcal today')+'">'+FEED_ICO_LIVE.flame+'≈ '+kc+'</span>' : '')+(pr.hr ? '<span role="img" aria-label="'+FT(hr+' battements par minute',hr+' beats per minute')+'">'+FEED_ICO_LIVE.pulse+hr+'</span>' : '');
-  document.getElementById('flBig').innerHTML='';   // plus de coin « cible » : l'objectif est dans le chiffre du centre (« 7 / 20 »)
+  document.getElementById('flBig').innerHTML=feedScoreLive(f);   // en haut à droite : ton score en direct face à ton meilleur au même cran
   feedGaugeRender(f);
   const cue=document.getElementById('flCue'), txt=f.cue||'';
   const fleches=f.int<f.lo && (txt===FEED_PLUS_VITE()||txt===FEED_PLUS_FORT());
@@ -28681,7 +28743,7 @@ function feedLiveFinish(why){
     level:f.level, dur0:f.dur0, goal:f.goalReps, tries:f.tries };
   const run=feedRunEnsure(); set.run=run.start; run.sets.push(set); feedPerfAdd(run.start,set); run.lastEnd=Date.now();
   feedLastLive={ts:Date.now(), hr:f.hr};
-  if(!f.mob){ const lg=feedExoLog(f.ex.id); lg.push({ts:set.ts, reps:set.reps, cad:Math.round(set.cad), hr:Math.round(set.hrAvg), int:Math.round(set.intAvg), desc:+set.desc.toFixed(2), amp:+set.amp.toFixed(2), reg:+set.reg.toFixed(3)}); if(lg.length>60) lg.splice(0,lg.length-60); }
+  if(!f.mob){ const lg=feedExoLog(f.ex.id); lg.push({ts:set.ts, lv:set.level, sec:set.timedEx?Math.round(set.effort):0, reps:set.reps, cad:Math.round(set.cad), hr:Math.round(set.hrAvg), int:Math.round(set.intAvg), desc:+set.desc.toFixed(2), amp:+set.amp.toFixed(2), reg:+set.reg.toFixed(3)}); if(lg.length>60) lg.splice(0,lg.length-60); }
   if(feedPlaylist && why!=='stop'){ feedPlaylist.count=feedPlaylist.count||{}; feedPlaylist.count[f.ex.id]=(feedPlaylist.count[f.ex.id]||0)+1; }
   feedSave();
   rc = f.sec ? 0 : f.reps; exerciseStartTime=Date.now()-w*1000;
@@ -29653,13 +29715,14 @@ function fdfCatalogue(){
   function putLog(id,series){
     const L=feedExoLog(id); for(let i=L.length-1;i>=0;i--) if(L[i].demo) L.splice(i,1);
     const n=series.length, now=Date.now();
-    series.forEach((v,i)=>{ const base=feedMonday(n-1-i).getTime(); [2,3].forEach(d=>{ const ts=base+d*DAY+12*3600000; if(ts<=now) L.push(Object.assign({ts,demo:1},v)); }); });
+    series.forEach((v,i)=>{ const base=feedMonday(n-1-i).getTime(); [2,3].forEach(d=>{ const ts=base+d*DAY+12*3600000; if(ts<=now) L.push(Object.assign({ts,demo:1,lv:feedLevelNext(id)},v)); }); });
     L.sort((a,b)=>a.ts-b.ts); if(L.length>60) L.splice(0,L.length-60);
   }
   function seedLogs(){
     const sb=[], REPS=[32,34,36,37.8], HR=[150,148,146,144];
     for(let i=0;i<24;i++){ const j=i-20; sb.push({reps:j>=0?REPS[j]:20+i*.5, hr:j>=0?HR[j]:Math.round(160-i*.3), cad:95, int:62, desc:j>=0?1.4:+(1.1+i*.012).toFixed(2), amp:.9, reg:.08}); }
     putLog('EX-S01',sb);
+    putLog('EX-E12',Array.from({length:4},(_,i)=>({reps:18+i*2, hr:null, cad:24, int:56+i*3, desc:1.3, amp:.9, reg:.07})));
     putLog('EX-B06',Array.from({length:24},(_,i)=>({reps:Math.round((11+i*.18)*10)/10, hr:null, cad:34, int:55, desc:+(1.1+i*.013).toFixed(2), amp:.95, reg:.07})));
     putLog('EX-S07',Array.from({length:24},(_,i)=>({reps:70+Math.round(i*.8), hr:Math.round(158-i*.25), cad:92, int:64, desc:0, amp:.9, reg:.09})));
     feedSave();
@@ -29689,6 +29752,7 @@ function fdfCatalogue(){
     put('EX-B03',[[15,-1,88,96],[8,0,72,96]]);
     put('EX-B06',[[16,0,74,96],[9,0,88,96]]);
     put('EX-S07',[[18,-1,92,135],[11,0,87,135]]);
+    put('EX-E12',[[10,0,74,80],[3,0,82,96]]);
   }
   function perfBilan(lb){
     lb.sets.forEach(s=>{ const L=feedPerfLog(s.id), i=L.findIndex(x=>x.run===s.run); if(i>=0) L.splice(i,1); });
