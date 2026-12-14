@@ -27958,7 +27958,9 @@ function feedSetLevel(id,n){ feedPrefs.level=feedPrefs.level||{}; feedPrefs.leve
 <script id="feedHomeScript">
 /* ============================================================================================
    ACCUEIL (10 déc. 2026) — tous les 2 jours, une part du temps choisi par semaine ; la flamme ; carte, bulles, barre.
-   - Le temps par semaine (45, 75, 105 ou 150 min : feedPrefs.semaine). Tous les 2 jours, 2/7 de ce temps :
+   - Le palier se choisit par fenêtre de 2 jours : 15, 30, 45 ou 60 min (15 = le minimum). En interne on garde le total
+     de la semaine, feedPrefs.semaine = 52, 105, 158 ou 210 min (palier × 3,5). Avant le 14 déc. : 45, 75, 105 ou 150 min,
+     convertis au palier le plus proche (feedPaliersMigre). Tous les 2 jours, 2/7 de ce temps :
      13, 21, 30 ou 43 min. Les fenêtres s'enchaînent depuis le premier jour (feedPrefs.debut), sans tenir compte du lundi.
    - En haut, le chiffre principal : ce qu'il reste dans les 2 jours (« Reste 13 min d'ici ce soir »), puis « Fait ».
    - La flamme : fenêtres tenues d'affilée. Une ratée l'éteint sans changer le chiffre, deux de suite → 0. Record gardé.
@@ -27985,11 +27987,24 @@ function feedMix7(){
 }
 /* Numéro de jour calendaire, insensible au changement d'heure. */
 function feedDayIdx(ts){ const d=new Date(ts); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); }
-const FEED_MIN_JOUR=5, FEED_PAR_SEM=[45,75,105,150];
-/* `jour` : l'ancien réglage par jour (5, 10 ou 15), traduit tant que rien n'a été choisi depuis. */
+const FEED_MIN_JOUR=5, FEED_PAR_SEM=[52,105,158,210];   // total de la semaine pour 15, 30, 45 et 60 min tous les 2 jours
+const FEED_SEM_TXT={52:['1 h','1 h'],105:['1 h 45','1 h 45'],158:['2 h 40','2 h 40'],210:['3 h 30','3 h 30']};
+function feedSemTxt(w){ const t=FEED_SEM_TXT[w]; return t ? FT(t[0],t[1]) : Math.round(w)+' min'; }
+function feedSemNorm(v){ const p=Math.round(v*2/7); return FEED_PAR_SEM.reduce((a,b)=>Math.abs(Math.round(b*2/7)-p)<Math.abs(Math.round(a*2/7)-p)?b:a); }
+/* Les réglages d'avant (45, 75, 105, 150 ; ou le réglage par jour 5, 10, 15) passent au palier le plus proche.
+   La fenêtre en cours garde son ancien chiffre, la suivante prend le nouveau. */
+function feedPaliersMigre(){
+  if(feedPrefs.paliersV===2) return; feedPrefs.paliersV=2;
+  const v=feedPrefs.semaine!=null ? feedPrefs.semaine : {5:45,10:75,15:105}[feedPrefs.jour];
+  if(v!=null && !FEED_PAR_SEM.includes(v)){
+    const n=feedSemNorm(v); feedPrefs.semaine=n; delete feedPrefs.jour;
+    if(feedPrefs.cibles && feedPrefs.cibles.length){ const k=Math.max(0,Math.floor((feedDayIdx(Date.now())-feedDebut())/2))+1; feedPrefs.cibles=feedPrefs.cibles.filter(x=>x[0]<k).concat([[k,n]]); }
+  }
+  feedSave();
+}
 function feedSemCible(){
-  const j={5:45,10:75,15:105}[feedPrefs.jour];
-  return j || (FEED_PAR_SEM.includes(feedPrefs.semaine) ? feedPrefs.semaine : 75);
+  feedPaliersMigre();
+  return FEED_PAR_SEM.includes(feedPrefs.semaine) ? feedPrefs.semaine : 105;
 }
 /* Minutes par jour calendaire (numéro de jour → minutes arrondies).
    Une séance annoncée 5 min ou plus, allée jusqu'au bout, valide le jour même sans les repos (h.valide). */
@@ -29303,7 +29318,7 @@ window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} feedC
      positions → toutes les cochées comptent, 3 exercices dans la même avant d'en changer
      habitude  → exercices proposés d'abord + réglage du seuil sur les 2 premières séries de chaque exercice
      zone      → écartée du feed, remplacée dans les séances, signalée dans la recherche
-     temps     → minutes par semaine (45, 75, 105 ou 150) ; tous les 2 jours, 2/7 de ce temps
+     temps     → palier tous les 2 jours (15, 30, 45 ou 60 min ; 15 = le minimum)
    Les réponses sont gardées sur l'appareil (feedPrefs.onb).
    ============================================================================================ */
 const ONB_DOSE={endurance:['Cardio','Cardio','Renforcement'], renforcement:['Renforcement','Renforcement','Cardio'], tonicite:['Cardio','Renforcement'], reprise:['Cardio','Renforcement']};
@@ -29495,7 +29510,7 @@ function onbPrefill(){
   const z=(profile.zones||[]).map(onbZoneKey).filter(Boolean);
   mark('zone_opts', z.length ? z : ['none']);
   obObjectifsChoisis=(feedPrefs.onb.objectifs||[]).slice(0,1);
-  profile.semaine=(feedPrefs.jour || FEED_PAR_SEM.includes(feedPrefs.semaine)) ? feedSemCible() : null;
+  profile.semaine=(feedPrefs.jour || feedPrefs.semaine) ? feedSemCible() : null;
   profile.barre=typeof feedPrefs.onb.barre==='boolean' ? feedPrefs.onb.barre : null;
   const an=+String(userProfileData.dateNaissance||'').split('/')[2]; if(an) profile.age=String(new Date().getFullYear()-an);
   const pr=feedPrefs.profil||{}; if(pr.poids) profile.poids=String(pr.poids); profile.sexe=pr.sexe||'';
@@ -29506,12 +29521,12 @@ resetDemoState=function(){ onbResetBase(); onbReprendre(); };
 
 /* ---------- Réponses lues à l'écran ---------- */
 function onbSel(box){ return [...document.querySelectorAll('#'+box+' .ob-opt.sel')].map(o=>o.getAttribute('data-val')); }
-function onbSem(){
-  if(profile.semaine) return profile.semaine;
+function onbSemDefaut(){   // le palier conseillé : 15 pour débuter ou reprendre, 30 de temps en temps ou habitué, 45 plusieurs fois par semaine
   const h=profile.habitude;
-  if(profile.reprise || obObjectifsChoisis[0]==='reprise' || !h || h==='debute') return 45;
-  return h==='occasionnel' ? 75 : h==='habitude' ? 105 : 150;
+  if(profile.reprise || obObjectifsChoisis[0]==='reprise' || !h || h==='debute') return 52;
+  return h==='intensif' ? 158 : 105;
 }
+function onbSem(){ return profile.semaine || onbSemDefaut(); }
 
 /* ---------- Navigation ---------- */
 function onbReturn(){ window._onbEdit=false; back(); }
@@ -29539,15 +29554,16 @@ function onbPickBarre(v){ profile.barre=v; onbBarreRender(); }
 const onbOb1Base=nextIfOb1;
 nextIfOb1=function(){ if(window._onbEdit && posSelections.size) return onbReturn(); return onbOb1Base(); };
 
-/* ---------- Écran « temps par semaine » ---------- */
+/* ---------- Écran « temps tous les 2 jours » : 15, 30, 45 ou 60 min ---------- */
 function onbTempsRender(){
   const el=document.getElementById('obTempsBody'); if(!el) return;
-  const cur=onbSem(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
-  el.innerHTML='<h2 class="gap8">'+FT('Combien de temps par semaine\u00a0?','How long per week?')+'</h2>'
-    +'<p class="sub gap20">'+FT('Tous les 2 jours, tu en fais une part.','Every 2 days, you do a share of it.')+'</p>'
+  const cur=onbSem(), def=onbSemDefaut(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  const tag=t=>' <span style="font-size:11px;font-weight:800;color:var(--brand-fixed);border:1px solid var(--brand-fixed);border-radius:7px;padding:1px 6px;margin-left:6px;vertical-align:2px;">'+t+'</span>';
+  el.innerHTML='<h2 class="gap8">'+FT('Combien de temps tous les 2 jours\u00a0?','How long every 2 days?')+'</h2>'
+    +'<p class="sub gap20">'+FT('15 minutes, c’est le minimum. Tu pourras changer quand tu veux.','15 minutes is the minimum. You can change it any time.')+'</p>'
     +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">'
-    +FEED_PAR_SEM.map(w=>'<div class="ob-opt'+(w===cur?' sel':'')+'" onclick="onbPickSem('+w+')" data-val="'+w+'"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-clock"/></svg></div>'
-      +'<div style="flex:1"><div class="ob-label">'+w+' min</div><div class="ob-desc">'+FT(feedPart(w)+' min tous les 2 jours',feedPart(w)+' min every 2 days')+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>').join('')
+    +FEED_PAR_SEM.map((w,i)=>'<div class="ob-opt'+(w===cur?' sel':'')+'" onclick="onbPickSem('+w+')" data-val="'+w+'"><div class="ob-icon"><svg class="ki"><use href="#ki-ob-clock"/></svg></div>'
+      +'<div style="flex:1"><div class="ob-label">'+feedPart(w)+' min'+(i===0?tag(FT('Le minimum','The minimum')):'')+(w===def?tag(FT('Choisi pour toi','Picked for you')):'')+'</div><div class="ob-desc">'+FT('environ '+feedSemTxt(w)+' par semaine','about '+feedSemTxt(w)+' a week')+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>').join('')
     +'</div>';
   document.getElementById('obTempsNext').textContent=FT('Continuer →','Continue →');
 }
@@ -29582,7 +29598,7 @@ function onbRecapRender(){
   const pos=onbSel('pos_opts').filter(v=>ONB_POS[v]).map(v=>FT(ONB_POS[v].fr,ONB_POS[v].en));
   const h=ONB_HAB[profile.habitude], none=FT('Pas précisé','Not set');
   box.innerHTML='<div class="onb-ey" style="color:var(--brand-fixed)">'+FT('C’est prêt','All set')+'</div>'
-    +'<div class="onb-hero" onclick="onbEdit(\'ob_temps\')"><div><div class="n">'+w+' min<span>'+FT('par semaine','a week')+'</span></div><div class="s">'+FT(feedPart(w)+' min tous les 2 jours',feedPart(w)+' min every 2 days')+'</div></div><i class="onb-chev">›</i></div>'
+    +'<div class="onb-hero" onclick="onbEdit(\'ob_temps\')"><div><div class="n">'+feedPart(w)+' min<span>'+FT('tous les 2 jours','every 2 days')+'</span></div><div class="s">'+FT('environ '+feedSemTxt(w)+' par semaine','about '+feedSemTxt(w)+' a week')+'</div></div><i class="onb-chev">›</i></div>'
     +'<div class="onb-ey">'+FT('Ce qu’on a compris de toi','What we understood about you')+'</div>'
     +onbCard('ki-ob-pulse', FT('Mon objectif','My goal'), obj?trDyn(obj.lbl):none, 'ob_objectif')
     +onbCard('ki-ob-standing', FT('Mes positions','My positions'), pos.length?pos.join(' · '):FT('À vérifier, touche pour choisir','To check, tap to choose'), 'ob1', !pos.length)
@@ -29937,8 +29953,8 @@ feedHeadSlides=function(){
   assistantComputeAnswer=function(id){
     if(id!=='objectif' || !feedSolo()) return base.apply(this,arguments);
     const o=feedObjectif();
-    return FT('Tu as choisi '+o.semaine+' minutes par semaine. Tous les 2 jours, l’app t’en demande '+feedPart(o.semaine)+'. Ta flamme monte à chaque fois que tu les fais.',
-      'You chose '+o.semaine+' minutes a week. Every 2 days, the app asks for '+feedPart(o.semaine)+'. Your flame goes up every time you do them.')
+    return FT('Tu as choisi '+feedPart(o.semaine)+' minutes tous les 2 jours. Ta flamme monte à chaque fois que tu les fais.',
+      'You chose '+feedPart(o.semaine)+' minutes every 2 days. Your flame goes up every time you do them.')
       +' '+(o.held ? FT('Ces 2 jours sont faits.','These 2 days are done.') : '');
   };
 })();
@@ -30240,10 +30256,19 @@ function feedDetailHtml(k){
     return feedPvTete(FT('Régularité','Consistency'), '<span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,34)+'</span>'+f.n+' <small>'+FT('d’affilée','in a row')+'</small>')
       +'<div class="pv-sous">'+(f.record ? FT('record ','best ')+f.record : FT('Ta flamme s’allume à ta première fenêtre faite','Your flame lights up with your first window'))+'</div>'
       +'<div class="pv-bloc"><div class="pv-tot">'+FT('Cette semaine ','This week ')+'<b>'+o.total+' / '+o.semaine+' min</b></div><div class="pv-sem" style="height:'+HG+'px">'+W.map(v=>'<i style="height:'+Math.max(3,Math.round(v/mx*HG))+'px;background:'+(v>=o.semaine?'var(--brand-fixed)':'rgba(237,239,242,.18)')+'"></i>').join('')+'<u style="bottom:'+Math.round(o.semaine/mx*HG)+'px"></u></div>'
-      +'<div class="pv-axe"><span>'+FT('12 semaines','12 weeks')+'</span><span>- - '+FT('ton palier : ','your target: ')+o.semaine+' min</span></div></div>'
-      +'<button class="bln-plus pv-plus" onclick="feedProfilMinutes()">'+FT('Changer mon temps par semaine','Change my weekly time')+'</button>'
-      +'<details class="pv-aide"><summary>'+FT('Comment ça compte','How it counts')+'</summary><p>'+FT('Tous les 2 jours, '+feedPart(o.semaine)+' min : 2 jours sur 7 de ton temps par semaine. Ta flamme monte à chaque fenêtre faite. Une fenêtre ratée l’éteint, deux de suite la remettent à zéro. Le temps compte au-dessus de ton seuil, avec le repos conseillé. La mobilité compte aussi.',
-        'Every 2 days, '+feedPart(o.semaine)+' min: 2 days out of 7 of your weekly time. Your flame goes up with each window done. One missed window puts it out, two in a row reset it. Time counts above your threshold, plus the advised rest. Mobility counts too.')+'</p></details>';
+      +'<div class="pv-axe"><span>'+FT('12 semaines','12 weeks')+'</span><span>- - '+FT('ton rythme : ','your pace: ')+o.semaine+' min</span></div></div>'
+      +'<button class="bln-plus pv-plus" onclick="feedProfilMinutes()">'+FT('Changer mon temps','Change my time')+'</button>'
+      +'<details class="pv-aide"><summary>'+FT('Comment ça compte','How it counts')+'</summary><div class="pv-cc">'
+      +'<p>'+FT('Ton palier : <b>'+feedPart(o.semaine)+' min tous les 2 jours</b>, environ '+feedSemTxt(o.semaine)+' par semaine.','Your target: <b>'+feedPart(o.semaine)+' min every 2 days</b>, about '+feedSemTxt(o.semaine)+' a week.')+'</p>'
+      +'<h6>'+FT('Ce qui compte','What counts')+'</h6>'
+      +'<div class="li"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><div><b>'+FT('Ton temps d’entraînement','Your training time')+'</b><span>'+FT('Au-dessus de ton seuil, avec le repos conseillé.','Above your threshold, plus the advised rest.')+'</span></div></div>'
+      +'<div class="li"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><div><b>'+FT('La mobilité','Mobility')+'</b><span>'+FT('En entier.','In full.')+'</span></div></div>'
+      +'<div class="li"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><div><b>'+FT('Une série menée au bout','A set taken to the end')+'</b><span>'+FT('Le jour compte comme actif, même si le palier n’est pas atteint.','The day counts as active, even if the target is not reached.')+'</span></div></div>'
+      +'<h6>'+FT('Pas encore','Not yet')+'</h6>'
+      +'<div class="li no"><i></i><div><b>'+FT('Marche, vélo, sport hors kinmio','Walking, cycling, sport outside kinmio')+'</b><span>'+FT('Pour l’instant, seul le temps passé dans l’app compte.','For now, only time spent in the app counts.')+'</span></div></div>'
+      +'<h6>'+FT('La flamme','The flame')+'</h6>'
+      +'<p>'+FT('Elle monte à chaque fenêtre de 2 jours faite. Une fenêtre ratée l’éteint, deux de suite la remettent à zéro.','It goes up with each 2-day window done. One missed window puts it out, two in a row reset it.')+'</p>'
+      +'</div></details>';
   }
   if(k==='int'){
     const di=s.compare && s.int!=null && s.int0!=null ? s.int-s.int0 : null;
@@ -30481,7 +30506,7 @@ function feedProfilLignes(){
     if(apres) apres.after(n); else list.appendChild(n);
   };
   const h=FEED_HAB.find(x=>x[0]===userProfileData.habitude);
-  ajoute(FT('Temps par semaine','Weekly time'), feedSemCible()+' min', 'ki-timer', 'feedProfilMinutes()', obj);
+  ajoute(FT('Temps tous les 2 jours','Time every 2 days'), feedPart(feedSemCible())+' min', 'ki-timer', 'feedProfilMinutes()', obj);
   ajoute(FT('Mon habitude','My habit'), h ? FT(h[1],h[2])+(userProfileData.reprise ? FT(' · je reprends',' · coming back') : '') : FT('Pas précisé','Not set'), 'ki-ob-pulse', 'feedProfilHabitude()');
 }
 function feedChoix(titre,rangs,pied){
@@ -30491,7 +30516,7 @@ function feedChoix(titre,rangs,pied){
     +(pied||'')+'<button class="btn-ghost" style="width:100%;margin-top:2px;color:var(--gray2)" onclick="closeModal()">'+FT('Fermer','Close')+'</button></div>');
 }
 function feedProfilMinutes(){
-  feedChoix(FT('Temps par semaine','Weekly time'), FEED_PAR_SEM.map(t=>({t:t+' min', on:t===feedSemCible(), fn:'feedProfilMinutesSet('+t+')'})));
+  feedChoix(FT('Temps tous les 2 jours','Time every 2 days'), FEED_PAR_SEM.map((t,i)=>({t:feedPart(t)+' min', s:FT('environ '+feedSemTxt(t)+' par semaine','about '+feedSemTxt(t)+' a week')+(i===0?FT(' · le minimum',' · the minimum'):''), on:t===feedSemCible(), fn:'feedProfilMinutesSet('+t+')'})));
 }
 function feedProfilMinutesSet(t){ feedSetSemaine(t); closeModal(); renderTrainingProfile(); const a=document.querySelector('.screen.active'); if(a && a.id==='progression') feedProgShow(); }
 function feedProfilHabitude(){
@@ -30596,6 +30621,15 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #profPrio .r b{flex:1;font-size:15px;font-weight:700;color:var(--white)}
 #profPrio .r span{font-size:13px;font-weight:700;color:var(--gray)}
 #profPrio .r span.top{color:var(--orange)}
+.pv-cc{padding:4px 0 2px;text-align:left}
+.pv-cc p{font-size:13.5px;line-height:1.45;color:var(--gray);margin:0 0 6px}
+.pv-cc p b{color:var(--white)}
+.pv-cc h6{margin:14px 0 2px;font:800 11.5px var(--font-body);letter-spacing:.6px;text-transform:uppercase;color:var(--gray)}
+.pv-cc .li{display:flex;gap:11px;padding:9px 0;border-top:1px solid var(--border)}
+.pv-cc .li i{width:22px;height:22px;border-radius:50%;background:var(--orange);color:var(--ink-on-accent);display:flex;align-items:center;justify-content:center;flex:none}
+.pv-cc .li.no i{background:none;border:2px solid var(--border)}
+.pv-cc .li b{display:block;font-size:14px;font-weight:700;color:var(--white)}
+.pv-cc .li span{display:block;font-size:12.5px;color:var(--gray);margin-top:2px;line-height:1.35}
 </style>
 <script id="feedFamilles">
 /* ============================================================================================
@@ -31103,7 +31137,7 @@ function famFiltreFamille(k){ feedFiltrePose(feedFiltreAvec(feedF(),'nat',k)); f
 
   /* ---------- 5. Mise en route ---------- */
   function seedAll(){
-    delete feedPrefs.ckDay; delete feedPrefs.jour; delete feedPrefs.semaine; delete feedPrefs.cibles; delete feedPrefs.flammeVue; feedPrefs.debut=feedDayIdx(Date.now())-91; applyHistory(buildHistory()); seedProfile(); seedFriends(); seedLogs(); seedPerf(); seedBilan(); seedHist(); seedNotifs(); feedSave();
+    delete feedPrefs.ckDay; delete feedPrefs.jour; feedPrefs.semaine=52; feedPrefs.paliersV=2; delete feedPrefs.cibles;   /* démo : palier de 15 min (l'historique semé tient la flamme à ce palier) */ delete feedPrefs.flammeVue; feedPrefs.debut=feedDayIdx(Date.now())-91; applyHistory(buildHistory()); seedProfile(); seedFriends(); seedLogs(); seedPerf(); seedBilan(); seedHist(); seedNotifs(); feedSave();
   }
   window.feedDemoSeedAll=seedAll;
   seedAll();
