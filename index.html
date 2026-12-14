@@ -2009,11 +2009,12 @@ button.pv-hsem{cursor:pointer}
 #feedSetup .fs-scroll{display:flex;flex-direction:column}
 #feedSetup .fs-video,#feedSetup .fs-video.port{height:auto;flex:1 1 auto;min-height:190px}
 #feedSetup .fs-seg,#feedSetup .fs-txt{flex:none}
+#feedSetup .fs-video.port .fs-media{object-fit:cover}   /* plus de bandes noires sur les côtés */
 :is(#feedSetup,#flSetup) .fs-geste{font-size:22px;line-height:1.25;font-weight:800;font-family:var(--font-head);letter-spacing:-.01em}
-:is(#feedSetup,#flSetup) .fs-att{align-items:center;margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--vigilance) 14%,transparent);border:1px solid color-mix(in srgb,var(--vigilance) 32%,transparent);color:var(--white);font-weight:600}
-:is(#feedSetup,#flSetup) .fs-att svg{margin-top:0;color:var(--vigilance)}
+:is(#feedSetup,#flSetup) .fs-att{display:block;margin-top:14px;padding:0;border:0;background:none;color:var(--gray2);font-weight:500}
+:is(#feedSetup,#flSetup) .fs-att b{display:block;margin-bottom:3px;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--gray)}
 #feedLive #flSetup .fs-geste{font-size:18px}
-#feedLive #flSetup .fs-att{margin-top:10px;padding:8px 12px;font-size:14px}
+#feedLive #flSetup .fs-att{margin-top:10px;font-size:14px}
 /* Pendant l'exercice : « 7 / 20 » au centre, poignée pour masquer la vidéo */
 #feedLive .fg .sec .of{font-size:54px;letter-spacing:-1px;font-weight:700;fill:#7FA9A4}
 #feedLive .fg.under .sec .of{fill:#6E6D7A}
@@ -7094,7 +7095,7 @@ function renderCreerDefi(){
     + CD_DUREES.map(j=>chip(cdJours===j, trDyn(j+' days'), 'setCdJours('+j+')')).join('') + '</div>';
 
   const hint=document.getElementById('cdCibleHint');
-  if(hint) hint.textContent = trDyn('Without a target, the highest score wins. With one, everyone who reaches it succeeds.');
+  if(hint) hint.textContent = trDyn('Without a target, everyone adds up their results. With one, everyone who reaches it succeeds.');
   const ec=document.getElementById('cdCibles');
   if(ec) ec.innerHTML = '<div style="display:flex;flex-wrap:wrap;">'
     + chip(cdCible===null, trDyn('No target'), 'setCdCible(null)')
@@ -7145,7 +7146,7 @@ function renderDefiPartage(){
         return t;
       })()+'</span></div>'
     +'<div style="font-size:12px;color:var(--gray2);margin-top:4px;">'
-      +(dp.cible ? trDyn('To reach')+' : '+dp.cible+' '+uniteLbl(dp.unite, dp.cible) : trDyn('No target — the highest score wins.'))
+      +(dp.cible ? trDyn('To reach')+' : '+dp.cible+' '+uniteLbl(dp.unite, dp.cible) : (FT('Sans cible : chacun '+(dp.unite==='serie'?'compte':'cumule')+' ses ','No target: everyone '+(dp.unite==='serie'?'counts':'adds up')+' their ')+uniteLbl(dp.unite,2)+'.'))
       +'</div></div>');
 
   const cl=dpClassement(dp);
@@ -15618,7 +15619,6 @@ const EN_FR = {
   "Receive a challenge invitation": "Recevoir une invitation à un défi",
   "A friend invites you to a shared, dated challenge": "Un ami t’invite à un défi partagé et daté",
   "To reach": "À atteindre",
-  "No target — the highest score wins.": "Sans cible — le meilleur score gagne.",
   "day in a row": "jour d’affilée",
   "training day": "jour d’entraînement",
   "effort point": "point d’effort",
@@ -15637,7 +15637,7 @@ const EN_FR = {
   "Effort points": "Points d’effort",
   "Time and reps weighted by intensity": "Le temps et les reps pondérés par l’intensité",
   "No target": "Sans cible",
-  "Without a target, the highest score wins. With one, everyone who reaches it succeeds.": "Sans cible, c’est le meilleur score qui gagne. Avec une cible, tous ceux qui l’atteignent réussissent.",
+  "Without a target, everyone adds up their results. With one, everyone who reaches it succeeds.": "Sans cible, chacun cumule ses résultats. Avec une cible, tous ceux qui l’atteignent réussissent.",
   "Everyone starts the same day — that is what makes the ranking fair.": "Tout le monde démarre le même jour — c’est ce qui rend le classement juste.",
   "No friend yet — you can still launch it and share the code.": "Pas encore d’ami — tu peux quand même le lancer et partager le code.",
   "Challenge launched": "Défi lancé",
@@ -27482,8 +27482,8 @@ function feedProfCard(){
   let el=document.getElementById('profCard');
   const k=(feedSolo() && !(Date.now()-(feedPrefs.profTard||0)<30*864e5)) ? feedProfManque() : null;
   if(!k){ if(el) el.remove(); return; }
-  if(!el){ el=document.createElement('div'); el.id='profCard'; el.className='fprof-card'; rs.parentNode.insertBefore(el,rs); }
-  el.innerHTML='<b>'+(k==='poids'?FT('Il me manque ton poids','Your weight is missing'):FT('Il me manque ton âge','Your age is missing'))+'</b>'
+  if(!el){ el=document.createElement('div'); el.id='profCard'; el.className='fprof-card'; rs.parentNode.firstElementChild.after(el); }
+  el.innerHTML='<b>'+(k==='poids'?FT('Ajoute ton poids','Add your weight'):FT('Ajoute ton âge','Add your age'))+'</b>'
     +'<p>'+(k==='poids'?FT('En attendant, tes calories sont calculées avec '+feedProfil().poids+'&nbsp;kg.','Until then, your calories are worked out with '+feedProfil().poids+'&nbsp;kg.')
                       :FT('En attendant, ta fréquence cardiaque max est calculée avec '+feedAge()+'&nbsp;ans.','Until then, your max heart rate is worked out with age '+feedAge()+'.'))+'</p>'
     +'<div><button class="go" onclick="feedMesureEdit(\''+k+'\')">'+FT('Je l’ajoute','Add it')+'</button><button class="tard" onclick="feedProfTard()">'+FT('Plus tard','Later')+'</button></div>';
@@ -28173,7 +28173,7 @@ function feedSetSemaine(m){
 /* Trois fenêtres : la précédente, celle en cours, la suivante (au tout début : en cours et les deux suivantes).
    Une case chacune : faite (cochée), en cours (qui se remplit), ratée (un trait), à venir (vide). Aucun chiffre. */
 function feedPanelFenetres(o){
-  const L=currentLang==='fr' ? ['L','M','M','J','V','S','D'] : ['M','T','W','T','F','S','S'];
+  const L=currentLang==='fr' ? ['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'] : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const t=feedMinParJour(), debut=feedDebut(), premiere=Math.max(0,o.k-1);
   const coche=FEED_COCHE.replace('width="16" height="16"','width="28" height="28"');
   const h=[0,1,2].map(n=>{
@@ -28181,11 +28181,12 @@ function feedPanelFenetres(o){
     const faite=k<=o.k && m>=but, now=k===o.k, ratee=k<o.k && !faite;
     const dit=faite ? FT('faite','done') : now ? m+FT(' sur ',' of ')+but+' min' : ratee ? FT('manquée','missed') : FT('à venir','coming');
     const dedans=faite ? coche : now ? '<s style="width:'+Math.round(Math.min(1,m/but)*100)+'%"></s>' : ratee ? '<span>–</span>' : '';
-    const jours=L[(a+3)%7]+' · '+L[(b+3)%7];
-    return '<div class="fpn-bl'+(faite?' ok':'')+(now?' now':'')+'" role="img" aria-label="'+jours+' : '+dit+'"><div class="c">'+dedans+'</div><div class="j">'+jours+'</div></div>';
+    const jours=L[(a+3)%7]+'–'+L[(b+3)%7];
+    const mot=k<o.k ? FT('Précédente','Previous') : now ? FT('En cours','Current') : k===o.k+1 ? FT('Suivante','Next') : FT('Ensuite','Later');
+    return '<div class="fpn-bl'+(faite?' ok':'')+(now?' now':'')+'" role="img" aria-label="'+mot+', '+jours+' : '+dit+'"><div class="c">'+dedans+'</div><div class="j"><b>'+mot+'</b><span>'+jours+'</span></div></div>';
   }).join('');
   const f=feedFlamme();
-  return '<div class="fpn-fen">'+h+'</div>'
+  return '<div class="fpn-fen">'+h+'</div><div class="fpn-note">'+FT('Une case = 2 jours','One box = 2 days')+'</div>'
     +'<div class="fpn-fl">'+(f.record
       ? '<span class="ffl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,30)+'</span><b>'+f.n+'</b><span>'+FT('d’affilée','in a row')+'</span>'
       : '<span class="ffl off">'+feedFlammeIco(false,24)+'</span><span>'+FT('Ta flamme s’allume à ta première fenêtre faite','Your flame lights up with your first window')+'</span>')+'</div>';
@@ -28591,7 +28592,7 @@ function feedSetupTxt(){
   document.getElementById('fsTabs').innerHTML=tab('geste',FT('Le geste','The move'))+tab('inst',FT('Installation','Set-up'));
   const el=document.getElementById('fsTxt');
   if(st.vid!=='inst'){
-    el.innerHTML=(f[2]?'<p class="fs-geste">'+f[2]+'</p>':'')+(f[3]?'<p class="fs-att">'+FEED_ATTENTION+'<span>'+f[3]+'</span></p>':'');
+    el.innerHTML=(f[2]?'<p class="fs-geste">'+f[2]+'</p>':'')+(f[3]?'<p class="fs-att"><b>'+FT('À retenir','Remember')+'</b><span>'+f[3]+'</span></p>':'');
     return;
   }
   el.innerHTML=(st.same?'<div class="fs-same">'+FEED_CHECK+FT('Même installation qu’avant','Same set-up as before')+'</div>':'')
@@ -30621,6 +30622,11 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #profPrio .r b{flex:1;font-size:15px;font-weight:700;color:var(--white)}
 #profPrio .r span{font-size:13px;font-weight:700;color:var(--gray)}
 #profPrio .r span.top{color:var(--orange)}
+#feedPanel .fpn-bl .j{letter-spacing:0}
+#feedPanel .fpn-bl .j b{display:block;font:800 12.5px Inter,sans-serif}
+#feedPanel .fpn-bl .j span{display:block;margin-top:2px;font:500 11.5px Inter,sans-serif;color:#8E8DA0}
+#feedPanel .fpn-note{text-align:center;font-size:12px;color:#8E8DA0;margin:10px 0 0}
+#roleSwitcherProfil.fam-demo>div:nth-child(2){border-style:dashed}
 .pv-cc{padding:4px 0 2px;text-align:left}
 .pv-cc p{font-size:13.5px;line-height:1.45;color:var(--gray);margin:0 0 6px}
 .pv-cc p b{color:var(--white)}
@@ -30805,7 +30811,7 @@ function famProfilRender(){
   const p=document.getElementById('profil'); if(!p) return;
   let c=document.getElementById('profPrio');
   if(!feedSolo()){ if(c) c.remove(); return; }
-  if(!c){ c=document.createElement('div'); c.id='profPrio'; c.setAttribute('data-notranslate',''); const ref=document.getElementById('profCard'); if(ref) ref.after(c); else return; }
+  if(!c){ c=document.createElement('div'); c.id='profPrio'; c.setAttribute('data-notranslate',''); const ref=document.getElementById('profCard') || (p.querySelector('.scroll')||{}).firstElementChild; if(ref) ref.after(c); else return; }
   const pr=famPrio(), ordre=FAMS.slice().sort((a,b)=>pr[b.k]-pr[a.k]);
   c.innerHTML='<div class="h"><b>'+FT('Mes priorités','My priorities')+'</b><button onclick="famPrioOuvre()">'+FT('Modifier','Edit')+'</button></div>'
     +ordre.map(f=>'<div class="r"><div class="ic">'+famIc(f.k,18)+'</div><b>'+famNom(f.k)+'</b><span class="'+(famHaut(pr[f.k])?'top':'')+'">'+famLv(pr[f.k])+'</span></div>').join('');
@@ -30979,6 +30985,19 @@ feedLibChips=function(){
   return h;
 };
 function famFiltreFamille(k){ feedFiltrePose(feedFiltreAvec(feedF(),'nat',k)); feedFiltreFeuille(); setTimeout(()=>{ const b=document.querySelector('#feedLib .flib-chips button.on:not(:first-child)'); if(b) b.scrollIntoView({inline:'center',block:'nearest'}); },30); }
+
+/* ---------- Le Profil : l'outil de démo (changer de profil) descend en bas ---------- */
+const famRoleBase=renderRoleSwitcher;
+renderRoleSwitcher=function(elId){
+  famRoleBase.apply(this,arguments);
+  if(elId!=='roleSwitcherProfil') return;
+  const el=document.getElementById(elId); if(!el) return;
+  const t=el.firstElementChild; if(t) t.textContent=FT('Pour la démo','For the demo');
+  el.classList.add('fam-demo');
+  const lo=document.querySelector('#profil button[onclick*="resetDemoState"]');   // juste au-dessus de « Se déconnecter », après « Démo du prototype »
+  if(lo && lo.parentNode){ if(lo.previousElementSibling!==el){ el.style.padding='6px 0 0'; lo.parentNode.insertBefore(el,lo); } }
+  else { const sc=el.parentNode; if(sc && sc.lastElementChild!==el) sc.appendChild(el); }
+};
 
 /* Au démarrage, et quand on revient sur l'Accueil */
 (function(){
