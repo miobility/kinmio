@@ -26704,7 +26704,8 @@ function feedBuild(n){
     let c=left.filter(e=>onbSupports(e,p)); if(!c.length) c=left;
     const nv=c.filter(onbNiveauOk); if(nv.length) c=nv;
     const avant=vid(out.length ? out[out.length-1] : feedQueue[feedQueue.length-1]), neuf=e=>vid(e.id)!==avant;   // pas deux fois la même vidéo de suite
-    take(c.find(e=>e.type===want && neuf(e)) || c.find(e=>e.type===want) || c.find(e=>e.type!=='Mobilité' && neuf(e)) || c.find(e=>e.type!=='Mobilité') || c[0], p);
+    const fam=(jf && rang%4!==3) ? (c.find(e=>feedFamille(e)===jf && neuf(e)) || c.find(e=>feedFamille(e)===jf)) : null;   // la famille du jour d'abord, par famille (Coordination et Endurance ne passent plus par le type Cardio)
+    take(fam || c.find(e=>e.type===want && neuf(e)) || c.find(e=>e.type===want) || c.find(e=>e.type!=='Mobilité' && neuf(e)) || c.find(e=>e.type!=='Mobilité') || c[0], p);
   }
   // À l'arrivée, une vraie vidéo : le premier exercice filmé passe en tête.
   const filme=feedFilme;
@@ -30596,6 +30597,9 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #fjourSheet .fn b{font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--white)}
 #fjourSheet .fr{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;color:var(--gray)}
 #fjourSheet .fr b{color:var(--white);font-weight:700;text-align:right}
+#fjourSheet .fdone{display:flex;align-items:center;gap:10px;margin:2px 0 4px;font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--white)}
+#fjourSheet .fok{width:26px;height:26px;border-radius:50%;background:var(--orange);color:var(--ink-on-accent);display:flex;align-items:center;justify-content:center;flex:none}
+#fjourSheet .fs2{flex:none;margin-top:10px;height:50px;border-radius:25px;border:1.5px solid var(--border);background:none;color:var(--white);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;width:100%}
 #fjourSheet .fcw{flex-direction:column;gap:6px}
 #fjourSheet .fc{display:flex;flex-direction:column;gap:4px}
 #fjourSheet .fc>div{display:flex;justify-content:space-between;align-items:center;font-size:14px}
@@ -30613,6 +30617,8 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #feed .fjour{position:absolute;top:100%;left:16px;margin-top:10px;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(13,14,17,.72);border:1px solid rgba(var(--orange-rgb),.7);color:#fff;font:600 13px var(--font-body);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:calc(100% - 32px);text-align:left}
 #feed .fjour::after{content:"";position:absolute;inset:-4px}
 #feed .fjour i{font-style:normal;color:#B4B3C0;margin-left:4px}
+#feed .fjour b{font-weight:800;color:#fff}
+#feed .fjour .fck{display:inline-block;vertical-align:-2px;margin-right:6px;color:var(--orange)}
 #feed .ftop.hasjour .fmat{margin-top:56px}
 #feed.playing .fjour{display:none!important}
 .fam-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px 10px 12px;margin:0 0 12px}
@@ -30862,7 +30868,7 @@ function famCible(k,n){
   return (k==='Renforcement' ? {2:1,3:2,4:2,5:3} : {2:.5,3:1,4:2,5:2})[n] || 0;
 }
 /* ---------- La proposition du jour ---------- */
-let famMemo=null;
+let famMemo=null, famFeedFam=null;
 function famJourReset(){ famMemo=null; try{ famJourRappel(); }catch(e){} }
 function famPropose(){
   const cle=feedDayKey()+'|'+userSessionHistory.length+'|'+JSON.stringify(famPrio());
@@ -30878,24 +30884,36 @@ function famPropose(){
     if(h.date>=auj0) auj=e.dom;
   });
   FAMS.forEach(f=>{ sem[f.k]=Object.keys(jours[f.k]||{}).length; });
-  const dur=hier && famDur(hier);
+  const dur=(hier && famDur(hier)) || (auj && famDur(auj));   // hier OU tout à l'heure : jamais deux efforts durs de suite
   let pool=FAMS.filter(f=>prio[f.k]>1), leger=false;   // 1 = pas maintenant : jamais proposée
   if(!pool.length) pool=FAMS.slice();
   let ok=pool;
   if(dur){ const doux=pool.filter(f=>!f.dur); if(doux.length) ok=doux; else leger=true; }
   const now=Date.now();
   const note=f=>{ const cible=famCible(f.k,prio[f.k]), depuis=der[f.k] ? Math.min(7,(now-der[f.k])/86400000) : 7;
-    return (cible-sem[f.k]) + (famHaut(prio[f.k])?.5:0) + depuis*.1 - (f.k===hier?1:0); };
+    return (cible-sem[f.k]) + (famHaut(prio[f.k])?.5:0) + depuis*.1 - (f.k===hier?1:0) - (f.k===auj?1.5:0); };
   const rang=ok.slice().sort((a,b)=>note(b)-note(a)).map(f=>f.k);
   const prop=rang[0];
   let alt=rang[1] || null;
   if(!alt){ const autres=FAMS.filter(f=>f.k!==prop && (prio[f.k]>1)).sort((a,b)=>note(b)-note(a)); alt=autres.length ? autres[0].k : null; }
-  const v={fam:prop, alt, hier, hierDur:!!dur, auj, leger, sem, prio, doux:!!(dur && (!famDur(prop) || leger))};
+  const v={fam:prop, alt, hier, hierDur:!!(hier && famDur(hier)), auj, leger, sem, prio, doux:!!(dur && (!famDur(prop) || leger))};
   famMemo={cle,v}; return v;
 }
+/* Ce que la personne fait compte plus que ce qu'on lui a proposé (14 déc.) : la famille de sa dernière série devient
+   celle du fil ; au bout de trois séries de suite dans la même famille, le fil glisse vers la suite proposée (du doux
+   après un effort soutenu). Un choix fait dans la feuille (« Je lance », « Je reste ») vaut jusqu'à la série suivante. */
+function famRun(){
+  const t0=feedDayStart(0), o=feedPrefs.jourFam;
+  const es=userSessionHistory.filter(h=>h.date>=t0).sort((a,b)=>a.date-b.date).map(h=>({d:h.date,f:famEntree(h).dom})).filter(x=>x.f);
+  if(!es.length) return {fam:null,n:0,t:0};
+  const last=es[es.length-1], ot=(o && o.d===feedDayKey() && o.fam===last.f) ? (o.t||0) : 0;
+  let n=0; for(let i=es.length-1;i>=0 && es[i].f===last.f && es[i].d>ot;i--) n++;
+  return {fam:last.f,n,t:last.d};
+}
 function feedJourFam(){
-  const o=feedPrefs.jourFam;
-  if(o && o.d===feedDayKey()) return o.fam;
+  const o=feedPrefs.jourFam, ok=o && o.d===feedDayKey(), r=famRun();
+  if(ok && (!r.fam || (o.t||0)>=r.t)) return o.fam;
+  if(r.fam && r.n<3) return r.fam;
   return famPropose().fam;
 }
 /* Le fil suit la famille du jour : elle passe devant, et la mobilité n'est plus reléguée. */
@@ -30908,17 +30926,20 @@ feedPickNext=function(cur){
   return famPickBase.apply(this,arguments);
 };
 function famJourChoisit(k){
-  feedPrefs.jourFam={d:feedDayKey(), fam:k}; feedSave();
+  feedPrefs.jourFam={d:feedDayKey(), fam:k, t:Date.now()}; feedSave(); famFeedFam=k;
   if(!feedPlaylist){ feedQueue=[]; feedActiveIdx=0; feedLastEx=null; feedPosMap={}; renderFeed(); }
   famJourRappel();
 }
 
 /* ---------- La ligne de l'Accueil et sa feuille ---------- */
 function famJourTexte(){
-  const v=famPropose(), f=feedJourFam();
-  if(v.auj) return null;   // déjà fait aujourd'hui : plus rien à proposer, le fil continue
-  const auj=(v.doux && f===v.fam) ? FT('en douceur','gently') : famNom(f);
-  return (v.hier ? FT('Hier, ','Yesterday, ')+famNom(v.hier)+'. ' : '')+FT('Aujourd’hui, ','Today, ')+auj+'.';
+  const v=famPropose(), f=feedJourFam(), r=famRun(), b=k=>'<b>'+famNom(k)+'</b>';
+  if(v.auj){   // une série est déjà faite : ce qui est fait, puis ce qui vient
+    const fait=r.fam||v.auj;
+    if(f===fait) return FT('Aujourd’hui, ','Today, ')+b(f)+'.';
+    return '<svg class="fck" style="display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;flex:none;color:var(--orange)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'+b(fait)+FT('. Ensuite, ','. Next, ')+b(f)+'.';
+  }
+  return (v.hier ? FT('Hier, ','Yesterday, ')+famNom(v.hier)+'. ' : '')+FT('Aujourd’hui, ','Today, ')+b(f)+((v.leger&&f===v.fam)?FT(', léger',', light'):'')+'.';
 }
 function famJourRappel(){
   const top=document.querySelector('#feed .ftop'); if(!top) return;
@@ -30940,6 +30961,20 @@ function famJourOuvre(){
   const hauts=FAMS.filter(x=>famHaut(prio[x.k])), tops=(hauts.length&&hauts.length<FAMS.length) ? hauts.map(x=>famNom(x.k)).join(', ') : FT('équilibrée','balanced');
   const ligne=(a,b)=>'<div class="fr"><span>'+a+'</span><b>'+b+'</b></div>';
   const alt=(f===v.fam ? v.alt : v.fam);
+  if(v.auj){   // après une série : ce qui est fait, ce qui vient, et la possibilité de rester
+    const r=famRun(), fait=r.fam||v.auj, suite=f!==fait;
+    const ck='<span class="fok"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>';
+    const raison=famDur(fait)&&!famDur(f) ? FT('Après un effort soutenu, on relâche','After a hard effort, we ease off') : r.n>=3 ? FT('Trois de suite, on varie','Three in a row, time to vary') : FT('Pour équilibrer ta semaine','To balance your week');
+    el.innerHTML='<div class="fp" role="dialog" aria-modal="true"><i class="gp"></i><div class="fb">'
+      +'<div class="fe">'+FT('Aujourd’hui','Today')+'</div><div class="fdone">'+ck+'<b>'+famNom(fait)+'</b></div>'
+      +(suite ? '<div class="fe" style="margin-top:14px">'+FT('Ensuite','Next')+'</div><div class="fn"><div class="ic">'+famIc(f,22)+'</div><b>'+famNom(f)+'</b></div>'+ligne(FT('Pourquoi','Why'),raison) : '')
+      +'<div class="fr fcw"><span>'+FT('Cette semaine','This week')+'</span>'+cette+'</div>'
+      +'<button class="ff" onclick="famJourLance(\''+f+'\')">'+(suite ? FT('Je lance ','I start ')+famNom(f) : FT('Je continue en ','I carry on with ')+famNom(f))+'</button>'
+      +(suite ? '<button class="fs2" onclick="famJourLance(\''+fait+'\')">'+FT('Je reste en ','I stay with ')+famNom(fait)+'</button>'
+              : (v.fam!==f ? '<button class="fs2" onclick="famJourLance(\''+v.fam+'\')">'+FT('Plutôt ','Rather ')+famNom(v.fam)+'</button>' : ''))
+      +'<button class="fo" onclick="famJourAutre()">'+FT('Autre chose','Something else')+'</button></div></div>';
+    return;
+  }
   el.innerHTML='<div class="fp" role="dialog" aria-modal="true"><i class="gp"></i><div class="fb">'
     +'<div class="fe">'+FT('Aujourd’hui','Today')+'</div><div class="fn"><div class="ic">'+famIc(f,22)+'</div><b>'+famNom(f)+(v.leger&&f===v.fam?' · '+FT('léger','light'):'')+'</b></div>'
     +(v.hier ? ligne(FT('Hier','Yesterday'), famNom(v.hier)+', '+(famDur(v.hier)?FT('intense','hard'):FT('doux','gentle'))) : '')
@@ -30957,7 +30992,24 @@ function famJourAutre(){
 function famJourLance(k){ famJourFerme(); famJourChoisit(k); }
 function famJourFerme(){ const el=document.getElementById('fjourSheet'); if(el) el.remove(); }
 const famChipsBase=feedRefreshChips;
-feedRefreshChips=function(){ const r=famChipsBase.apply(this,arguments); famJourRappel(); return r; };
+feedRefreshChips=function(){ const r=famChipsBase.apply(this,arguments); if(famFeedFam==null && feedSolo()) { try{ famFeedFam=feedJourFam(); }catch(e){} } famJourRappel(); return r; };
+/* Après chaque série écrite : si la famille du fil a changé, les cartes à venir sont refaites (celle qu'on regarde reste). */
+function famRefeed(){
+  if(feedPlaylist || !feedQueue.length) return;
+  const keep=Math.min(feedQueue.length, Math.max(0,feedActiveIdx)+1), list=document.querySelector('#feed .feed-list');
+  if(list) [...list.querySelectorAll('.fcard')].slice(keep).forEach(c=>c.remove());
+  feedQueue.length=keep; feedLastEx=feedExById(feedQueue[keep-1])||feedLastEx;
+  if(list) feedAppend(); else feedBuild(6).forEach(i=>feedQueue.push(i));
+}
+function famApresSerie(){
+  if(!feedSolo()) return;
+  famMemo=null;
+  const cur=feedJourFam(), prev=famFeedFam; famFeedFam=cur;
+  if(prev && prev!==cur){ try{ famRefeed(); }catch(e){ console.error(e); } }
+  famJourRappel();
+}
+const famCommitBase=feedCommitSet;
+feedCommitSet=function(){ const r=famCommitBase.apply(this,arguments); try{ famApresSerie(); }catch(e){ console.error(e); } return r; };
 
 /* ---------- Progrès : « Ton équilibre » ---------- */
 function famPoids(n){ return n<=1 ? .1 : (n-1)/2; }   // le pentagone parle de part de temps, pas de jours : une personne équilibrée garde un pentagone régulier
