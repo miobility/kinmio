@@ -1194,7 +1194,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #feed b.warn,#feedPanel b.warn{color:var(--vigilance)}
 #feed .fbub{display:none;gap:6px;margin-top:8px;padding:0 6px;height:104px}
 #feed.attop .fbub{display:flex}
-#feed .fcard:first-child[data-id] .fbg{top:calc(env(safe-area-inset-top,0px) + 162px);height:calc(100% - env(safe-area-inset-top,0px) - 162px)}
+#feed .fcard:first-child[data-id] .fbg{top:calc(env(safe-area-inset-top,0px) + 66px);height:calc(100% - env(safe-area-inset-top,0px) - 66px)}
 #feed.playing .fcard:first-child[data-id] .fbg{top:0;height:100%}
 #feed .fb{width:86px;gap:6px;padding:0}
 #feed .fb .rg{width:76px;height:76px;padding:3px;box-sizing:border-box}
@@ -2594,14 +2594,6 @@ button.pv-hsem{cursor:pointer}
           <div class="km-switch on" id="feedVoiceSw" onclick="feedToggleVoice()"><div class="km-knob"></div></div>
         </div>
       </div>
-      <div style="font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 10px;">Communauté</div>
-      <div style="background:var(--bg2);border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-bottom:6px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:12px;">
-          <span style="font-size:15px;color:var(--white);">Me proposer de partager ma journée à mes amis</span>
-          <div class="km-switch on" id="feedShareSw" onclick="feedToggleShare()"><div class="km-knob"></div></div>
-        </div>
-      </div>
-      <div style="font-size:12px;color:var(--gray);line-height:1.45;margin:0 4px 6px;">Une fois par jour au plus, amis seulement, 24 h. Rien n'est publié sans ton accord.</div>
       <div style="font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 10px;">Notifications</div>
       <div style="background:var(--bg2);border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-bottom:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;">
@@ -3191,7 +3183,6 @@ button.pv-hsem{cursor:pointer}
       <button class="fweek" onclick="feedOpenWeek()" aria-label="Voir mes chiffres et mon objectif"></button>
     </div>
     <div class="fplay" id="fplay"></div>
-    <div class="fbub" id="fbub"></div>
   </div>
   <div class="feed-list"></div>
   <div class="bnav">
@@ -5859,7 +5850,7 @@ const EXERCICES = [
     }
   },
   {
-    id: "EX-B02", nom: "Bâton de ski barre", photo: "EX-B02.jpg",
+    id: "EX-B02", nom: "Bâton de ski (barre)", photo: "EX-B02.jpg",
     type: "Cardio", mode: "INTENSITE",
     positions: ["Debout","Assis"],
     equipement: "Barre seule",
@@ -5887,7 +5878,7 @@ const EXERCICES = [
     }
   },
   {
-    id: "EX-B04", nom: "Scie alternée barre", photo: "EX-B04.jpg",
+    id: "EX-B04", nom: "Scie alternée (barre)", photo: "EX-B04.jpg",
     type: "Cardio", mode: "INTENSITE",
     positions: ["Debout","Assis"],
     equipement: "Barre seule",
@@ -5901,7 +5892,7 @@ const EXERCICES = [
     }
   },
   {
-    id: "EX-B05", nom: "Windmill barre", photo: "EX-B05.jpg",
+    id: "EX-B05", nom: "Windmill (barre)", photo: "EX-B05.jpg",
     type: "Cardio", mode: "INTENSITE",
     positions: ["Debout","Assis"],
     equipement: "Barre seule",
@@ -7159,12 +7150,11 @@ function renderDefiPartage(){
 
   const cl=dpClassement(dp);
   const max=Math.max(1, cl[0]?cl[0].valeur:1);
-  set('dpClassement', '<div class="ex-sec-t" style="padding:0 0 8px;">'+trDyn('Ranking')+'</div>'
-    + cl.map((p,i)=>{
+  set('dpClassement', '<div class="ex-sec-t" style="padding:0 0 8px;">'+FT('Participants','Participants')+'</div>'
+    + [...cl].sort((a,b)=>((b.id==='me')-(a.id==='me'))||String(a.nom).localeCompare(String(b.nom))).map((p,i)=>{
         const moi=p.id==='me';
         const atteint = dp.cible && p.valeur>=dp.cible;
         return '<div style="display:flex;align-items:center;gap:11px;margin-bottom:7px;padding:10px 12px;border-radius:12px;background:'+(moi?'rgba(var(--brand-fixed-rgb),.07)':'var(--bg2)')+';border:1px solid '+(moi?'rgba(var(--brand-fixed-rgb),.4)':'var(--border)')+';">'
-          + (cl.length>1 ? '<span style="font-family:var(--font-head);font-size:12px;font-weight:700;color:var(--gray2);width:16px;text-align:center;flex-shrink:0;">'+(i+1)+'</span>' : '')
           +'<span style="width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#0A0A0F;background:'+p.couleur+';">'+p.ini+'</span>'
           +'<span style="flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+p.nom+'</span>'
           +(atteint?'<span style="color:var(--brand-fixed);display:inline-flex;flex-shrink:0;"><svg class="ki" style="width:14px;height:14px;"><use href="#ki-check-circle"/></svg></span>':'')
@@ -7174,10 +7164,7 @@ function renderDefiPartage(){
     // Un dernier n'est pas un perdant : le classement dit un ordre, pas un verdict. Aucun mot d'echec
     // nulle part, meme fini — c'est la meme regle que pour un programme qu'on arrete. La phrase ne
     // sert que s'il y a plusieurs personnes : seul, elle n'a personne a rassurer.
-    + (cl.length>1 ? '<div style="font-size:11.5px;color:var(--gray2);margin-top:8px;line-height:1.45;">'
-      + trDyn('Everyone here trained. The ranking says in which order, nothing else.') + '</div>'
-      : '<div style="font-size:11.5px;color:var(--gray2);margin-top:8px;line-height:1.45;">'
-      + trDyn('Invite someone and the ranking starts.') + '</div>'));
+  );
 
   // Les invites qui n'ont pas repondu ne sont pas dans le classement — les y mettre a 0 les
   // ferait passer pour derniers alors qu'ils n'ont pas encore dit oui.
@@ -12207,7 +12194,7 @@ function defiPartageCardHtml(dp){
       +'<div style="font-size:11.5px;color:var(--gray2);margin-top:3px;">'
         // Un classement d'une seule personne n'est pas un classement : tant qu'on est seul, la carte
         // dit ce qu'on a fait, pas qu'on est premier de soi-meme. Et en francais 1 s'ordonne "1er".
-        + (cl.length>1 ? (currentLang==='fr' ? (moi===1?'1er':moi+'e')+' sur '+cl.length : moi+' / '+cl.length) + ' · ' : '')
+        + (cl.length>1 ? cl.length+' '+FT('participants','participants')+' · ' : '')
         + val + ' ' + uniteLbl(dp.unite, val)
         + ' · ' + (fini ? trDyn('Finished') : trDyn(restants+' day'+(restants>1?'s':'')+' left')) + '</div>'
     +'</div>'
@@ -26709,7 +26696,8 @@ function feedBuild(n){
   if(!feedQueue.length && !feedPrefs.onb){ const sb=left.find(e=>e.id==='EX-S01' && onbNiveauOk(e)); if(sb) take(sb,onbPosFor(sb,P[0])); }   // prototype : la seule vidéo réelle ouvre le feed
   const vid=id=>(EXO_MEDIA[id]||{}).video;
   while(out.length<n && left.length){
-    const rang=feedQueue.length+out.length, want = rang%6===5 ? 'Mobilité' : dose[rang%dose.length];   // une carte de mobilité sur six
+    const rang=feedQueue.length+out.length, jf=feedSolo() ? feedJourFam() : null, ft=jf ? (jf==='Mobilité' ? 'Mobilité' : jf==='Renforcement' ? 'Renforcement' : 'Cardio') : null,
+      want = ft ? (rang%4===3 ? dose[rang%dose.length] : ft) : (rang%6===5 ? 'Mobilité' : dose[rang%dose.length]);   // la famille du jour d'abord ; une carte sur quatre garde le dosage de l'objectif   // une carte de mobilité sur six
     let k=Math.max(0,P.indexOf(pos)); if(run>=3) k=(k+1)%P.length;
     const order=P.map((_,i)=>P[(k+i)%P.length]);
     const p=order.find(q=>left.some(e=>onbSupports(e,q) && onbNiveauOk(e))) || order.find(q=>left.some(e=>onbSupports(e,q))) || P[0];
@@ -27153,7 +27141,7 @@ function feedLibMatch(hay,q){ if(!q) return true; const h=feedNorm(hay); return 
 function feedAllSessions(){ return [...(feedPrefs.mySessions||[]), ...SESSIONS, ...(typeof userSessions!=='undefined'?userSessions:[])]; }
 function feedSessById(id){ return feedAllSessions().find(s=>s.id===id); }
 function feedPosTxt(p){ return p==='Assis'?FT('Assis','Seated'):p==='Allongé'?FT('Au sol','On the floor'):FT('Debout','Standing'); }
-function feedExHay(e){ return [e.nom,e.type,(e.zones||[]).join(' '),(e.positions||[]).map(feedPosTxt).join(' '),e.equipement==='Aucun'?'sans matériel':''].join(' '); }
+function feedExHay(e){ return [e.nom,e.type,feedFamille(e),(e.zones||[]).join(' '),(e.positions||[]).map(feedPosTxt).join(' '),e.equipement==='Aucun'?'sans matériel mains nues':''].join(' '); }
 function feedSessHay(s){
   const ex=(s.exercices||[]).map(feedExById).filter(Boolean);
   return [s.nom,s.nom_marketing,(s.tags||[]).join(' '),(s.objectif||[]).join(' '),s.accroche,(s.positions||[]).map(feedPosTxt).join(' '),ex.map(feedExHay).join(' ')].join(' ');
@@ -27170,13 +27158,13 @@ const FEED_MUSCLES={epaules:['Épaules','Deltoïdes','Deltoïdes avant'], bras:[
   dos:['Dos','Rhomboïdes','Grands dorsaux','Trapèzes','Lombaires'], abdos:['Abdos','Obliques'], jambes:['Jambes','Fessiers','Quadriceps','Ischio-jambiers','Adducteurs']};
 /* k = clé, m = plusieurs choix, o = [valeur, français, anglais, libellé du filtre actif s'il diffère] */
 const FEED_FILTRES=[
-  {k:'nat', t:['Type','Type'], m:1, o:[['Cardio','Cardio','Cardio'],['Renforcement','Renfo','Strength'],['Mobilité','Mobilité','Mobility']]},
+  {k:'nat', t:['Famille','Family'], m:1, o:[['Renforcement','Renforcement','Strength'],['Cardio','Cardio','Cardio'],['Endurance','Endurance','Endurance'],['Coordination','Coordination','Coordination'],['Mobilité','Mobilité','Mobility']]},
   {k:'dur', t:['Durée','Length'], m:1, o:[['5','5 min','5 min'],['10','10 min','10 min'],['15','15 min','15 min'],['30','30 min','30 min']]},
   {k:'type', t:['Séance','Session'], o:[['full','Full body','Full body'],['cible','Ciblée','Targeted']]},
   {k:'mu', t:['Muscles','Muscles'], m:1, o:[['epaules','Épaules','Shoulders'],['bras','Bras','Arms'],['pecs','Pectoraux','Chest'],['dos','Dos','Back'],['abdos','Abdos','Abs'],['jambes','Jambes','Legs']]},
   {k:'int', t:['Intensité','Intensity'], o:[['leger','Léger','Light'],['intense','Intense','Intense']]},
-  {k:'mat', t:['Mon matériel','My equipment'], o:[['','Tout','Everything'],['barre','Barre sans bande','Bar, no band'],['rien','Rien','Nothing',['Sans barre','No bar']]]},
-  {k:'acc', t:['Accroche','Anchor'], m:1, o:[['aucune','Aucune','None',['Sans accroche','No anchor']],['toi','Sur toi','On you'],['fixe','Point fixe','Fixed point']]},
+  {k:'mat', t:['Qu’as-tu avec toi ?','What do you have with you?'], o:[['','Ma barre avec la bande','My bar with the band'],['barre','La barre seule','The bar alone',['Barre seule','Bar alone']],['rien','Rien, à mains nues','Nothing, bare hands',['Mains nues','Bare hands']]]},
+  {k:'acc', t:['Où fixer la bande','Where the band attaches'], m:1, o:[['aucune','Rien à fixer','Nothing to attach'],['toi','Sur moi','On me'],['fixe','Point fixe','Fixed point']]},
   {k:'pos', t:['Position','Position'], m:1, o:[['Debout','Debout','Standing'],['Assis','Assis','Seated'],['Allongé','Au sol','On the floor']]}
 ];
 const feedFiltreDef=k=>FEED_FILTRES.find(d=>d.k===k);
@@ -27193,8 +27181,10 @@ function feedMatSet(m){
 const feedF=()=>Object.assign({mat:feedMat()}, feedLibF);
 const FEED_CHEV_F='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const FEED_REGL_F='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11M18 7h3M3 17h3M10 17h11"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
-const feedLibCles=()=>feedLibTab==='exercices' ? ['nat','mu','int','mat','acc','pos'] : ['dur','type','mu','int','mat','acc','pos'];
+/* La fixation de la bande n'a de sens que si on a la bande : sans elle, la question ne se pose pas. */
+const feedLibCles=()=>(feedLibTab==='exercices' ? ['nat','mu','int','mat','acc','pos'] : ['dur','type','mu','int','mat','acc','pos']).filter(k=>k!=='acc' || feedMat()==='');
 const feedExMuscle=(e,m)=>(e.zones||[]).some(x=>FEED_MUSCLES[m].includes(x));
+const feedAccTxt=a=>(a||'').replace(/^Sans accroche/, FT('Rien à fixer','Nothing to attach'));
 const feedAccFam=e=>!e.accroche || /^Sans/.test(e.accroche) ? 'aucune' : /^Point/.test(e.accroche) ? 'fixe' : 'toi';
 const feedMatOk=(e,m)=>!m || (m==='rien' ? e.equipement==='Aucun' : e.equipement!=='Barre avec élastique');
 /* Full body : le haut et le bas ; sinon la séance est ciblée. */
@@ -27222,7 +27212,7 @@ function feedSessOk(s,f){
   return !f.pos.length || f.pos.some(p=>(s.positions||[]).includes(p));
 }
 function feedExOk(e,f){
-  if(f.nat.length && !f.nat.includes(e.type)) return false;
+  if(f.nat.length && !f.nat.includes(feedFamille(e))) return false;
   if(f.mu.length && !f.mu.some(m=>feedExMuscle(e,m))) return false;
   if(f.int && feedMob(e)!==(f.int==='leger')) return false;
   if(!feedMatOk(e,f.mat)) return false;
@@ -27252,7 +27242,7 @@ function feedFiltreAvec(f,k,v){
   return g;
 }
 function feedFiltrePose(g){
-  const mat=g.mat; delete g.mat; feedLibF=g;
+  const mat=g.mat; delete g.mat; if(mat!=='') g.acc=[]; feedLibF=g;
   if(mat!==feedMat()) feedMatSet(mat);
   feedLibRender(); const b=document.getElementById('flibBody'); if(b) b.scrollTop=0;
 }
@@ -27350,11 +27340,11 @@ function feedExThumb(e,cls,style){
 function feedSessCard(s){
   const on=feedKeptSess().includes(s.id);
   return '<div class="flib-sc" onclick="feedOpenSession(\''+s.id+'\')"><div class="im" style="background-image:url(\''+feedSessPhoto(s)+'\')"><button class="mk'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="event.stopPropagation();feedToggleKeepSess(\''+s.id+'\',this)">'+feedMark(on)+'</button></div>'
-    +'<div class="nm">'+s.nom+'</div><div class="sb">'+s.duree+' min · '+(s.accroche||'')+'</div></div>';
+    +'<div class="nm">'+s.nom+'</div><div class="sb">'+s.duree+' min · '+feedAccTxt(s.accroche)+'</div></div>';
 }
 function feedSessRow(s){
   const on=feedKeptSess().includes(s.id);
-  return '<div class="flib-row" onclick="feedOpenSession(\''+s.id+'\')"><div class="th" style="background-image:url(\''+feedSessPhoto(s)+'\')"></div><div class="tx"><div class="n">'+s.nom+'</div><div class="m">'+s.duree+' min · '+(s.accroche||'')+' · '+(s.positions||[]).map(feedPosTxt).join(', ')+'</div></div>'
+  return '<div class="flib-row" onclick="feedOpenSession(\''+s.id+'\')"><div class="th" style="background-image:url(\''+feedSessPhoto(s)+'\')"></div><div class="tx"><div class="n">'+s.nom+'</div><div class="m">'+s.duree+' min · '+feedAccTxt(s.accroche)+' · '+(s.positions||[]).map(feedPosTxt).join(', ')+'</div></div>'
     +'<button class="mk'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="event.stopPropagation();feedToggleKeepSess(\''+s.id+'\',this)">'+feedMark(on)+'</button></div>';
 }
 function feedExRow(e){
@@ -27421,7 +27411,7 @@ function feedOpenSession(id){
   const plan=onbSessionPlan(s), ex=plan.ids.map(feedExById).filter(Boolean), on=feedKeptSess().includes(id);
   showModal(
     '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;"><div><div style="font-size:20px;font-weight:800;color:var(--white);">'+s.nom+'</div>'
-    +'<div style="font-size:13px;color:var(--gray);margin-top:3px;">'+s.duree+' min · '+(s.accroche||'')+' · '+(s.positions||[]).map(feedPosTxt).join(', ')+'</div></div>'
+    +'<div style="font-size:13px;color:var(--gray);margin-top:3px;">'+s.duree+' min · '+feedAccTxt(s.accroche)+' · '+(s.positions||[]).map(feedPosTxt).join(', ')+'</div></div>'
     +'<button class="flib-mkbig'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="feedToggleKeepSess(\''+id+'\',this)">'+feedMark(on)+'</button></div>'
     +(s.description?'<div style="font-size:14px;color:var(--gray);line-height:1.5;margin:12px 0 4px;">'+(currentLang==='fr'?s.description:(s.description_en||s.description))+'</div>':'')
     +'<div style="font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray);margin:14px 0 6px;">'+ex.length+' '+FT('exercices','exercises')+'</div>'
@@ -27706,7 +27696,7 @@ function feedBilanRender(){
   if(window._fbArch){ document.getElementById('fbFoot').innerHTML='<div class="b"><button class="go" onclick="feedBilanClose()">'+FT('Terminé','Done')+'</button></div>'; return; }
   const o=feedObjectif();
   document.getElementById('fbFoot').innerHTML='<div class="o">'+feedPhrase(o).replace(/<b>/g,'<em>').replace(/<\/b>/g,'</em>')+'</div>'
-    +'<div class="b"><button class="go" onclick="feedBilanClose()">'+FT('Terminé','Done')+'</button><button class="p" onclick="feedBilanShare()" aria-label="'+FT('Partager à mes amis','Share with friends')+'">'+FEED_PLANE+'</button></div>';
+    +'<div class="b"><button class="go" onclick="feedBilanClose()">'+FT('Terminé','Done')+'</button></div>';
 }
 function feedBilanShare(){ feedOfferShare(null); }
 function feedBilanClose(){
@@ -27714,7 +27704,7 @@ function feedBilanClose(){
   if(wasLive){ feedRunSession=null; feedLight=0; feedLastLive={ts:0,hr:feedLastLive.hr}; }
   setTimeout(feedRefreshChips,200);
   if(!wasLive){ back(); return; }   // rouvert depuis Progrès : on y revient
-  if(feedShareDue()) feedOfferShare(()=>go('home')); else go('home');
+  go('home');
 }
 
 /* ============================================================================================
@@ -27952,7 +27942,7 @@ function feedRepsGoal(ex){ const s=(feedPrefs.reps||{})[ex.id]; return s ? Math.
 function feedGoLabel(ex){ return feedFmt(ex)==='s' ? feedSec(ex)+' s' : feedRepsGoal(ex)+' '+FT('répétitions','reps'); }
 /* Un nom stocké en anglais (« Hip hinge ») n'est traduit à l'écran que s'il est seul dans son texte. */
 function feedNom(n){ return currentLang==='fr' && typeof EN_FR!=='undefined' && EN_FR[n] ? EN_FR[n] : n; }
-function feedNature(ex){ return ex.type==='Cardio' ? 'Cardio' : ex.type==='Mobilité' ? FT('Mobilité','Mobility') : FT('Renfo','Strength'); }
+function feedNature(ex){ return ex.type==='Cardio' ? 'Cardio' : ex.type==='Mobilité' ? FT('Mobilité','Mobility') : FT('Renforcement','Strength'); }
 function feedNbSeries(ex){ if(feedPlaylist && feedPlaylist.series && feedPlaylist.series[ex.id]) return feedPlaylist.series[ex.id]; return getParamsExercice(ex).series || 3; }
 /* Intensité 1 à 5 : proposée selon la personne, réglable, gardée pour la fois suivante. Un seul réglage
    pour les points de l'accueil, la jauge du live et la pause. */
@@ -28258,7 +28248,6 @@ function feedCardHtml(ex){
     +'<div class="frail">'
       +'<button class="'+(fav?'on':'')+'" onclick="feedFav(\''+ex.id+'\',this)" aria-label="'+FT('Ajouter aux favoris','Add to favourites')+'" aria-pressed="'+fav+'"><span class="c">'+FEED_HEART+'</span></button>'
       +feedDraftBtn(ex.id)
-      +'<button onclick="feedSend(\''+ex.id+'\')" aria-label="'+FT('Envoyer à un ami','Send to a friend')+'"><span class="c">'+FEED_PLANE+'</span></button>'
       +'<button class="fgo" onclick="feedLaunch(\''+ex.id+'\')" aria-label="'+FT('Lancer · ','Start · ')+feedGoLabel(ex)+'"><span class="c">'+FEED_ICO.play+'</span></button>'
     +'</div>'
     +'<div class="finfo"><div class="fname">'+ex.nom+'</div>'
@@ -28670,7 +28659,6 @@ function feedLandRender(){
     +'<div class="lf-acts">'
       +'<button class="lf-ic'+(fav?' on':'')+'" onclick="feedFav(\''+id+'\',this)" aria-label="'+FT('Ajouter aux favoris','Add to favourites')+'" aria-pressed="'+fav+'">'+FEED_HEART+'</button>'
       +(feedPlaylist?'':'<button class="lf-ic'+(in_?' in':'')+'" onclick="feedDraftToggle(\''+id+'\');feedLandRender()" aria-label="'+(in_?FT('Retirer de ma séance','Remove from my session'):FT('Ajouter à ma séance','Add to my session'))+'" aria-pressed="'+in_+'">'+(in_?FEED_TICK:FEED_PLUS)+'</button>')
-      +'<button class="lf-ic" onclick="feedSend(\''+id+'\')" aria-label="'+FT('Envoyer à un ami','Send to a friend')+'">'+FEED_PLANE+'</button>'
       +'<button class="lf-go" onclick="feedLandLaunch()" aria-label="'+FT('Lancer · ','Start · ')+feedGoLabel(ex)+'">'+FEED_ICO.play+'</button>'
     +'</div><div class="lf-zz"></div>';
   feedLandBubble(); feedPlayVideo(el.querySelector('.lf-v'));
@@ -29820,6 +29808,22 @@ img[src^="data:image/svg+xml"]{object-fit:contain!important;background:#14171A}
   mob('EX-M08','Hanches en 90/90',['Allongé'],'Aucun','',['Fessiers','Adducteurs'],['Genoux'],
     'Assis au sol, fais basculer les genoux d’un côté à l’autre.','Garder le buste droit.');
 })();
+/* Coordination (14 déc. 2026, BROUILLON à valider) : l'écran change de couleur, tu tires ou tu lèves la barre.
+   Le prototype les fait tourner comme du cardio à la barre ; le vrai mode (couleur + geste) reste à construire. */
+(function(){
+  const P={debutant:{duree:25, recup:35, series:3, jauge:2}, intermediaire:{duree:35, recup:25, series:3, jauge:3}, avance:{duree:45, recup:15, series:4, jauge:4}};
+  const coo=(id,nom,positions,zones,eviter,geste,attention)=>{
+    EXERCICES.push({id, nom, type:'Cardio', mode:'INTENSITE', famille:'Coordination', positions, equipement:'Barre seule', zones,
+      niveau_difficulte:'Débutant', contre_indications:eviter, params:JSON.parse(JSON.stringify(P))});
+    FEED_FICHE[id]=['s',0,geste,attention];
+  };
+  coo('EX-C01','Rouge tire, vert lève',['Debout'],['Bras','Épaules'],[],'Rouge : tire la barre vers toi. Vert : lève-la au-dessus de la tête.','Regarder l’écran, pas la barre.');
+  coo('EX-C02','Gauche, droite',['Debout','Assis'],['Épaules','Obliques'],[],'La couleur dit le côté : pousse la barre vers la gauche ou vers la droite.','Garder les pieds immobiles.');
+  coo('EX-C03','Haut, bas',['Debout'],['Épaules','Bras'],['Épaules'],'La couleur dit la hauteur : barre au-dessus de la tête, ou devant les cuisses.','Aller au rythme de l’écran, sans forcer.');
+  coo('EX-C04','Couleur inversée',['Debout','Assis'],['Bras','Dos'],[],'Fais le contraire de ce que dit la couleur : rouge lève, vert tire.','Lent d’abord, la vitesse vient ensuite.');
+  coo('EX-C05','Double geste',['Debout'],['Bras','Épaules','Dos'],['Épaules'],'Deux couleurs de suite : tire d’abord, lève ensuite.','Finir le premier geste avant de passer au second.');
+  coo('EX-C06','Réflexe assis',['Assis'],['Bras','Pectoraux'],[],'Assis, même principe : la couleur dit si tu tires ou si tu lèves.','Dos droit, épaules basses.');
+})();
 TYPE_ICON_LIB['Mobilité']=TYPE_ICON_LIB['Cardio'];
 function feedMob(ex){ return !!ex && ex.type==='Mobilité'; }
 /* Le profil de base ne connaît que Cardio et Renforcement : la mobilité passe les mêmes filtres
@@ -30051,10 +30055,10 @@ function fdfEnCours(){
       '<span class="titre">'+dpNom(dp)+'</span>'
       +'<span class="top"><span class="v">'+x.val+'<small>'+(cible?' / '+cible:'')+' '+u+'</small></span><span class="r">'+fdfRestants(x.r,x.fini)+'</span></span>'
       +'<span class="bar"><i style="width:'+pct+'%;background:'+(FDF_COL[dp.unite]||FDF_COL.minutes)+'"></i></span>'
-      +'<span class="who">'+(x.cl.length>1?'<b>'+rang(x.moi)+' '+FT('sur','of')+' '+x.cl.length+'</b> · '+noms:noms)+(reste?' · '+FT('encore ','')+reste+' '+u+FT('',' to go'):'')+'</span>');
+      +'<span class="who">'+(x.cl.length>1?fdfGens(x.cl.length):FT('toi','you'))+(reste?' · '+FT('encore ','')+reste+' '+u+FT('',' to go'):'')+'</span>');
   }
   const rows=defisPartages.slice(1).map(d=>{ const x=infos(d);
-      return fdfRow(d.unite, x.val, dpNom(d), (x.cl.length>1?rang(x.moi)+' '+FT('sur','of')+' '+x.cl.length+' · ':'')+fdfRestants(x.r,x.fini), 'openDefiPartage(\''+d.id+'\')'); })
+      return fdfRow(d.unite, x.val, dpNom(d), (x.cl.length>1?fdfGens(x.cl.length)+' · ':'')+fdfRestants(x.r,x.fini), 'openDefiPartage(\''+d.id+'\')'); })
     .concat(userDefis.map(e=>{ const d=getDefi(e.id); if(!d) return ''; const pr=defiProgress(d,e);
       return fdfRow(d.unite, pr.fait, trDyn(d.nom), pr.fait+' / '+d.cible+' '+uniteLbl(d.unite,d.cible)+' · '+(pr.atteint?FT('réussi','done'):fdfRestants(pr.joursRestants,false)), 'openDefiDetail(\''+d.id+'\')', pr.pct); }));
   if(rows.join('')) h+=(dp?'':'<div class="fdf-lbl"><span>'+FT('En cours','In progress')+'</span></div>')+rows.join('');
@@ -30071,11 +30075,7 @@ function fdfCatalogue(){
       +(defisVoirTout?libres:libres.slice(0,2)).map(d=>{ const ex=d.exId?feedExById(d.exId):null;
         return fdfRow(d.unite, d.cible, d.cible+' '+uniteLbl(d.unite,d.cible), (ex?ex.nom+' · ':'')+FT('En '+d.fenetreJours+' jours','In '+d.fenetreJours+' days'), 'openDefiDetail(\''+d.id+'\')'); }).join('');
   }
-  const gr=(document.getElementById('defisGroupLabel')||{}).textContent||'';
-  h+='<div class="fdf-lbl"><span>'+FT('Avec ton groupe','With your group')+'</span>'+fdfBtn('more','go(\'mes_amis\')',FT('Gérer','Manage'),FT('Gérer mes amis','Manage friends'))+'</div>'
-    +fdfBtn('fdf-row last','openDefiAmi()','<span class="n av"><i style="background:#5fc0bc">M</i><i style="background:#7ea6ee">L</i><i style="background:#a98ee8">K</i></span>'
-      +'<span class="tx"><b>'+FT('Défier un ami','Challenge a friend')+'</b><small>'+FT('En direct, la même minute','Live, the same minute')+'</small></span>'+FDF_CHEV, FT('Défier un ami. ','Challenge a friend. ')+gr.replace(/"/g,''))
-    +'<div class="fdf-foot">'+fdfBtn('','openRejoindreParCode()',FT('J’ai un code','I have a code'))+fdfBtn('','openCreerDefi()','+ '+FT('Créer un défi','Create a challenge'))+'</div>';
+  h+='<div class="fdf-foot">'+fdfBtn('','openRejoindreParCode()',FT('J’ai un code','I have a code'))+fdfBtn('','openCreerDefi()','+ '+FT('Créer un défi','Create a challenge'))+'</div>';
   return h;
 }
 (function(){
@@ -30272,7 +30272,7 @@ function feedRecHtml(){
   const L=feedPerfIds().map(id=>({id, e:feedExById(id), L:feedPerfLog(id)})).map(r=>Object.assign(r,{best:r.L.reduce((m,x)=>feedPerfBetter(x,m)?x:m)}));
   if(!L.length) return '<div class="bln-vide"><p>'+FT('Ton premier record arrive après ta première série avec la barre.','Your first record arrives after your first set with the bar.')+'</p><button onclick="go(\'home\')">'+FT('Je commence','I start')+'</button></div>';
   const neuf=feedDayStart(6);
-  return [[FT('Force','Strength'), r=>r.e.type!=='Cardio'],['Cardio', r=>r.e.type==='Cardio']].map(g=>{
+  return ['Renforcement','Endurance','Cardio','Coordination'].map(k=>[famNom(k), r=>feedFamille(r.e)===k]).map(g=>{
     const R=L.filter(g[1]).sort((a,b)=>b.best.ts-a.best.ts); if(!R.length) return '';
     return '<div class="pv-sec">'+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')"><span class="n"><b>'+feedNom(r.e.nom)+(r.L.length>1 && r.best.ts>=neuf?' <em>'+FT('Nouveau','New')+'</em>':'')+'</b><small>'+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+FT('cran ','notch ')+r.best.lv+'<small>'+FT('tenu à ','held at ')+r.best.pct+' %</small></b><i>›</i></button>').join('');
   }).join('');
@@ -30440,7 +30440,7 @@ function feedMatRappel(){
   if(!b){ b=document.createElement('button'); b.id='fmat'; b.className='fmat'; b.setAttribute('data-notranslate',''); b.onclick=feedMatOuvre; top.appendChild(b); }
   const m=feedSolo() ? feedMat() : '';
   b.style.display=m?'':'none';
-  b.textContent=(m==='rien' ? FT('Sans barre','No bar') : FT('Sans bande','No band'))+' ›';
+  b.textContent=(m==='rien' ? FT('Mains nues','Bare hands') : FT('Barre seule','Bar alone'))+' ›';
 }
 function feedMatOuvre(){ openLibrary(); feedFiltreOuvre('mat'); }
 
@@ -30522,6 +30522,434 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
   const choisir=tpPick;
   tpPick=function(k){ const r=choisir.apply(this,arguments); if(k==='objectif' && feedSolo()) feedProfilGarde(); return r; };
   feedMatRappel();
+})();
+</script>
+<style id="famCss">
+/* Les cinq familles : priorités (inscription, profil), proposition du jour, équilibre, filtre. */
+.fam-row{padding:9px 12px;border:1.5px solid var(--border);border-radius:18px;background:var(--bg2);margin-bottom:8px}
+.fam-row.p2{border-color:var(--orange);background:rgba(var(--orange-rgb),.07)}
+.fam-row .t{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.fam-row .ic{width:36px;height:36px;border-radius:10px;background:var(--bg3,rgba(127,127,127,.14));display:flex;align-items:center;justify-content:center;flex:none;color:var(--white)}
+.fam-row.p2 .ic{background:rgba(var(--orange-rgb),.2);color:var(--orange)}
+.fam-row .t{margin-bottom:2px}
+.fam-row .t b{flex:1;font-size:15.5px;font-weight:800;color:var(--white)}
+.fam-row .t em{font-style:normal;font-size:13px;font-weight:800;color:var(--gray);white-space:nowrap}
+.fam-row.p2 .t em{color:var(--orange)}
+.fam-dots{display:flex;gap:5px}
+.fam-dots button{flex:1;height:28px;border:0;background:none;padding:0;position:relative;cursor:pointer}
+.fam-dots button::before{content:"";position:absolute;left:0;right:0;top:9px;height:9px;border-radius:5px;background:var(--border)}
+.fam-dots button.on::before{background:var(--orange)}
+.fam-gate{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;padding:14px;border:1.5px solid var(--border);border-radius:20px;background:var(--bg2);font-family:inherit;text-align:left;cursor:pointer}
+.fam-gate.on{border-color:var(--orange);background:rgba(var(--orange-rgb),.08)}
+.fam-gate>div{flex:1}
+.fam-gate b{display:block;font-size:18px;font-weight:800;color:var(--white)}
+.fam-gate span{display:block;font-size:13px;color:var(--gray);margin-top:4px;line-height:1.4}
+.fam-gate svg{flex:none}
+.fam-pick{display:flex;align-items:center;gap:11px;width:100%;margin-bottom:6px;padding:8px 14px;border:1.5px solid var(--border);border-radius:16px;background:var(--bg2);font-family:inherit;cursor:pointer;text-align:left}
+.fam-pick.on{border-color:var(--orange);background:rgba(var(--orange-rgb),.08)}
+.fam-pick .ic{color:var(--gray);display:flex}
+.fam-pick.on .ic{color:var(--orange)}
+.fam-pick b{flex:1;font-size:15px;font-weight:800;color:var(--white)}
+.fam-pick em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--gray)}
+.fam-pick.on em{color:var(--orange)}
+.fam-pick .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink-on-accent)}
+.fam-pick.on .ck{background:var(--orange);border-color:var(--orange)}
+.fam-penta{display:block;margin:0 auto 6px;max-width:300px;width:100%;height:auto}
+.fam-lnk{display:block;width:100%;margin-top:10px;border:0;background:none;padding:6px 0;font:600 13.5px var(--font-body);color:var(--gray);text-decoration:underline;cursor:pointer;text-align:center}
+#famSheet,#fjourSheet{position:absolute;inset:0;z-index:300;display:flex;align-items:flex-end;background:rgba(0,0,0,.62);font-family:Inter,sans-serif}
+#famSheet .fp,#fjourSheet .fp{width:100%;max-height:94%;display:flex;flex-direction:column;background:var(--bg2);border-radius:24px 24px 0 0;color:var(--white);padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#famSheet .fp .gp,#fjourSheet .fp .gp{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 12px;flex:none}
+#famSheet .fh,#fjourSheet .fh{font-family:var(--font-head);font-size:20px;font-weight:800;margin-bottom:10px;flex:none;color:var(--white)}
+#famSheet .fb,#fjourSheet .fb{overflow-y:auto;min-height:0;scrollbar-width:none}
+#famSheet .ff,#fjourSheet .ff{flex:none;margin-top:12px;height:50px;border:0;border-radius:25px;background:var(--orange);color:var(--ink-on-accent);font-family:inherit;font-size:15.5px;font-weight:800;cursor:pointer;width:100%}
+#fjourSheet .fe{font-size:13px;font-weight:700;color:var(--gray);margin-bottom:6px}
+#fjourSheet .fn{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#fjourSheet .fn .ic{width:42px;height:42px;border-radius:12px;background:rgba(var(--orange-rgb),.2);color:var(--orange);display:flex;align-items:center;justify-content:center}
+#fjourSheet .fn b{font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--white)}
+#fjourSheet .fr{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;color:var(--gray)}
+#fjourSheet .fr b{color:var(--white);font-weight:700;text-align:right}
+#fjourSheet .fa{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--border);background:none;color:var(--white);font-family:inherit;text-align:left;cursor:pointer}
+#fjourSheet .fa .ic{width:36px;height:36px;border-radius:10px;background:var(--bg3,rgba(127,127,127,.14));display:flex;align-items:center;justify-content:center;flex:none}
+#fjourSheet .fa b{display:block;font-size:14.5px;font-weight:700}
+#fjourSheet .fa span.s{display:block;font-size:12px;color:var(--gray)}
+#fjourSheet .fa i{margin-left:auto;font-style:normal;color:var(--gray);font-size:18px}
+#fjourSheet .fo{display:block;width:100%;border:0;border-top:1px solid var(--border);background:none;padding:12px 0 0;font:600 13px var(--font-body);color:var(--gray);text-decoration:underline;cursor:pointer;text-align:center}
+#feed .fjour{position:absolute;top:100%;left:16px;margin-top:10px;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(13,14,17,.72);border:1px solid rgba(var(--orange-rgb),.7);color:#fff;font:600 13px var(--font-body);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:calc(100% - 32px);text-align:left}
+#feed .fjour::after{content:"";position:absolute;inset:-4px}
+#feed .fjour i{font-style:normal;color:#B4B3C0;margin-left:4px}
+#feed .ftop.hasjour .fmat{margin-top:56px}
+#feed.playing .fjour{display:none!important}
+.fam-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px 10px 12px;margin:0 0 12px}
+.fam-card .h{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}
+.fam-card .h b{font-size:16px;font-weight:800;color:var(--white)}
+.fam-card .h span{font-size:12px;color:var(--gray)}
+.fam-card svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.fam-card .lg{display:flex;gap:18px;justify-content:center;font-size:12px;color:var(--gray);flex-wrap:wrap}
+.fam-card .lg i{display:inline-block;vertical-align:middle;margin-right:5px}
+.fam-card .nt{margin:10px 6px 0;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--gray);line-height:1.4}
+#profPrio{margin:0 20px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+#profPrio .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#profPrio .h b{font-size:16px;font-weight:800;color:var(--white)}
+#profPrio .h button{background:none;border:0;color:var(--orange);font:700 13.5px var(--font-body);cursor:pointer;padding:6px 0}
+#profPrio .r{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+#profPrio .r .ic{width:32px;height:32px;border-radius:9px;background:var(--bg3,rgba(127,127,127,.14));display:flex;align-items:center;justify-content:center;color:var(--white);flex:none}
+#profPrio .r b{flex:1;font-size:15px;font-weight:700;color:var(--white)}
+#profPrio .r span{font-size:13px;font-weight:700;color:var(--gray)}
+#profPrio .r span.top{color:var(--orange)}
+</style>
+<script id="feedFamilles">
+/* ============================================================================================
+   LES CINQ FAMILLES (14 déc. 2026) : Renforcement, Cardio, Endurance, Coordination, Mobilité.
+   - Chaque exercice a UNE famille (feedFamille). Pas de champ à saisir : elle se déduit du type,
+     du mode et du matériel ; un exercice peut la forcer avec e.famille (Coordination).
+   - La personne règle sa priorité par famille à l'inscription, et dans le Profil : une note de 1 à 5
+     (1 « Pas maintenant », 2 « Un peu », 3 « Régulier », 4 « Important », 5 « Priorité »). Gardé dans
+     feedPrefs.prio (feedPrefs.prioV=2 : les réponses d'avant, 0/1/2, sont converties à la lecture).
+     À l'inscription : « Équilibrée » (tout à 3, rien d'autre à dire) ou « Avec des priorités » (on
+     touche une ou deux familles, elles passent à 5) ; « Régler chaque famille » ouvre les cinq notes.
+   - Pas de programme : chaque jour l'app propose UNE famille (famPropose), d'après les priorités, ce
+     qui a été fait cette semaine et la veille (jamais deux jours durs d'affilée). Rien n'est planifié.
+   - Le pentagone de Progrès montre l'équilibre : pointillé = priorités, rempli = minutes faites.
+   ============================================================================================ */
+const FAMS=[
+  {k:'Renforcement', en:'Strength',     dur:true,  l:['Répétitions lentes, avec résistance','Slow reps with resistance'], ic:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>'},
+  {k:'Cardio',       en:'Cardio',       dur:true,  l:['Gestes vifs, sans élastique','Quick moves, no band'], ic:'<polyline points="2,12 7,12 10,5 14,19 17,12 22,12"/>'},
+  {k:'Endurance',    en:'Endurance',    dur:true,  l:['Avec la barre, au-dessus de la jauge','With the bar, above the gauge'], ic:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1"/>'},
+  {k:'Coordination', en:'Coordination', dur:false, l:['Réagir à la couleur, tirer du bon côté','React to the colour, pull the right way'], ic:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'},
+  {k:'Mobilité',     en:'Mobility',     dur:false, l:['Mouvements lents, très légers','Slow, very light moves'], ic:'<path d="M3 12c3-6 6-6 9 0s6 6 9 0"/>'}
+];
+const famDef=k=>FAMS.find(f=>f.k===k);
+const famNom=k=>{ const f=famDef(k); return f ? FT(f.k,f.en) : k; };
+const famIc=(k,sz)=>'<svg width="'+(sz||22)+'" height="'+(sz||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+famDef(k).ic+'</svg>';
+function feedFamille(e){
+  if(!e) return 'Renforcement';
+  if(e.famille) return e.famille;
+  if(e.type==='Mobilité') return 'Mobilité';
+  if(e.type==='Renforcement') return e.mode==='MIXTE' ? 'Endurance' : 'Renforcement';
+  return e.equipement==='Aucun' ? 'Cardio' : 'Endurance';
+}
+function feedNature(ex){ return famNom(feedFamille(ex)); }
+
+/* ---------- Les priorités : une note de 1 à 5 par famille ---------- */
+const FAM_LV=[['Pas maintenant','Not now'],['Un peu','A little'],['Régulier','Regular'],['Important','Important'],['Priorité','Priority']];
+const famHaut=v=>v>=4;
+const famLv=v=>FT(FAM_LV[v-1][0],FAM_LV[v-1][1]);
+function famPrio(){
+  const p={Renforcement:3,Cardio:3,Endurance:3,Coordination:3,Mobilité:3};
+  if(feedPrefs.prio){
+    Object.assign(p,feedPrefs.prio);
+    if(feedPrefs.prioV!==2) FAMS.forEach(f=>{ p[f.k]= p[f.k]===2?5 : p[f.k]===1?3 : 1; });   // anciennes réponses : 0, 1, 2
+    return p;
+  }
+  // pas encore répondu (compte existant) : on part de l'ancien objectif
+  const o=(userProfileData.objectifs||[])[0];
+  if(o==='renforcement') p.Renforcement=5; else if(o==='endurance') p.Endurance=5; else if(o==='tonicite'){ p.Renforcement=5; p.Endurance=5; } else if(o==='reprise') p.Mobilité=5;
+  return p;
+}
+function famPrioResume(){
+  const p=famPrio(), top=FAMS.filter(f=>famHaut(p[f.k])).sort((a,b)=>p[b.k]-p[a.k]).map(f=>famNom(f.k));
+  return top.length && top.length<FAMS.length ? top.join(' · ') : FT('Équilibrée','Balanced');
+}
+/* Les réponses d'avant (un seul objectif) continuent de piloter le dosage : on en tire la clé la plus proche. */
+function famPrioSync(){
+  if(!feedPrefs.prio) return;   // rien de répondu : l'ancien objectif reste la référence
+  const p=famPrio(); userProfileData.priorites=Object.assign({},p);
+  const k = famHaut(p.Renforcement) ? 'renforcement' : (famHaut(p.Endurance)||famHaut(p.Cardio)) ? 'endurance' : famHaut(p.Mobilité) ? 'reprise' : 'tonicite';
+  userProfileData.objectifs=[k]; if(typeof obObjectifsChoisis!=='undefined') obObjectifsChoisis=[k];
+}
+function famPrioEcrit(p,ord){
+  feedPrefs.prio=p; feedPrefs.prioV=2; if(ord) feedPrefs.prioOrd=ord.filter(x=>famHaut(p[x])); feedSave();
+  famPrioSync(); famJourReset();
+}
+function famPrioSet(k,v){ const p=famPrio(); p[k]=v; famPrioEcrit(p,(feedPrefs.prioOrd||[]).filter(x=>x!==k).concat(famHaut(v)?[k]:[])); }
+/* Le choix des priorités (inscription) : toucher une famille la passe à 5, deux au plus ; la retoucher la remet à 3. */
+function famPrioBascule(k){
+  const p=famPrio(), ord=(feedPrefs.prioOrd||[]).filter(x=>x!==k);
+  if(famHaut(p[k])) p[k]=3;
+  else{
+    p[k]=5; ord.push(k);
+    const tops=FAMS.map(f=>f.k).filter(x=>famHaut(p[x]));
+    if(tops.length>2){ const autres=tops.filter(x=>x!==k), old=ord.find(x=>autres.includes(x)) || autres[0]; p[old]=3; }
+  }
+  famPrioEcrit(p,ord);
+}
+function famRowsHtml(ctx){
+  const p=famPrio();
+  return FAMS.map(f=>{
+    const v=p[f.k];
+    return '<div class="fam-row'+(famHaut(v)?' p2':'')+'"><div class="t"><div class="ic">'+famIc(f.k,20)+'</div><b>'+famNom(f.k)+'</b><em>'+famLv(v)+'</em></div>'
+      +'<div class="fam-dots" role="group" aria-label="'+famNom(f.k)+'">'+[1,2,3,4,5].map(i=>'<button class="'+(i<=v?'on':'')+'" aria-pressed="'+(i===v)+'" aria-label="'+i+' · '+famLv(i)+'" onclick="famPrioTouche(\''+f.k+'\','+i+',\''+ctx+'\')"></button>').join('')+'</div></div>';
+  }).join('');
+}
+function famPrioTouche(k,v,ctx){
+  famPrioSet(k,v);
+  if(ctx==='ob') famObRender();
+  else { const b=document.querySelector('#famSheet .fb'); if(b){ const y=b.scrollTop; b.innerHTML=famRowsHtml('prof'); b.scrollTop=y; } famProfilRender(); }
+}
+/* Un petit pentagone, pour voir la semaine qu'on demande se dessiner */
+function famPentaMini(vals){
+  const cx=150, cy=92, R=64, pt=(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };
+  const ring=k=>FAMS.map((_,i)=>pt(i,R*k).map(n=>n.toFixed(1)).join(',')).join(' ');
+  let g=[.2,.6,1].map(k=>'<polygon points="'+ring(k)+'" fill="none" stroke="var(--border)" stroke-width="1"/>').join('');
+  g+='<polygon points="'+vals.map((x,i)=>pt(i,R*x).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2.2" stroke-linejoin="round"/>';
+  const anc=['middle','start','start','end','end'];
+  g+=FAMS.map((f,i)=>{ const q=pt(i,R+14), dy=i===0?-2:(i===1||i===4)?4:6;
+    return '<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+dy).toFixed(1)+'" text-anchor="'+anc[i]+'" fill="var(--gray)" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">'+famNom(f.k)+'</text>'; }).join('');
+  return '<svg class="fam-penta" viewBox="0 0 300 178" role="img" aria-label="'+FT('Ta semaine','Your week')+'">'+g+'</svg>';
+}
+function famGateIcone(vals){
+  const c=44, r=34, p=(i,k)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [c+k*Math.cos(a), c+k*Math.sin(a)]; };
+  const ring=k=>FAMS.map((_,i)=>p(i,r*k).map(n=>n.toFixed(1)).join(',')).join(' ');
+  return '<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">'+[.5,1].map(k=>'<polygon points="'+ring(k)+'" fill="none" stroke="var(--border)" stroke-width="1"/>').join('')
+    +'<polygon points="'+vals.map((x,i)=>p(i,r*x).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2" stroke-linejoin="round"/></svg>';
+}
+/* L'inscription : question 1, en trois temps (départ, priorités, réglage fin) */
+let famObMode='gate', famObChoix=null;
+function famObRender(){
+  const el=document.getElementById('ob_objectif_opts'); if(!el) return;
+  const scr=document.getElementById('ob_objectif'), h2=scr.querySelector('h2'), sub=scr.querySelector('.sub');
+  [h2,sub,el].forEach(x=>x&&x.setAttribute('data-notranslate',''));
+  const bb=scr.querySelector('.btn-back'); if(bb) bb.setAttribute('onclick','famObBack()');
+  const nx=document.getElementById('obObjectifNext'); if(nx) nx.setAttribute('onclick','famObSuite()');
+  let lnk=document.getElementById('famObLien');
+  if(!lnk && nx){ lnk=document.createElement('button'); lnk.id='famObLien'; lnk.className='fam-lnk'; lnk.setAttribute('data-notranslate',''); lnk.onclick=()=>{ famObMode='fine'; famObRender(); }; nx.after(lnk); }
+  if(lnk){ lnk.textContent=FT('Régler chaque famille','Set each family'); lnk.style.display=famObMode==='pick'?'':'none'; }
+  el.style.gap='0';
+  if(famObMode==='gate'){
+    h2.textContent=FT('Comment veux-tu répartir ta semaine ?','How do you want to split your week?');
+    sub.textContent=FT('Tu pourras changer quand tu veux.','You can change it any time.');
+    el.innerHTML='<button class="fam-gate'+(famObChoix==='eq'?' on':'')+'" aria-pressed="'+(famObChoix==='eq')+'" onclick="famObChoisit(\'eq\')"><div><b>'+FT('Équilibrée','Balanced')+'</b><span>'+FT('Un peu de tout, à parts égales. Rien à régler.','A bit of everything, in equal parts. Nothing to set.')+'</span></div>'+famGateIcone([.6,.6,.6,.6,.6])+'</button>'
+      +'<button class="fam-gate'+(famObChoix==='pr'?' on':'')+'" aria-pressed="'+(famObChoix==='pr')+'" onclick="famObChoisit(\'pr\')"><div><b>'+FT('Avec des priorités','With priorities')+'</b><span>'+FT('Je choisis ce que je veux pousser.','I choose what I want to push.')+'</span></div>'+famGateIcone([1,.6,1,.6,.6])+'</button>';
+    if(nx) nx.disabled=!famObChoix;
+  } else if(famObMode==='pick'){
+    h2.textContent=FT('Quelles sont tes priorités ?','What are your priorities?');
+    sub.textContent=FT('Choisis-en une ou deux. Le reste reste régulier.','Pick one or two. The rest stays regular.');
+    const p=famPrio();
+    el.innerHTML=famPentaMini(FAMS.map(f=>p[f.k]/5))
+      +FAMS.map(f=>{ const on=famHaut(p[f.k]);
+        return '<button class="fam-pick'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="famObBascule(\''+f.k+'\')"><span class="ic">'+famIc(f.k,20)+'</span><b>'+famNom(f.k)+'</b><em>'+famLv(p[f.k])+'</em><span class="ck">'+(on?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':'')+'</span></button>'; }).join('');
+    if(nx) nx.disabled=false;
+  } else {
+    h2.textContent=FT('Règle chaque famille','Set each family');
+    sub.textContent=FT('Départ : tes priorités, le reste en régulier.','Start: your priorities, the rest regular.');
+    el.innerHTML=famRowsHtml('ob');
+    if(nx) nx.disabled=false;
+  }
+  const sc=scr.querySelector('.scroll'); if(sc) sc.scrollTop=0;
+}
+function famObChoisit(c){ famObChoix=c; famObRender(); }
+function famObBascule(k){ famPrioBascule(k); famObRender(); }
+function famObBack(){
+  if(famObMode==='fine'){ famObMode='pick'; famObRender(); }
+  else if(famObMode==='pick'){ famObMode='gate'; famObRender(); }
+  else back();
+}
+function famObSuite(){
+  if(famObMode==='gate'){
+    if(famObChoix==='eq'){ famPrioEcrit({Renforcement:3,Cardio:3,Endurance:3,Coordination:3,Mobilité:3},[]); return onbNext('ob1'); }
+    if(!feedPrefs.prio) famPrioEcrit({Renforcement:3,Cardio:3,Endurance:3,Coordination:3,Mobilité:3},[]);   // on part d'une semaine équilibrée, pas de l'ancien objectif
+    famObMode='pick'; famObRender(); return;
+  }
+  if(!feedPrefs.prio) famPrioEcrit(famPrio(),[]);
+  onbNext('ob1');
+}
+renderObObjectifs=function(){
+  famObMode='gate';
+  famObChoix = feedPrefs.prio ? (new Set(FAMS.map(f=>famPrio()[f.k])).size>1 ? 'pr' : 'eq') : null;
+  famObRender();
+};
+toggleObObjectif=function(){};
+const famRecapBase=onbRecapRender;
+onbRecapRender=function(){
+  famRecapBase.apply(this,arguments);
+  const c=document.querySelector('#obRecap .onb-card[onclick*="ob_objectif"]');
+  if(c){ const sm=c.querySelector('small'), b=c.querySelector('b'); if(sm) sm.textContent=FT('Mes priorités','My priorities'); if(b) b.textContent=famPrioResume(); }
+};
+
+/* ---------- Le Profil : « Mes priorités » ---------- */
+function famProfilRender(){
+  const p=document.getElementById('profil'); if(!p) return;
+  let c=document.getElementById('profPrio');
+  if(!feedSolo()){ if(c) c.remove(); return; }
+  if(!c){ c=document.createElement('div'); c.id='profPrio'; c.setAttribute('data-notranslate',''); const ref=document.getElementById('profCard'); if(ref) ref.after(c); else return; }
+  const pr=famPrio(), ordre=FAMS.slice().sort((a,b)=>pr[b.k]-pr[a.k]);
+  c.innerHTML='<div class="h"><b>'+FT('Mes priorités','My priorities')+'</b><button onclick="famPrioOuvre()">'+FT('Modifier','Edit')+'</button></div>'
+    +ordre.map(f=>'<div class="r"><div class="ic">'+famIc(f.k,18)+'</div><b>'+famNom(f.k)+'</b><span class="'+(famHaut(pr[f.k])?'top':'')+'">'+famLv(pr[f.k])+'</span></div>').join('');
+}
+function famPrioOuvre(){
+  let el=document.getElementById('famSheet');
+  if(!el){ el=document.createElement('div'); el.id='famSheet'; el.setAttribute('data-notranslate',''); el.onclick=e=>{ if(e.target===el) famPrioFerme(); }; document.getElementById('app').appendChild(el); }
+  el.innerHTML='<div class="fp" role="dialog" aria-modal="true"><i class="gp"></i><div class="fh">'+FT('Mes priorités','My priorities')+'</div><div class="fb">'+famRowsHtml('prof')+'</div><button class="ff" onclick="famPrioFerme()">'+FT('Terminé','Done')+'</button></div>';
+}
+function famPrioFerme(){ const el=document.getElementById('famSheet'); if(el) el.remove(); famProfilRender(); }
+const famNavBase=feedProfilNav;
+feedProfilNav=function(){ famNavBase.apply(this,arguments); famProfilRender(); };
+/* Dans « Mon profil d'entraînement », l'ancien « objectif » ferait doublon avec les priorités. */
+const famTpBase=renderTrainingProfile;
+renderTrainingProfile=function(){
+  famTpBase.apply(this,arguments);
+  if(feedSolo()){ const r=document.querySelector('#mpe_list [onclick="editTrainingField(\'objectif\')"]'); if(r) r.style.display='none'; }
+};
+
+/* ---------- Ce qui a été fait : par famille, par jour ---------- */
+function famEntree(h){   // la famille dominante d'une séance, et les minutes de chacune
+  const ids=(h.exoIds||[]), m={}; let n=0;
+  ids.forEach(id=>{ const e=feedExById(id); if(!e) return; const f=feedFamille(e); m[f]=(m[f]||0)+1; n++; });
+  const d=+h.duree||0, out={}; Object.keys(m).forEach(f=>out[f]=d*m[f]/n);
+  const dom=Object.keys(m).sort((a,b)=>m[b]-m[a])[0] || null;
+  return {dom, min:out};
+}
+const famDur=f=>!!(famDef(f)||{}).dur;
+function famMinutes(p){
+  const a=feedDayStart(p-1), fin=feedDayStart(-1), t={Renforcement:0,Cardio:0,Endurance:0,Coordination:0,Mobilité:0};
+  userSessionHistory.filter(h=>h.date>=a && h.date<fin).forEach(h=>{ const e=famEntree(h); Object.keys(e.min).forEach(f=>{ t[f]+=e.min[f]; }); });
+  return t;
+}
+/* ---------- La proposition du jour ---------- */
+let famMemo=null;
+function famJourReset(){ famMemo=null; try{ famJourRappel(); }catch(e){} }
+function famPropose(){
+  const cle=feedDayKey()+'|'+userSessionHistory.length+'|'+JSON.stringify(famPrio());
+  if(famMemo && famMemo.cle===cle) return famMemo.v;
+  const prio=famPrio(), jours={}, sem={}, der={};
+  const auj0=feedDayStart(0), hier0=feedDayStart(1), sem0=feedDayStart((new Date().getDay()+6)%7);
+  let hier=null, auj=null;
+  userSessionHistory.slice().sort((a,b)=>a.date-b.date).forEach(h=>{
+    const e=famEntree(h); if(!e.dom) return;
+    der[e.dom]=h.date;
+    if(h.date>=sem0){ const j=Math.floor((h.date-sem0)/86400000); jours[e.dom]=jours[e.dom]||{}; jours[e.dom][j]=1; }
+    if(h.date>=hier0 && h.date<auj0) hier=e.dom;
+    if(h.date>=auj0) auj=e.dom;
+  });
+  FAMS.forEach(f=>{ sem[f.k]=Object.keys(jours[f.k]||{}).length; });
+  const dur=hier && famDur(hier);
+  let pool=FAMS.filter(f=>prio[f.k]>1), leger=false;   // 1 = pas maintenant : jamais proposée
+  if(!pool.length) pool=FAMS.slice();
+  let ok=pool;
+  if(dur){ const doux=pool.filter(f=>!f.dur); if(doux.length) ok=doux; else leger=true; }
+  const now=Date.now();
+  const note=f=>{ const cible=(prio[f.k]-1)/2, depuis=der[f.k] ? Math.min(7,(now-der[f.k])/86400000) : 7;   // note 3 = un jour par semaine, 5 = deux
+    return (cible-sem[f.k]) + (famHaut(prio[f.k])?.5:0) + depuis*.1 - (f.k===hier?1:0); };
+  const rang=ok.slice().sort((a,b)=>note(b)-note(a)).map(f=>f.k);
+  const prop=rang[0];
+  let alt=rang[1] || null;
+  if(!alt){ const autres=FAMS.filter(f=>f.k!==prop && (prio[f.k]>1)).sort((a,b)=>note(b)-note(a)); alt=autres.length ? autres[0].k : null; }
+  const v={fam:prop, alt, hier, hierDur:!!dur, auj, leger, sem, prio, doux:!!(dur && (!famDur(prop) || leger))};
+  famMemo={cle,v}; return v;
+}
+function feedJourFam(){
+  const o=feedPrefs.jourFam;
+  if(o && o.d===feedDayKey()) return o.fam;
+  return famPropose().fam;
+}
+/* Le fil suit la famille du jour : elle passe devant, et la mobilité n'est plus reléguée. */
+const famScoreBase=feedScore;
+feedScore=function(ex,done){ let s=famScoreBase.apply(this,arguments); if(feedSolo() && feedFamille(ex)===feedJourFam()) s+=4; return s; };
+const famPickBase=feedPickNext;
+feedPickNext=function(cur){
+  const all=getExercicesCompatibles().filter(e=>e.id!==cur.id), f=feedSolo() ? feedJourFam() : null;
+  if(f==='Mobilité'){ const m=all.filter(feedMob); if(m.length) return m.find(e=>feedSameSetup(e,cur)) || m[Math.floor(Math.random()*m.length)]; }
+  return famPickBase.apply(this,arguments);
+};
+function famJourChoisit(k){
+  feedPrefs.jourFam={d:feedDayKey(), fam:k}; feedSave();
+  if(!feedPlaylist){ feedQueue=[]; feedActiveIdx=0; feedLastEx=null; feedPosMap={}; renderFeed(); }
+  famJourRappel();
+}
+
+/* ---------- La ligne de l'Accueil et sa feuille ---------- */
+function famJourTexte(){
+  const v=famPropose(), f=feedJourFam();
+  if(v.auj) return null;   // déjà fait aujourd'hui : plus rien à proposer, le fil continue
+  const auj=(v.doux && f===v.fam) ? FT('en douceur','gently') : famNom(f);
+  return (v.hier ? FT('Hier, ','Yesterday, ')+famNom(v.hier)+'. ' : '')+FT('Aujourd’hui, ','Today, ')+auj+'.';
+}
+function famJourRappel(){
+  const top=document.querySelector('#feed .ftop'); if(!top) return;
+  let b=document.getElementById('fjour');
+  if(!b){ b=document.createElement('button'); b.id='fjour'; b.className='fjour'; b.setAttribute('data-notranslate',''); b.onclick=famJourOuvre; top.appendChild(b); }
+  const t=feedSolo() ? famJourTexte() : null;
+  b.style.display=t?'':'none'; top.classList.toggle('hasjour',!!t);
+  if(t) b.innerHTML=t+' <i>›</i>';
+}
+function famJourOuvre(){
+  const v=famPropose(), f=feedJourFam(), prio=v.prio;
+  let el=document.getElementById('fjourSheet');
+  if(!el){ el=document.createElement('div'); el.id='fjourSheet'; el.setAttribute('data-notranslate',''); el.onclick=e=>{ if(e.target===el) famJourFerme(); }; document.getElementById('app').appendChild(el); }
+  const cette=FAMS.filter(x=>v.sem[x.k]>0).map(x=>famNom(x.k)+' '+v.sem[x.k]).join(' · ') || FT('rien encore','nothing yet');
+  const hauts=FAMS.filter(x=>famHaut(prio[x.k])), tops=(hauts.length&&hauts.length<FAMS.length) ? hauts.map(x=>famNom(x.k)).join(', ') : FT('équilibrée','balanced');
+  const ligne=(a,b)=>'<div class="fr"><span>'+a+'</span><b>'+b+'</b></div>';
+  const alt=(f===v.fam ? v.alt : v.fam);
+  el.innerHTML='<div class="fp" role="dialog" aria-modal="true"><i class="gp"></i><div class="fb">'
+    +'<div class="fe">'+FT('Aujourd’hui','Today')+'</div><div class="fn"><div class="ic">'+famIc(f,22)+'</div><b>'+famNom(f)+(v.leger&&f===v.fam?' · '+FT('léger','light'):'')+'</b></div>'
+    +(v.hier ? ligne(FT('Hier','Yesterday'), famNom(v.hier)+', '+(famDur(v.hier)?FT('intense','hard'):FT('doux','gentle'))) : '')
+    +ligne(FT('Cette semaine','This week'), cette)+ligne(FT('Tes priorités','Your priorities'), tops)
+    +'<button class="ff" onclick="famJourLance(\''+f+'\')">'+FT('Je lance ','I start ')+famNom(f)+'</button>'
+    +(alt ? '<button class="fa" style="margin-top:10px" onclick="famJourLance(\''+alt+'\')"><div class="ic">'+famIc(alt,18)+'</div><div><b>'+famNom(alt)+'</b><span class="s">'+FT(famDur(alt)?'Plus soutenu':'Léger, ça réveille sans fatiguer', famDur(alt)?'More demanding':'Light, it wakes you up without tiring you')+'</span></div><i>›</i></button>' : '')
+    +'<button class="fo" onclick="famJourAutre()">'+FT('Autre chose','Something else')+'</button></div></div>';
+}
+function famJourAutre(){
+  const el=document.getElementById('fjourSheet'); if(!el) return;
+  const f=feedJourFam();
+  el.querySelector('.fb').innerHTML='<div class="fe">'+FT('Aujourd’hui, plutôt…','Today, rather…')+'</div>'
+    +FAMS.map(x=>'<button class="fa" onclick="famJourLance(\''+x.k+'\')"'+(x.k===f?' style="color:var(--orange)"':'')+'><div class="ic">'+famIc(x.k,18)+'</div><div><b>'+famNom(x.k)+'</b><span class="s">'+FT(x.l[0],x.l[1])+'</span></div><i>›</i></button>').join('');
+}
+function famJourLance(k){ famJourFerme(); famJourChoisit(k); }
+function famJourFerme(){ const el=document.getElementById('fjourSheet'); if(el) el.remove(); }
+const famChipsBase=feedRefreshChips;
+feedRefreshChips=function(){ const r=famChipsBase.apply(this,arguments); famJourRappel(); return r; };
+
+/* ---------- Progrès : « Ton équilibre » ---------- */
+function famPoids(n){ return n<=1 ? .1 : (n-1)/2; }   // la cible suit les jours par semaine : 3 → 1, 5 → 2
+function famEquilibreHtml(){
+  const p=feedPer(), prio=famPrio(), min=famMinutes(p), tot=FAMS.reduce((s,f)=>s+min[f.k],0);
+  const W=FAMS.reduce((s,f)=>s+famPoids(prio[f.k]),0);
+  const cible=FAMS.map(f=>famPoids(prio[f.k])/W), fait=FAMS.map(f=>tot?min[f.k]/tot:0);
+  const sc=Math.max(...cible,...fait)||1, cx=190, cy=160, R=112;
+  const pt=(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };
+  const poly=v=>v.map((x,i)=>pt(i,R*x/sc*.95).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const ring=k=>FAMS.map((_,i)=>pt(i,R*k).map(n=>n.toFixed(1)).join(',')).join(' ');
+  let g=[.33,.66,1].map(k=>'<polygon points="'+ring(k)+'" fill="none" stroke="var(--border)" stroke-width="1"/>').join('');
+  g+=FAMS.map((_,i)=>{ const q=pt(i,R); return '<line x1="'+cx+'" y1="'+cy+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'" stroke="var(--border)"/>'; }).join('');
+  if(tot) g+='<polygon points="'+poly(fait)+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2.5" stroke-linejoin="round"/>'
+    +fait.map((x,i)=>{ const q=pt(i,R*x/sc*.95); return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4" fill="var(--orange)"/>'; }).join('');
+  g+='<polygon points="'+poly(cible)+'" fill="rgba(127,127,127,.07)" stroke="var(--white)" stroke-width="1.8" stroke-dasharray="5 5" stroke-linejoin="round"/>';
+  g+=FAMS.map((f,i)=>{ const q=pt(i,R+26), anc=i===0?'middle':(i===1||i===2)?'start':'end', top=famHaut(prio[f.k]);
+    return '<g onclick="famAxeOuvre(\''+f.k+'\')" style="cursor:pointer"><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+(top?'var(--white)':'var(--gray)')+'" font-size="13" font-weight="'+(top?800:600)+'" font-family="Inter,sans-serif">'+famNom(f.k)+'</text></g>'; }).join('');
+  const manque=FAMS.filter(f=>famHaut(prio[f.k]) && tot && fait[FAMS.indexOf(f)]<cible[FAMS.indexOf(f)]*.6).map(f=>famNom(f.k));
+  const note=!tot ? FT('Le remplissage arrive avec tes premières séances.','The fill arrives with your first sessions.')
+    : manque.length ? FT('À rattraper : ','To catch up: ')+manque.join(', ')+'.' : FT('Tes priorités sont tenues.','Your priorities are on track.');
+  return '<div class="fam-card"><div class="h"><b>'+FT('Ton équilibre','Your balance')+'</b><span>'+feedPerNom(p)+'</span></div>'
+    +'<svg width="380" height="320" viewBox="0 0 380 320" role="img" aria-label="'+FT('Équilibre entre les cinq familles','Balance across the five families')+'">'+g+'</svg>'
+    +'<div class="lg">'+(tot?'<span><i style="width:14px;height:10px;border-radius:3px;background:rgba(var(--orange-rgb),.4);border:1.5px solid var(--orange)"></i>'+FT('Ce que tu as fait','What you did')+'</span>':'')
+    +'<span><i style="width:16px;border-top:2px dashed var(--white);height:0"></i>'+FT('Tes priorités','Your priorities')+'</span></div>'
+    +'<div class="nt">'+note+' <span style="color:var(--gray)">'+FT('Touche une famille pour voir ses exercices.','Tap a family to see its exercises.')+'</span></div></div>';
+}
+function famAxeOuvre(k){
+  feedLibOpen(); feedLibSetTab('exercices'); feedFiltrePose(Object.assign(feedFiltreVierge(),{mat:feedMat(),nat:[k]})); feedFiltreFerme();
+}
+const famEvoBase=feedEvoHtml;
+feedEvoHtml=function(){
+  const h=famEvoBase.apply(this,arguments), i=h.indexOf('</div>');   // après le sélecteur de période
+  return h.slice(0,i+6)+famEquilibreHtml()+h.slice(i+6);
+};
+
+/* ---------- La bibliothèque : cinq familles en tête de la liste ---------- */
+const famChipsLibBase=feedLibChips;
+feedLibChips=function(){
+  if(feedLibTab!=='exercices') return famChipsLibBase.apply(this,arguments);
+  const f=feedF(), act=feedFiltresActifs().filter(a=>a[0]!=='nat'), n=act.length;
+  let h='<button class="'+(n?'on':'')+'" onclick="feedFiltreOuvre()" aria-haspopup="dialog">'+FEED_REGL_F+FT('Filtres','Filters')+(n?' '+n:'')+'</button>';
+  h+=FAMS.map(x=>{ const on=f.nat.includes(x.k); return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="famFiltreFamille(\''+x.k+'\')">'+famIc(x.k,15)+famNom(x.k)+'</button>'; }).join('');
+  h+=act.map(a=>'<button class="on" onclick="feedFiltreRetire(\''+a[0]+'\',\''+a[1]+'\')" aria-label="'+FT('Retirer ','Remove ')+a[2]+'">'+a[2]+' <span aria-hidden="true">✕</span></button>').join('');
+  return h;
+};
+function famFiltreFamille(k){ feedFiltrePose(feedFiltreAvec(feedF(),'nat',k)); feedFiltreFeuille(); setTimeout(()=>{ const b=document.querySelector('#feedLib .flib-chips button.on:not(:first-child)'); if(b) b.scrollIntoView({inline:'center',block:'nearest'}); },30); }
+
+/* Au démarrage, et quand on revient sur l'Accueil */
+(function(){
+  famPrioSync();
+  window.addEventListener('load',()=>setTimeout(()=>{ try{ famJourRappel(); famProfilRender(); }catch(e){} },900));
 })();
 </script>
 
@@ -30686,7 +31114,7 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
   const build=window.feedBuild;
   window.feedBuild=function(n){
     const out=build.apply(this,arguments);
-    if(!window.FEED_DEMO || feedQueue.length || feedPrefs.onb) return out;   // profil répondu : le dosage décide
+    if(!window.FEED_DEMO || feedQueue.length || feedPrefs.onb || (feedPrefs.jourFam && feedPrefs.jourFam.d===feedDayKey())) return out;   // et si la personne a choisi sa famille du jour, c'est elle qui décide   // profil répondu : le dosage décide
     const ok=getExercicesCompatibles().map(e=>e.id), tete=['EX-S01','EX-E12','EX-E15','EX-E18','EX-E11','EX-E03'].filter(id=>ok.includes(id));
     return tete.concat(out.filter(id=>!tete.includes(id))).slice(0,Math.max(n,tete.length));
   };
