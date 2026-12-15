@@ -32084,6 +32084,7 @@ feedRestDone=function(){
 .fpc .t em{font-style:normal;font-size:13px;font-weight:800;color:var(--orange);white-space:nowrap}
 .fpc .d{margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--white)}
 .fpc .x{margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--gray)}
+.fpc .nb{margin-top:7px;font-size:12.5px;font-weight:700;line-height:1.4;color:var(--orange)}
 #profPrio .pm{display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:6px}
 #profPrio .pm svg{flex:none}
 #profPrio .pm .rs{flex:1;min-width:0}
@@ -32133,7 +32134,9 @@ function famPentaHtml(ctx){
   s+='</svg>';
   const k=famSel, c=FAM_CARTE[k], ex=c.x.map(x=>typeof feedNom==='function'?feedNom(x):x).join(', ');
   s+='<div class="fpc" aria-live="polite"><div class="t"><div class="ic">'+famIc(k,17)+'</div><b>'+FT(c.nom[0],c.nom[1])+'</b><em>'+famMot(p[k])+'</em></div>'
-    +'<div class="d">'+FT(c.d[0],c.d[1])+'</div><div class="x">'+FT('Par exemple : ','For example: ')+ex+'</div></div>';
+    +'<div class="d">'+FT(c.d[0],c.d[1])+'</div><div class="x">'+FT('Par exemple : ','For example: ')+ex+'</div>'
+    +(famIdx(p[k])===0 ? '<div class="x">'+FT('On ne te la proposera pas dans tes séances du jour.','We won’t suggest it in your daily sessions.')+'</div>' : '')
+    +(ctx==='ob' && famIdx(p[k])>0 && userParcours==='B' && profile.barre===false && /^(Renforcement|Endurance|Coordination)$/.test(k) ? '<div class="nb">'+FT('Disponible dès que tu as la barre.','Available as soon as you have the bar.')+'</div>' : '')+'</div>';
   return '<div class="fpz" data-ctx="'+ctx+'" data-notranslate>'+s+'</div>';
 }
 function famPentaRefresh(ctx,focusK){
@@ -32204,7 +32207,7 @@ famObRender=function(){
 renderObObjectifs=function(){ famObRender(); const sc=document.querySelector('#ob_objectif .scroll'); if(sc) sc.scrollTop=0; };
 famObSuite=function(){
   if(!feedPrefs.prio) famPrioEcrit(famPrio(),[]);
-  onbNext(userParcours==='B' ? 'ob_barre' : 'ob1');
+  onbNext('ob1');
 };
 
 /* ---------- Le Profil : « Mon équilibre », le même dessin ---------- */
@@ -32236,7 +32239,7 @@ onbTempsRender=function(){
   const cur=onbSem(), def=onbSemDefaut(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
   const eclair='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>';
   el.innerHTML='<h2 class="gap8">'+FT('Combien de temps souhaites-tu t’entraîner ?','How long do you want to train?')+'</h2>'
-    +'<p class="sub gap20">'+FT('Un peu tous les 2 jours suffit pour installer l’habitude. Même 15 minutes comptent.','A little every 2 days is enough to build the habit. Even 15 minutes count.')+'</p>'
+    +'<p class="sub gap20">'+FT('Un peu, régulièrement, suffit pour installer l’habitude.','A little, regularly, is enough to build the habit.')+'</p>'
     +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">'
     +FEED_PAR_SEM.map((w,i)=>{
       const tags=(i===0?'<span>'+FT('Le minimum','The minimum')+'</span>':'')+(w===def?'<span>'+FT('Choisi pour toi','Picked for you')+'</span>':'');
@@ -32249,7 +32252,11 @@ onbTempsRender=function(){
 };
 
 /* ---------- L'ordre et la numérotation ---------- */
-onbAfterTemps=function(){ onbNext('ob_objectif'); };
+onbAfterTemps=function(){ onbNext(userParcours==='B' ? 'ob_barre' : 'ob_objectif'); };
+onbBarreSuite=function(){
+  if(profile.barre===true && !(profile.bandes||[]).length) return;
+  onbNext('ob_objectif');
+};
 const onb3GoBase=go;
 go=function(id){
   if(id==='ob_intro' && window.FEED_ON){ centreMode=false; obExpress=false; majOb1Express(); return go('ob_habitude'); }   // plus d'écran d'intro : on commence par l'habitude
@@ -32260,12 +32267,69 @@ onbDecorate=function(id){
   onb3DecBase.apply(this,arguments);
   if(!onbNew()) return;
   const B=userParcours==='B', total=B?6:5;
-  const num={ob_habitude:1, ob_temps:2, ob_objectif:3, ob_barre:4, ob1:B?5:4, ob_about:B?6:5}[id]; if(!num) return;
+  const num={ob_habitude:1, ob_temps:2, ob_barre:3, ob_objectif:B?4:3, ob1:B?5:4, ob_about:B?6:5}[id]; if(!num) return;
   const scr=document.getElementById(id); if(!scr) return;
   const lab=scr.querySelector('.onb-num') || [...scr.querySelectorAll('div')].find(d=>!d.children.length && /^(Question \d|Dernière étape|Last step)/.test(d.textContent.trim()));
   if(!lab) return;
   lab.textContent=FT('Question '+num+' sur '+total,'Question '+num+' of '+total);
   const bar=lab.nextElementSibling && lab.nextElementSibling.firstElementChild; if(bar) bar.style.width=Math.round(num/total*100)+'%';
+};
+/* ---------- Passe du 15 déc. 2026 : la barre expliquée et commandable, les positions, l'âge facultatif, la santé, le compte ---------- */
+function onbCommander(){ window.open('https://kinmio.com/commander','_blank','noopener'); }
+const onb3BarreBase=onbBarreRender;
+onbBarreRender=function(){
+  onb3BarreBase();
+  const el=document.getElementById('obBarreBody'); if(!el) return;
+  const sub=el.querySelector('p.sub');
+  if(sub){
+    const d=document.createElement('div'); d.className='ob3-nt'; d.setAttribute('data-notranslate','');
+    d.innerHTML=onbBarIc(false).replace('class="ki ob2-ic"','class="ki" style="width:20px;height:20px;margin-top:1px"')+'<span>'+FT('Une barre avec des bandes élastiques, qui mesure ton effort en direct. Elle ouvre la plupart des exercices.','A bar with elastic bands that measures your effort live. It opens most of the exercises.')+'</span>';
+    sub.replaceWith(d);
+  }
+  if(profile.barre===false){
+    el.insertAdjacentHTML('beforeend','<button class="fam-lnk" data-notranslate style="color:var(--white);font-weight:700" onclick="onbCommander()">'+FT('Commander ma barre →','Order my bar →')+'</button><p class="ob2-cap" data-notranslate style="text-align:center;margin-top:2px">'+FT('S’ouvre sur kinmio.com · ton questionnaire reste ici.','Opens kinmio.com · your questions stay here.')+'</p>');
+  }
+};
+const onb3PosBase=onbPosRender;
+onbPosRender=function(){
+  onb3PosBase();
+  const sub=document.getElementById('ob1Sub'); if(sub) sub.textContent=FT('Décoche celles qui ne te vont pas. Tes séances s’adaptent.','Untick the ones that don’t suit you. Your sessions adapt.');
+};
+function onbAboutOk(){ return !profile.age || onbAgeOk(); }
+function onbAboutMaj(){
+  const b=document.getElementById('obAboutNext'); if(b) b.disabled=!onbAboutOk();
+  const cap=document.getElementById('obAboutCap');
+  if(cap) cap.textContent=profile.age ? FT('Tu pourras tout modifier dans ton Profil.','You can change everything in your Profile.') : FT('Sans âge, on compte avec 40 ans. Tu pourras le modifier dans ton Profil.','Without an age, we use 40. You can change it in your Profile.');
+}
+const onb3AboutBase=onbAboutRender;
+onbAboutRender=function(){
+  onb3AboutBase();
+  const sub=document.querySelector('#obAboutBody p.sub'); if(sub){ sub.setAttribute('data-notranslate',''); sub.textContent=FT('Pour des calories et une fréquence cardiaque max qui soient les tiennes.','So your calories and max heart rate are your own.'); }
+  const lab=document.querySelector('#obAboutBody label[for="obAge"] span'); if(lab) lab.textContent=FT('· facultatif','· optional');
+  onbAboutMaj();
+};
+onbAboutSet=function(k,input){
+  input.value=input.value.replace(/\D/g,''); profile[k]=input.value;
+  if(k==='age'){ const bad=!!input.value && !onbAgeOk(), box=document.getElementById('obAgeBox'), er=document.getElementById('obAgeErr'); if(box) box.classList.toggle('bad',bad); if(er) er.hidden=!bad; }
+  onbAboutMaj();
+};
+const onb3ConsentBase=onbConsentDecor;
+onbConsentDecor=function(scr){
+  onb3ConsentBase(scr);
+  if(!onbNew() || !window._onbSuite) return;
+  const h3=document.getElementById('ob2h3'); if(h3) h3.textContent=FT('Santé','Health');
+  const keep=document.getElementById('ob2keep'), lab=keep&&keep.querySelector('.ob-label'), d=lab&&lab.nextElementSibling;
+  if(d){ d.setAttribute('data-notranslate',''); d.textContent=FT('Fréquence cardiaque et séances, pour des calories plus justes','Heart rate and sessions, for more accurate calories'); }
+};
+const onb3CompteBase=onbCompteDecor;
+onbCompteDecor=function(){
+  onb3CompteBase();
+  const scr=document.getElementById('signup_decouverte'); if(!scr || !window._onbSuite || feedPrefs.centre) return;
+  const sub=scr.querySelector('p.sub'); if(!sub) return;
+  sub.setAttribute('data-notranslate','');
+  sub.textContent= profile.barre===true
+    ? FT('Crée ton compte. 7 jours gratuits, sans carte. Ensuite, 79 € par an.','Create your account. 7 days free, no card. Then €79 a year.')
+    : FT('Crée ton compte. 7 jours gratuits, sans carte. Ensuite, il te faut la barre kinmio : 3 mois d’abonnement inclus, puis 79 € par an.','Create your account. 7 days free, no card. Then you need the kinmio bar: 3 months of subscription included, then €79 a year.');
 };
 </script>
 
