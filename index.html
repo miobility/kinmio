@@ -2242,7 +2242,7 @@ button.pv-hsem{cursor:pointer}
       <div style="margin-bottom:8px;">
         <img id="entryLogoImg" src="kinmio_logo_v4.png" alt="kinmio" style="height:40px;width:auto;display:block;">
       </div>
-      <p style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-style:italic;font-size:21px;letter-spacing:1.6px;text-transform:uppercase;margin:0;" id="t_tagline" data-notranslate="1"><span style="color:var(--white);">Moving with you</span></p>
+      <p style="font-family:'Inter',sans-serif;font-style:normal;font-weight:500;font-size:14px;letter-spacing:.04em;text-transform:none;margin:8px 0 0;text-align:center;" id="t_tagline" data-notranslate="1"><span style="color:rgba(255,255,255,.78);">keeps you moving</span></p>
     </div>
   </div>
   <!-- Boutons bas -->
@@ -31142,8 +31142,9 @@ renderRoleSwitcher=function(elId){
    Ce fichier vient après onb_js.txt et familles_js.txt : il remplace leurs fonctions de même nom.
    ============================================================================================ */
 
-/* ---------- Signature : « Moving with you », calée sur la largeur du logo ---------- */
+/* ---------- Signature : « keeps you moving », petite et légère sous le logo (plus calée sur sa largeur, 15 déc.) ---------- */
 function onbFitSigne(){
+  return;
   const img=document.getElementById('entryLogoImg'), p=document.getElementById('t_tagline'); if(!img || !p) return;
   const w=img.getBoundingClientRect().width, s=p.firstElementChild; if(!w || !s) return;
   s.style.display='inline-block'; p.style.letterSpacing='.077em'; p.style.fontSize='20px';
