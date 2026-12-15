@@ -2242,7 +2242,7 @@ button.pv-hsem{cursor:pointer}
       <div style="margin-bottom:8px;">
         <img id="entryLogoImg" src="kinmio_logo_v4.png" alt="kinmio" style="height:40px;width:auto;display:block;">
       </div>
-      <p style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-style:italic;font-size:21px;letter-spacing:1.6px;text-transform:uppercase;margin:0;" id="t_tagline" data-notranslate="1"><span style="color:var(--white);">Your movement companion</span></p>
+      <p style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-style:italic;font-size:21px;letter-spacing:1.6px;text-transform:uppercase;margin:0;" id="t_tagline" data-notranslate="1"><span style="color:var(--white);">Moving with you</span></p>
     </div>
   </div>
   <!-- Boutons bas -->
@@ -31142,7 +31142,7 @@ renderRoleSwitcher=function(elId){
    Ce fichier vient après onb_js.txt et familles_js.txt : il remplace leurs fonctions de même nom.
    ============================================================================================ */
 
-/* ---------- Signature : « Your movement companion », calée sur la largeur du logo ---------- */
+/* ---------- Signature : « Moving with you », calée sur la largeur du logo ---------- */
 function onbFitSigne(){
   const img=document.getElementById('entryLogoImg'), p=document.getElementById('t_tagline'); if(!img || !p) return;
   const w=img.getBoundingClientRect().width, s=p.firstElementChild; if(!w || !s) return;
@@ -32066,6 +32066,206 @@ const rfsRestBase=feedRestDone;
 feedRestDone=function(){
   try{ const pl=feedPlaylist; if(pl && pl.refId && pl.ids.every(i=>feedSetsDone(i)>=feedNbSeries(feedExById(i)))){ feedPrefs.refDone=feedPrefs.refDone||{}; feedPrefs.refDone[pl.refId]=true; feedSave(); } }catch(e){}
   return rfsRestBase.apply(this,arguments);
+};
+</script>
+<style id="onb3Css">
+/* Inscription, troisième version (15 déc. 2026) : six questions, le temps expliqué, l'équilibre à tirer sur un pentagone. */
+.ob3-nt{display:flex;gap:9px;align-items:flex-start;margin:2px 2px 18px;font-size:13.5px;line-height:1.45;color:var(--gray)}
+.ob3-nt svg{flex:none;margin-top:2px;color:var(--orange)}
+.fpz{display:block}
+.fpz svg.fpg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.fpz svg.fpg [data-fh]{cursor:grab;outline:none}
+.fpz svg.fpg [data-fh]:focus-visible .fpk{stroke:var(--white);stroke-width:4}
+.fpz svg.fpg text.fpn{cursor:pointer;font:700 12.5px Inter,sans-serif}
+.fpc{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:12px 14px 13px;margin:4px 0 6px;min-height:126px}
+.fpc .t{display:flex;align-items:center;gap:10px}
+.fpc .ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(var(--orange-rgb),.2);color:var(--orange)}
+.fpc .t b{flex:1;font-size:15px;font-weight:800;color:var(--white)}
+.fpc .t em{font-style:normal;font-size:13px;font-weight:800;color:var(--orange);white-space:nowrap}
+.fpc .d{margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--white)}
+.fpc .x{margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--gray)}
+#profPrio .pm{display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:6px}
+#profPrio .pm svg{flex:none}
+#profPrio .pm .rs{flex:1;min-width:0}
+#profPrio .pm .r{border-top:0;padding:6px 0}
+#profPrio .pm .r .ic{width:26px;height:26px}
+#profPrio .pm .r{gap:9px}
+#profPrio .pm .r b{font-size:13.5px;font-weight:700;color:var(--white);flex:1;min-width:0}
+#profPrio .pm .r span{font-size:12.5px;font-weight:700;color:var(--gray);white-space:nowrap}
+#profPrio .pm .r span.top{color:var(--orange)}
+#famSheet .fb .fpz{padding:0 4px 8px}
+</style>
+<script id="onb3Script">
+/* ============================================================================================
+   Parcours d'inscription : habitude → temps → équilibre → barre (découverte) → positions → À propos de toi.
+   Le modèle reste celui de familles_js : une note de 1 à 5 par famille, famPoids = (note − 1) / 2.
+   Quatre niveaux affichés : Pas du tout (note 1), Un peu (2), Beaucoup (3), En priorité (5, et les anciens 4).
+   Le rayon d'une pointe suit le poids : 0, 1/4, 1/2, 1 de la longueur d'un axe.
+   ============================================================================================ */
+const FAM_NOTE=[1,2,3,5], FAM_RAD=[0,.25,.5,1];
+const FAM_MOT=[['Pas du tout','Not at all'],['Un peu','A little'],['Beaucoup','A lot'],['En priorité','Top priority']];
+const famIdx=n=>n<=1?0 : n===2?1 : n===3?2 : 3;
+const famMot=n=>{ const m=FAM_MOT[famIdx(n)]; return FT(m[0],m[1]); };
+const FAM_CARTE={
+  Renforcement:{nom:['Renforcement musculaire','Muscle strengthening'], d:['Des répétitions lentes et appuyées, comptées pour toi (15 à 20).','Slow, hard reps, counted for you (15 to 20).'], x:['Curl biceps','Press incliné','Tirage buste penché']},
+  Cardio:{nom:['Cardio','Cardio'], d:['Des gestes rapides, sans bande, qui font monter le rythme (1 min à 1 min 30).','Fast moves, no band, that get your heart rate up (1 to 1.5 min).'], x:['Shadow boxing','Scie alternée']},
+  Endurance:{nom:['Endurance musculaire','Muscular endurance'], d:['Les mêmes mouvements, en plus rapide et plus longtemps : 45 s à 1 min au-dessus du seuil.','The same moves, faster and for longer: 45 s to 1 min above the threshold.'], x:['Tirage horizontal','Développé militaire assis','Kayak simulé']},
+  Coordination:{nom:['Coordination','Coordination'], d:['Des jeux de réflexes, d’équilibre et de précision avec la barre.','Games of reflexes, balance and precision with the bar.'], x:['Rouge tire, vert lève']},
+  Mobilité:{nom:['Mobilité','Mobility'], d:['Des mouvements lents, fluides et amples, à cadence régulière. On te les propose quand tu fatigues.','Slow, smooth, wide moves at a steady pace. We suggest them when you tire.'], x:['Cercles d’épaules','Balancements de jambe']}
+};
+let famSel='Renforcement', famDrag=null;
+
+/* ---------- Le pentagone ---------- */
+function famPentaGeo(){ const cx=180, cy=134, R=98; return {cx,cy,R, pt:(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }}; }
+function famPentaHtml(ctx){
+  const p=famPrio(), g=famPentaGeo(), ft=v=>v.map(n=>n.toFixed(1)).join(',');
+  let s='<svg class="fpg" viewBox="0 0 360 262" role="group" aria-label="'+FT('Équilibre entre les cinq familles','Balance across the five families')+'">';
+  s+=[1,2,3].map(k=>'<polygon points="'+FAMS.map((_,i)=>ft(g.pt(i,g.R*FAM_RAD[k]))).join(' ')+'" fill="none" stroke="var(--border)" stroke-width="1"/>').join('');
+  s+=FAMS.map((_,i)=>{ const q=g.pt(i,g.R); return '<line x1="'+g.cx+'" y1="'+g.cy+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'" stroke="var(--border)"/>'; }).join('');
+  s+='<polygon points="'+FAMS.map((f,i)=>ft(g.pt(i,g.R*FAM_RAD[famIdx(p[f.k])]))).join(' ')+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2.5" stroke-linejoin="round"/>';
+  s+=FAMS.map((f,i)=>{
+    const lv=famIdx(p[f.k]), q=g.pt(i,g.R*FAM_RAD[lv]), l=g.pt(i,g.R+26), anc=i===0?'middle':(i===1||i===2)?'start':'end', on=f.k===famSel;
+    return '<g data-fh="'+f.k+'" data-ctx="'+ctx+'" role="button" tabindex="0" aria-label="'+famNom(f.k)+' · '+famMot(p[f.k])+'">'
+      +'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="24" fill="transparent"/>'
+      +'<circle class="fpk" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="13" fill="var(--orange)" stroke="'+(on?'var(--white)':'var(--bg)')+'" stroke-width="3"/></g>'
+      +'<text class="fpn" data-fn="'+f.k+'" data-ctx="'+ctx+'" x="'+l[0].toFixed(1)+'" y="'+(l[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+(on?'var(--white)':'var(--gray)')+'">'+famNom(f.k)+'</text>';
+  }).join('');
+  s+='</svg>';
+  const k=famSel, c=FAM_CARTE[k], ex=c.x.map(x=>typeof feedNom==='function'?feedNom(x):x).join(', ');
+  s+='<div class="fpc" aria-live="polite"><div class="t"><div class="ic">'+famIc(k,17)+'</div><b>'+FT(c.nom[0],c.nom[1])+'</b><em>'+famMot(p[k])+'</em></div>'
+    +'<div class="d">'+FT(c.d[0],c.d[1])+'</div><div class="x">'+FT('Par exemple : ','For example: ')+ex+'</div></div>';
+  return '<div class="fpz" data-ctx="'+ctx+'" data-notranslate>'+s+'</div>';
+}
+function famPentaRefresh(ctx,focusK){
+  const z=document.querySelector('.fpz[data-ctx="'+ctx+'"]'); if(!z) return;
+  z.outerHTML=famPentaHtml(ctx);
+  if(focusK){ const h=document.querySelector('.fpz[data-ctx="'+ctx+'"] [data-fh="'+focusK+'"]'); if(h) h.focus({preventScroll:true}); }
+  if(ctx==='ob') famObLienMaj(); else famProfilRender();
+}
+function famPentaSet(k,idx,ctx){
+  const p=famPrio(); if(famIdx(p[k])===idx) return false;
+  if(idx===0 && FAMS.every(f=>f.k===k || famIdx(p[f.k])===0)) idx=1;   // une famille au moins reste proposée
+  if(famIdx(p[k])===idx) return false;
+  famPrioSet(k,FAM_NOTE[idx]); return true;
+}
+function famPentaPointeur(e,svg,k){
+  const b=svg.getBoundingClientRect(), g=famPentaGeo(), s=360/b.width, i=FAMS.findIndex(f=>f.k===k);
+  const x=(e.clientX-b.left)*s-g.cx, y=(e.clientY-b.top)*s-g.cy, a=-Math.PI/2+i*2*Math.PI/5;
+  const t=Math.max(0,Math.min(1,(x*Math.cos(a)+y*Math.sin(a))/g.R));
+  return FAM_RAD.reduce((best,r,j)=>Math.abs(r-t)<Math.abs(FAM_RAD[best]-t)?j:best,0);
+}
+document.addEventListener('pointerdown',e=>{
+  const n=e.target.closest && e.target.closest('[data-fn]');
+  if(n){ famSel=n.getAttribute('data-fn'); famPentaRefresh(n.getAttribute('data-ctx')); return; }
+  const h=e.target.closest && e.target.closest('[data-fh]'); if(!h) return;
+  e.preventDefault();
+  famSel=h.getAttribute('data-fh'); famDrag={k:famSel, ctx:h.getAttribute('data-ctx'), moved:false, x0:e.clientX, y0:e.clientY};
+});
+document.addEventListener('pointermove',e=>{
+  const d=famDrag; if(!d) return;
+  if(!d.moved && Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6) return;
+  d.moved=true;
+  const svg=document.querySelector('.fpz[data-ctx="'+d.ctx+'"] svg.fpg'); if(!svg) return;
+  if(famPentaSet(d.k,famPentaPointeur(e,svg,d.k),d.ctx)) famPentaRefresh(d.ctx);
+});
+function famPentaFin(){
+  const d=famDrag; famDrag=null; if(!d) return;
+  if(!d.moved){ const p=famPrio(); famPentaSet(d.k,(famIdx(p[d.k])+1)%4,d.ctx); }   // un simple toucher : niveau suivant
+  famPentaRefresh(d.ctx);
+}
+document.addEventListener('pointerup',famPentaFin); document.addEventListener('pointercancel',()=>{ famDrag=null; });
+document.addEventListener('keydown',e=>{
+  const h=e.target.closest && e.target.closest('[data-fh]'); if(!h) return;
+  const k=h.getAttribute('data-fh'), ctx=h.getAttribute('data-ctx'), p=famPrio(), i=famIdx(p[k]);
+  const d=(e.key==='ArrowUp'||e.key==='ArrowRight')?1 : (e.key==='ArrowDown'||e.key==='ArrowLeft')?-1 : (e.key==='Enter'||e.key===' ')?(i+1)%4-i : 0;
+  if(!d) return; e.preventDefault(); famSel=k;
+  famPentaSet(k,Math.max(0,Math.min(3,i+d)),ctx); famPentaRefresh(ctx,k);
+});
+famBalHtml=famPentaHtml; famRowsHtml=famPentaHtml;
+
+/* ---------- Écran « Qu'as-tu envie de faire ? » ---------- */
+function famObLienMaj(){ const l=document.getElementById('famObLien'); if(l) l.style.display=FAMS.some(f=>famPrio()[f.k]!==3)?'':'none'; }
+famEgales=function(){ famPrioEcrit({Renforcement:3,Cardio:3,Endurance:3,Coordination:3,Mobilité:3},[]); famPentaRefresh('ob'); };
+famObRender=function(){
+  const el=document.getElementById('ob_objectif_opts'); if(!el) return;
+  const scr=document.getElementById('ob_objectif'), h2=scr.querySelector('h2'), sub=scr.querySelector('.sub');
+  [h2,sub,el].forEach(x=>x&&x.setAttribute('data-notranslate',''));
+  const bb=scr.querySelector('.btn-back'); if(bb) bb.setAttribute('onclick','back()');
+  const nx=document.getElementById('obObjectifNext'); if(nx){ nx.setAttribute('onclick','famObSuite()'); nx.disabled=false; nx.textContent=FT('Continuer →','Continue →'); }
+  if(!feedPrefs.prio) famPrioEcrit({Renforcement:3,Cardio:3,Endurance:3,Coordination:3,Mobilité:3},[]);   // le départ : cinq parts égales
+  let lnk=document.getElementById('famObLien');
+  if(!lnk && nx){ lnk=document.createElement('button'); lnk.id='famObLien'; lnk.className='fam-lnk'; lnk.setAttribute('data-notranslate',''); nx.after(lnk); }
+  if(lnk){ lnk.textContent=FT('Tout remettre à égalité','Reset to equal'); lnk.onclick=famEgales; }
+  h2.textContent=FT('Qu’as-tu envie de faire ?','What do you feel like doing?');
+  sub.textContent=FT('Une forme complète, c’est cinq façons de bouger. Tire chaque pointe vers ce qui te plaît.','Being fit means five ways of moving. Pull each point toward what you enjoy.');
+  el.style.gap='0';
+  el.innerHTML=famPentaHtml('ob'); famObLienMaj();
+};
+renderObObjectifs=function(){ famObRender(); const sc=document.querySelector('#ob_objectif .scroll'); if(sc) sc.scrollTop=0; };
+famObSuite=function(){
+  if(!feedPrefs.prio) famPrioEcrit(famPrio(),[]);
+  onbNext(userParcours==='B' ? 'ob_barre' : 'ob1');
+};
+
+/* ---------- Le Profil : « Mon équilibre », le même dessin ---------- */
+function famPentaTiny(vals){
+  const cx=50, cy=53, R=40, pt=(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }, ft=v=>v.map(n=>n.toFixed(1)).join(',');
+  return '<svg width="78" height="78" viewBox="0 0 100 100" aria-hidden="true">'
+    +[.25,.5,1].map(k=>'<polygon points="'+FAMS.map((_,i)=>ft(pt(i,R*k))).join(' ')+'" fill="none" stroke="var(--border)" stroke-width="1"/>').join('')
+    +'<polygon points="'+vals.map((x,i)=>ft(pt(i,R*x))).join(' ')+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+}
+famProfilRender=function(){
+  const p=document.getElementById('profil'); if(!p) return;
+  let c=document.getElementById('profPrio');
+  if(!feedSolo()){ if(c) c.remove(); return; }
+  if(!c){ c=document.createElement('div'); c.id='profPrio'; c.setAttribute('data-notranslate',''); const ref=document.getElementById('profCard') || (p.querySelector('.scroll')||{}).firstElementChild; if(ref) ref.after(c); else return; }
+  const pr=famPrio(), vals=FAMS.map(f=>FAM_RAD[famIdx(pr[f.k])]), ordre=FAMS.slice().sort((a,b)=>pr[b.k]-pr[a.k]);
+  c.innerHTML='<div class="h"><b>'+FT('Mon équilibre','My balance')+'</b><button onclick="famPrioOuvre()">'+FT('Modifier','Edit')+'</button></div>'
+    +'<div class="pm">'+famPentaTiny(vals)+'<div class="rs">'
+    +ordre.map(f=>'<div class="r"><div class="ic">'+famIc(f.k,16)+'</div><b>'+famNom(f.k)+'</b><span class="'+(famHaut(pr[f.k])?'top':'')+'">'+famMot(pr[f.k])+'</span></div>').join('')+'</div></div>';
+};
+famPrioOuvre=function(){
+  let el=document.getElementById('famSheet');
+  if(!el){ el=document.createElement('div'); el.id='famSheet'; el.setAttribute('data-notranslate',''); el.onclick=e=>{ if(e.target===el) famPrioFerme(); }; document.getElementById('app').appendChild(el); }
+  el.innerHTML='<div class="fp" role="dialog" aria-modal="true"><i class="gp"></i><div class="fh">'+FT('Mon équilibre','My balance')+'</div><div class="fb">'+famPentaHtml('prof')+'</div><button class="ff" onclick="famPrioFerme()">'+FT('Terminé','Done')+'</button></div>';
+};
+
+/* ---------- Le temps : on dit ce qu'on recommande ---------- */
+onbTempsRender=function(){
+  const el=document.getElementById('obTempsBody'); if(!el) return;
+  const cur=onbSem(), def=onbSemDefaut(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  const eclair='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>';
+  el.innerHTML='<h2 class="gap8">'+FT('Combien de temps souhaites-tu t’entraîner ?','How long do you want to train?')+'</h2>'
+    +'<p class="sub gap20">'+FT('Un peu tous les 2 jours suffit pour installer l’habitude. Même 15 minutes comptent.','A little every 2 days is enough to build the habit. Even 15 minutes count.')+'</p>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">'
+    +FEED_PAR_SEM.map((w,i)=>{
+      const tags=(i===0?'<span>'+FT('Le minimum','The minimum')+'</span>':'')+(w===def?'<span>'+FT('Choisi pour toi','Picked for you')+'</span>':'');
+      return '<div class="ob-opt'+(w===cur?' sel':'')+'" onclick="onbPickSem('+w+')" data-val="'+w+'"><div class="ob-icon">'+onbRing((i+1)/FEED_PAR_SEM.length)+'</div>'
+      +'<div style="flex:1"><div class="ob-label ob2-tags"><b style="font-weight:600">'+feedPart(w)+' min</b>'+tags+'</div><div class="ob-desc">'+FT('tous les 2 jours · environ '+feedSemTxt(w)+' par semaine','every 2 days · about '+feedSemTxt(w)+' a week')+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>';
+    }).join('')
+    +'</div>'
+    +'<div class="ob3-nt">'+eclair+'<span>'+FT('En une fois ou par petites prises dans la journée : tout compte.','All at once or in small bites through the day: it all counts.')+'</span></div>';
+  document.getElementById('obTempsNext').textContent=FT('Continuer →','Continue →');
+};
+
+/* ---------- L'ordre et la numérotation ---------- */
+onbAfterTemps=function(){ onbNext('ob_objectif'); };
+const onb3GoBase=go;
+go=function(id){
+  if(id==='ob_intro' && window.FEED_ON){ centreMode=false; obExpress=false; majOb1Express(); return go('ob_habitude'); }   // plus d'écran d'intro : on commence par l'habitude
+  return onb3GoBase.apply(this,arguments);
+};
+const onb3DecBase=onbDecorate;
+onbDecorate=function(id){
+  onb3DecBase.apply(this,arguments);
+  if(!onbNew()) return;
+  const B=userParcours==='B', total=B?6:5;
+  const num={ob_habitude:1, ob_temps:2, ob_objectif:3, ob_barre:4, ob1:B?5:4, ob_about:B?6:5}[id]; if(!num) return;
+  const scr=document.getElementById(id); if(!scr) return;
+  const lab=scr.querySelector('.onb-num') || [...scr.querySelectorAll('div')].find(d=>!d.children.length && /^(Question \d|Dernière étape|Last step)/.test(d.textContent.trim()));
+  if(!lab) return;
+  lab.textContent=FT('Question '+num+' sur '+total,'Question '+num+' of '+total);
+  const bar=lab.nextElementSibling && lab.nextElementSibling.firstElementChild; if(bar) bar.style.width=Math.round(num/total*100)+'%';
 };
 </script>
 
