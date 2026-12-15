@@ -2217,6 +2217,25 @@ button.pv-hsem{cursor:pointer}
 #feedLive .fl-score .rec svg{width:16px;height:16px}
 #feedLive .rs-rec{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;font-weight:600;color:#9A99AB}
 #feedLive .rs-rec svg{width:16px;height:16px;flex:none}
+
+/* Audit des écrans live (15 déc.) : une seule langue de couleur. Teal plein = l'état actuel ; gris clair sans contour = ce qu'on peut toucher ; gris éteint = indisponible ; le blanc reste au texte. */
+#feedLive .pz-sel .c.near{background:#262D35;color:#EDEFF2;box-shadow:none}
+#feedLive .pz-sel .c.on{background:var(--brand-fixed);color:#0A0A0F}
+#feedLive .pz-sel .lb{color:#9A99AB}
+#feedLive .pz-sel .g b{color:#8A8FA0}
+#feedLive .pz-main .fl-pg{width:auto;height:68px;padding:0 18px;border:0;background:none;color:#A8A7B8;font-weight:700;font-size:17px}
+/* Repos : la durée de la série suivante est dite dans le bouton, sans pastille ; le reste en liens ; le ressenti en cinq pastilles (le libellé suit le choix). */
+#feedLive .rs-dose{background:none;color:#06231A;padding:0 8px;border-left:1.5px solid rgba(6,35,26,.3);border-radius:0;height:26px;margin-top:-13px}
+#feedLive .fl-rest .rs-eff button em{display:none;font-style:normal}
+#feedLive .fl-rest .rs-eff button.on em{display:inline}
+#feedLive .fl-rest .rs-eff button:not(.on){background:#171B20}
+#feedLive .fl-rest .rs-eff button.on{background:rgba(var(--brand-fixed-rgb),.2);border-color:transparent}
+#feedLive .rs-bas .rs-fin{color:#A8A7B8;font-weight:600}
+#feedLive .rs-bas{gap:26px}
+/* Caméra ou jeu : pas de vidéo à gauche, on garde une marge de sécurité pour le repos et la pause. */
+#feedLive .fl-stage.cam .fl-main:has(#flRest.show),#feedLive .fl-stage.game .fl-main:has(#flRest.show){left:28px}
+/* Installe-toi : l'onglet choisi parle le même teal que la durée choisie et le bouton. */
+:is(#feedSetup,#flSetup) .fs-seg button.on{background:rgba(var(--brand-fixed-rgb),.18);color:var(--brand-fixed)}
 </style>
 
 </head>
@@ -26897,7 +26916,7 @@ function feedReasons(ex){
 function feedCheckinDue(){ return !feedPlaylist && !feedRest && !checkInDone && feedPrefs.ckDay!==feedDayKey(); }
 /* Trois réponses, une par effet réel, écrit dessous. Le prénom est dans la question. */
 function feedCheckinHtml(){
-  const opts=[['fatigue',FT('À plat','Tired'),FT('on allège','we ease off')],['neutre',FT('Normal','Normal'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('cardio +1 cran','cardio +1 notch')]];
+  const opts=[['fatigue',FT('À plat','Tired'),FT('on allège','we ease off')],['neutre',FT('Normal','Normal'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('cardio +1 intensité','cardio +1 intensity')]];
   const pn=(userProfileData.prenom||'').trim().replace(/</g,'&lt;');
   return '<div class="fck"><div class="fck-t">'+FT('Comment tu te sens'+(pn?', '+pn:'')+' ?','How are you feeling'+(pn?', '+pn:'')+'?')+'</div><div class="fci-row">'
     +opts.map(o=>'<button onclick="feedCheckin(\''+o[0]+'\')"><svg class="ki" style="width:34px;height:34px;"><use href="#ki-f-'+o[0]+'"/></svg><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')
@@ -26928,7 +26947,7 @@ function feedCheckin(val){
   if(val==='fatigue') feedTrace('Allégé : tu étais à plat','Eased off: you were tired','ck');
   else if(val==='forme') feedTrace('Un cran de plus sur le cardio : tu étais en forme','One notch up on cardio: you felt great','ck');
   if(val==='fatigue'){ feedCap=1; toast(FT('On allège : jauge 1 aujourd’hui.','Taking it easy: gauge 1 today.')); }
-  else if(val==='forme'){ feedUp=true; toast(FT('En forme : un cran de plus sur les cardios.','Feeling great: one notch up on cardio.')); }
+  else if(val==='forme'){ feedUp=true; toast(FT('En forme : une intensité de plus sur les cardios.','Feeling great: one step up on cardio.')); }
   else toast(FT('Noté.','Noted.'));
   try{ logCoachHistory({type:'checkin', theme:'ajustement', message: trDyn('Check-in')+' '+checkinIcon(val)}); }catch(e){}
   renderFeed();
@@ -27743,7 +27762,7 @@ function feedPerfCompare(id,run){
   const a=L[i], b=L[i-1];
   if(!b) return {up:false, t:FT('Première fois : ce sera ta référence','First time: this is your baseline'), court:FT('première fois','first time')};
   const w=feedQuandAvant(b.ts,a.ts), m=FT('Meilleure série ','Best set ')+a.pct+' % · ', d=a.pct-b.pct;
-  if(a.lv>b.lv) return {up:true, t:FT('Un cran de plus depuis ','One notch up since ')+w, court:FT('un cran de plus','one notch up')};
+  if(a.lv>b.lv){ const sc=!feedHasCran(feedExById(id)) && feedIntenKind(feedExById(id)); return sc ? {up:true, t:FT('Une intensité de plus depuis ','One step up since ')+w, court:FT('une intensité de plus','one step up')} : {up:true, t:FT('Un cran de plus depuis ','One notch up since ')+w, court:FT('un cran de plus','one notch up')}; }
   const seul={up:false, t:FT('Meilleure série ','Best set ')+a.pct+' %', court:''};   // quand c'est moins, on ne rappelle pas le chiffre d'avant (10 déc. 2026)
   if(a.lv<b.lv) return seul;
   if(d>=5) return {up:true, t:m+'+'+d+FT(' depuis ',' since ')+w, court:'+'+d+FT(' depuis ',' since ')+w};
@@ -27793,7 +27812,7 @@ function feedBilanCard(x){
   const d=feedBilanSugg(x); if(!d) return '';
   const ex=feedExById(x.id), next=feedLevelNext(x.id), vers=feedLvMove(ex,x.lv,d);
   if(d>0 ? next>x.lv : next<x.lv) return '<div class="bl-noted">'+FT('La prochaine fois : ','Next time: ')+feedCranTxt(ex,next)+'</div>';
-  return '<div class="bl-card"><p>'+(d>0?FT('Tu tiens ce cran. Passer à '+feedCranTxt(ex,vers)+' ?','You hold this notch. Move to '+feedCranTxt(ex,vers)+'?'):FT('Dur aujourd’hui. Passer à '+feedCranTxt(ex,vers)+' ?','Hard today. Move to '+feedCranTxt(ex,vers)+'?'))+'</p><div>'
+  return '<div class="bl-card"><p>'+(d>0?FT('Tu tiens ce '+(feedHasCran(ex)?'cran':'niveau')+'. Passer à '+feedCranTxt(ex,vers)+' ?','You hold this '+(feedHasCran(ex)?'notch':'level')+'. Move to '+feedCranTxt(ex,vers)+'?'):FT('Dur aujourd’hui. Passer à '+feedCranTxt(ex,vers)+' ?','Hard today. Move to '+feedCranTxt(ex,vers)+'?'))+'</p><div>'
     +'<button onclick="feedBilanLevel(\''+x.id+'\','+x.lv+')">'+FT('Je garde','I keep')+'</button><button class="a" onclick="feedBilanLevel(\''+x.id+'\','+vers+')">'+FT('Je passe à ','I move to ')+feedCranTxt(ex,vers)+'</button></div></div>';
 }
 function feedBilanRow(x){
@@ -27847,7 +27866,7 @@ function feedBilanFaits(sets,pl){
 function feedBilanRender(){
   const sets=window._fbSets; if(!sets) return;
   const sm=feedBilanSummary(sets), X=feedBilanExos(sets), un=X.length===1, x=X[0], score=un?x.pct:feedBilanScore(sets), pl=(n,a,b)=>n+' '+(n>1?b:a);
-  const sous = un ? [window._fbArch?feedDateCourte(window._fbArch):'', feedBilanFaits(sets,pl), x.mob||x.libre?sm.min+' min':x.lv!=null?(feedLadder(feedExById(x.id))?feedCranTxt(feedExById(x.id),x.lv,1):FT('cran '+x.lv+' sur 5','notch '+x.lv+' of 5')):''].filter(Boolean).join(' · ')
+  const sous = un ? [window._fbArch?feedDateCourte(window._fbArch):'', feedBilanFaits(sets,pl), x.mob||x.libre?sm.min+' min':x.lv!=null?(feedLadder(feedExById(x.id))?feedCranTxt(feedExById(x.id),x.lv,1):FT(feedCranTxt(feedExById(x.id),x.lv)+' sur 5',feedCranTxt(feedExById(x.id),x.lv)+' of 5')):''].filter(Boolean).join(' · ')
     : X.length+FT(' exercices · ',' exercises · ')+sm.min+' min';
   let h='<div class="bl-l"><h2 class="bl-t">'+(un?x.nom:(window._fbArch?feedMajuscule(feedDateBilan(window._fbArch,{weekday:'long',day:'numeric',month:'long'})):window._fbNom?feedNom(window._fbNom):FT('Ta séance','Your session')))+'</h2><div class="bl-s">'+sous+'</div>';
   h+= score!=null ? '<div class="bl-ring'+(un?'':' sm')+(score>99?' cent':'')+'" style="--p:'+score+'%"><div><b>'+score+' %</b><span>'+FT('au-dessus<br>du seuil','above<br>threshold')+'</span></div></div>'
@@ -29240,8 +29259,7 @@ function feedLiveRender(){
 function feedPauseRender(){
   const el=document.getElementById('flPause'), f=feedLive; if(!el||!f) return;
   const bd=feedLvBande(f.ex,f.level), lp=bd ? [(f.level-1)%2+1,2] : feedLvPos(f.ex,f.level), dots=(bd?'<b class="bd">'+FT(bd[2],bd[3])+'</b>':'')+Array.from({length:lp[1]},(_,k)=>'<i class="'+(k<lp[0]?'on':'')+'"></i>').join('');
-  el.innerHTML='<div class="fl-ph">'+FT('En pause','Paused')+'</div><div class="fl-cl pz-nom">'+f.ex.nom+(f.sec ? ' · '+Math.round(f.wall)+' / '+f.dur0+' s' : ' · '+f.reps+' / '+f.goalReps+FT(' rép.',' reps'))+'</div>'
-    +'<div class="pz-tips">'+[feedFiche(f.ex)[2],feedFiche(f.ex)[3]].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div>'
+  el.innerHTML='<div class="fl-ph">'+FT('En pause','Paused')+'</div><div class="fl-cl pz-nom">'+f.ex.nom+(f.sec ? ' · '+Math.round(f.wall)+FT(' sur ',' of ')+f.dur0+' s' : ' · '+f.reps+FT(' sur ',' of ')+f.goalReps+FT(' rép.',' reps'))+'</div>'
     +feedPauseSels(f)
     +'<div class="pz-main"><button class="fl-pb" onclick="feedLiveResume()">'+FT('Je reprends','I resume')+'</button><button class="fl-pg" onclick="feedLiveStopNow()">'+FT('J’arrête','I stop')+'</button></div>'
     ;
@@ -29312,7 +29330,7 @@ function feedRestTitle(r){
 }
 const FEED_EFF=[['tres_facile','Très facile','Very easy'],['facile','Facile','Easy'],['modere','Modéré','Moderate'],['intense','Intense','Intense'],['maximum','Maximum','Maximum']];
 function feedEffHtml(r){
-  return '<div class="rs-eff">'+FEED_EFF.map((e,i)=>'<button class="'+(r.eff===e[0]?'on':'')+'" onclick="feedRestEff(\''+e[0]+'\')" aria-pressed="'+(r.eff===e[0])+'"><span>'+[0,1,2,3,4].map(k=>'<i class="'+(k<=i?'f':'')+'"></i>').join('')+'</span>'+FT(e[1],e[2])+'</button>').join('')+'</div>';
+  return '<div class="rs-eff">'+FEED_EFF.map((e,i)=>'<button class="'+(r.eff===e[0]?'on':'')+'" aria-label="'+FT(e[1],e[2])+'" onclick="feedRestEff(\''+e[0]+'\')" aria-pressed="'+(r.eff===e[0])+'"><span>'+[0,1,2,3,4].map(k=>'<i class="'+(k<=i?'f':'')+'"></i>').join('')+'</span><em>'+FT(e[1],e[2])+'</em></button>').join('')+'</div>';
 }
 function feedRestQuestion(r){ return '<div class="rs-q"><div class="h"><b>'+FT('C’était comment ?','How was it?')+'</b></div>'+feedEffHtml(r)+'</div>'; }
 function feedRestBtn(cls,onclick,t,s){ return '<button class="'+cls+'" onclick="'+onclick+'"><b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</button>'; }
@@ -29320,13 +29338,13 @@ function feedRestWhere(r,to){ return feedNom(to.nom)+' · '+(feedSameSetup(r.ex,
 /* Trois choix au plus : continuer, changer d'exercice (le feed à l'horizontale), j'ai fini. */
 function feedRestActions(r){
   if(r.kind==='end') return feedRestBtn('rs-go','feedRestDone()',FT('Voir mon bilan','See my summary'));
-  const fin='<div class="rs-bas">'+(r.coach ? '<button class="rs-coach" onclick="feedRestLighter()">'+FT('Tu ralentis : plus léger ?','Slowing down: go lighter?')+'</button>' : '')
-    +'<button class="rs-fin" onclick="feedRestDone()">'+FT('J’ai fini','I am done')+'</button></div>';
-  const suivant=FT('Changer d’exercice','Change exercise'), encore=feedRestBtn('rs-alt','feedRestAgain()',FT('Encore une série','One more set'));
-  if(r.kind==='next') return feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on'),feedRestWhere(r,r.next))+encore+fin;
-  const alt=(!feedPlaylist||r.alt) ? feedRestBtn('rs-alt','feedLandOpen()',suivant) : '';
-  if(r.kind==='stop') return feedRestGo(r,feedRestBtn('rs-go','feedRestAgain()',FT('Je recommence','I try again')))+alt+fin;
-  return feedRestGo(r,feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on')))+alt+fin;
+  const lien=(fn,t)=>'<button class="rs-fin" onclick="'+fn+'">'+t+'</button>';
+  const bas=(autre)=>'<div class="rs-bas">'+(r.coach ? '<button class="rs-coach" onclick="feedRestLighter()">'+FT('Tu ralentis : plus léger ?','Slowing down: go lighter?')+'</button>' : '')+(autre||'')+lien('feedRestDone()',FT('J’ai fini','I am done'))+'</div>';
+  const suivant=lien('feedLandOpen()',FT('Changer d’exercice','Change exercise')), encore=lien('feedRestAgain()',FT('Encore une série','One more set'));
+  if(r.kind==='next') return feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on'),feedRestWhere(r,r.next))+bas(encore);
+  const alt=(!feedPlaylist||r.alt) ? suivant : '';
+  if(r.kind==='stop') return feedRestGo(r,feedRestBtn('rs-go','feedRestAgain()',FT('Je recommence','I try again')))+bas(alt);
+  return feedRestGo(r,feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on')))+bas(alt);
 }
 /* La dose de la série suivante se règle ici, au repos : une pastille sur le bouton fait défiler 20 / 30 / 40 rép. (30 / 45 / 60 s). */
 function feedRestGo(r,btn){
@@ -31770,6 +31788,8 @@ function feedLvPos(ex,n){ const L=feedLadder(ex); return L ? [[0].concat(L).inde
 function feedLvN(ex,n){ const L=feedLadder(ex); if(!L) return n; if(n!=null && n<=0) return 1; return 1+L.indexOf(feedLvSnap(ex,n))*4/(L.length-1); }   // sa place sur l'échelle de 1 à 5, pour la jauge et le score
 function feedLvFromN(ex,c){ const L=feedLadder(ex); return L ? L[Math.round((Math.max(1,Math.min(5,c))-1)*(L.length-1)/4)] : Math.max(1,Math.min(5,c)); }
 function feedCranTxt(ex,n,maj){
+  // Sans cran (cardio, mobilité, jeux), le niveau est une intensité : on ne dit jamais « cran » pour la jauge.
+  if(ex && !feedHasCran(ex) && feedIntenKind(ex)){ const t=(feedIntenKind(ex)==='game' ? FT('difficulté ','difficulty ') : FT('intensité ','intensity '))+n; return maj ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
   const L=ex && feedLadder(ex); if(!L){ const t=FT('cran ','notch ')+n; return maj ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
   n=feedLvSnap(ex,n); if(n===0){ const t0=FT('sans résistance','no resistance'); return maj ? t0.charAt(0).toUpperCase()+t0.slice(1) : t0; }
   const bi=Math.floor((n-1)/2), c=(n-1)%2+1, b=ONB_BANDES[bi];
