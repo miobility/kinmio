@@ -27177,7 +27177,7 @@ const feedF=()=>Object.assign({mat:feedMat()}, feedLibF);
 const FEED_CHEV_F='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const FEED_REGL_F='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11M18 7h3M3 17h3M10 17h11"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
 /* La fixation de la bande n'a de sens que si on a la bande : sans elle, la question ne se pose pas. */
-const feedLibCles=()=>(feedLibTab==='exercices' ? ['nat','mu','int','mat','acc','pos'] : ['dur','type','mu','int','mat','acc','pos']).filter(k=>k!=='acc' || feedMat()==='');
+const feedLibCles=()=>(feedLibTab==='exercices' ? ['nat','mu','int','mat','acc','pos'] : ['nat','dur','type','mu','int','mat','acc','pos']).filter(k=>k!=='acc' || feedMat()==='');
 const feedExMuscle=(e,m)=>(e.zones||[]).some(x=>FEED_MUSCLES[m].includes(x));
 const feedAccTxt=a=>(a||'').replace(/^Sans accroche/, FT('Rien à fixer','Nothing to attach'));
 const feedAccFam=e=>!e.accroche || /^Sans/.test(e.accroche) ? 'aucune' : /^Point/.test(e.accroche) ? 'fixe' : 'toi';
@@ -27190,6 +27190,7 @@ function feedSessFull(ex){
 function feedSessOk(s,f){
   const ex=(s.exercices||[]).map(feedExById).filter(Boolean);
   if(!ex.length) return false;
+  if(f.nat.length && !f.nat.some(n=>ex.some(e=>feedFamille(e)===n))) return false;   /* une séance « contient » la famille */
   if(f.dur.length && !f.dur.includes(s.duree<=5?'5' : s.duree<=10?'10' : s.duree<=15?'15' : '30')) return false;
   if(f.type && feedSessFull(ex)!==(f.type==='full')) return false;
   if(f.mu.length){
@@ -27335,17 +27336,17 @@ function feedExThumb(e,cls,style){
 function feedSessCard(s){
   const on=feedKeptSess().includes(s.id);
   return '<div class="flib-sc" onclick="feedOpenSession(\''+s.id+'\')"><div class="im" style="background-image:url(\''+feedSessPhoto(s)+'\')"><button class="mk'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="event.stopPropagation();feedToggleKeepSess(\''+s.id+'\',this)">'+feedMark(on)+'</button></div>'
-    +'<div class="nm">'+s.nom+'</div><div class="sb">'+s.duree+' min · '+feedAccTxt(s.accroche)+'</div></div>';
+    +'<div class="nm">'+s.nom+'</div><div class="sb">'+s.duree+' min · '+feedSessFamTxt(s,1)+'</div></div>';
 }
 function feedSessRow(s){
   const on=feedKeptSess().includes(s.id);
-  return '<div class="flib-row" onclick="feedOpenSession(\''+s.id+'\')"><div class="th" style="background-image:url(\''+feedSessPhoto(s)+'\')"></div><div class="tx"><div class="n">'+s.nom+'</div><div class="m">'+s.duree+' min · '+feedAccTxt(s.accroche)+' · '+(s.positions||[]).map(feedPosTxt).join(', ')+'</div></div>'
+  return '<div class="flib-row" onclick="feedOpenSession(\''+s.id+'\')"><div class="th" style="background-image:url(\''+feedSessPhoto(s)+'\')"></div><div class="tx"><div class="n">'+s.nom+'</div><div class="m">'+s.duree+' min · '+feedSessFamTxt(s,2)+(s.accroche && !/^Sans/.test(s.accroche) ? ' · '+feedAccTxt(s.accroche) : '')+' · '+(s.positions||[]).map(feedPosTxt).join(', ')+'</div></div>'
     +'<button class="mk'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="event.stopPropagation();feedToggleKeepSess(\''+s.id+'\',this)">'+feedMark(on)+'</button></div>';
 }
-function feedExRow(e){
+function feedExRow(e,sans){
   const on=feedPrefs.kept.includes(e.id);
   const pos=onbPosFor(e), hit=onbZoneHit(e);
-  const meta=feedNature(e)+' · '+feedGoLabel(e)+' · '+feedPosTxt(pos)+(e.equipement==='Aucun'?'':' · '+FT('Barre','Bar'))+(hit.length?'<br><span class="onb-avoid">'+onbZoneCourt(hit)+FT(' : à éviter',': to avoid')+'</span>':'');
+  const meta=(sans===true?'':feedNature(e)+' · ')+feedGoLabel(e)+' · '+feedPosTxt(pos)+(e.equipement==='Aucun'?'':' · '+FT('Barre','Bar'))+(hit.length?'<br><span class="onb-avoid">'+onbZoneCourt(hit)+FT(' : à éviter',': to avoid')+'</span>':'');
   return '<div class="flib-row ex" onclick="feedPlayExercise(\''+e.id+'\')">'+feedExThumb(e,'th')+'<div class="tx"><div class="n">'+e.nom+'</div><div class="m">'+meta+'</div></div>'
     +'<button class="mk'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="event.stopPropagation();feedToggleKeepEx(\''+e.id+'\',this)">'+feedMark(on)+'</button>'+(hit.length?'<span class="add vide"></span>':feedLibAddBtn(e.id))+'</div>';
 }
@@ -27382,7 +27383,7 @@ function feedLibRender(){
       h=shelves.map(r=>'<div class="flib-sh"><div class="t">'+r[0]+'</div><div class="rail">'+r[1].map(feedSessCard).join('')+'</div></div>').join('');
     }
   } else if(feedLibTab==='exercices'){
-    h = exos.length ? '<div class="flib-tri">'+FT('Triés pour toi : ta position et ton matériel d’abord','Sorted for you: your position and equipment first')+'</div><div class="flib-list">'+exos.map(feedExRow).join('')+'</div>'
+    h = exos.length ? '<div class="flib-tri">'+FT('Triés pour toi : ta position et ton matériel d’abord','Sorted for you: your position and equipment first')+'</div>'+feedExGroupes(exos)
         : empty(q? FT('Aucun exercice pour « '+q+' ».','No exercise for “'+q+'”.') : filtre ? FT('Aucun exercice avec ces filtres.','No exercise with these filters.') : FT('Aucun exercice.','No exercises.'))+vide+(q&&sess.length?'<button class="flib-link" onclick="feedLibSetTab(\'seances\')">'+FT('Voir les '+sess.length+' séances','See the '+sess.length+' sessions')+'</button>':'');
   } else {
     if(!nFav) h=empty(q? FT('Aucun favori pour « '+q+' ».','No favourite for “'+q+'”.') : FT('Touche le cœur sur un exercice ou une séance : tu le retrouves ici.','Tap the heart on an exercise or a session: you will find it here.'));
@@ -30616,6 +30617,10 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #fjourSheet .fa b{display:block;font-size:14.5px;font-weight:700}
 #fjourSheet .fa span.s{display:block;font-size:12px;color:var(--gray)}
 #fjourSheet .fa i{margin-left:auto;font-style:normal;color:var(--gray);font-size:18px}
+#feedLib .flib-chips button .fct{font-size:11.5px;font-weight:600;opacity:.7;margin-left:1px}
+#feedLib .flib-chips button.off{opacity:.38}
+#feedLib .flib-chips button.fbar{border-style:dashed;color:var(--gray);padding:0 11px}
+#feedLib .flib-tri.fbarre{padding:18px 20px 24px;line-height:1.45}
 #fjourSheet .frs{font-size:14px;color:var(--gray);margin:2px 0 14px}
 #fjourSheet .fbd{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
 #fjourSheet .fbd>div{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--gray)}
@@ -31066,14 +31071,38 @@ feedEvoHtml=function(){
 };
 
 /* ---------- La bibliothèque : cinq familles en tête de la liste ---------- */
-const famChipsLibBase=feedLibChips;
+/* Les familles se choisissent pareil dans Séances et dans Exercices, avec ce qu'il y a derrière (« Cardio 11 »).
+   Une famille sans rien derrière, faute de barre, se range dans « +N » qui dit pourquoi. */
+function feedSessFams(s){ const c={}; (s.exercices||[]).map(feedExById).filter(Boolean).forEach(e=>{ const k=feedFamille(e); c[k]=(c[k]||0)+1; });
+  const v=feedLibF.nat||[]; return FAMS.map(f=>f.k).filter(k=>c[k]).sort((a,b)=>(v.includes(b)?1:0)-(v.includes(a)?1:0) || c[b]-c[a]); }
+function feedSessFamTxt(s,n){ const l=feedSessFams(s); return l.slice(0,n).map(famNom).join(', ')+(l.length>n ? ' +'+(l.length-n) : ''); }
+function feedExGroupes(l){
+  const ordre=[]; l.forEach(e=>{ const k=feedFamille(e); if(!ordre.includes(k)) ordre.push(k); });
+  return ordre.map(k=>(ordre.length>1 ? '<div class="flib-lbl">'+famNom(k)+'</div>' : '')+'<div class="flib-list">'+l.filter(e=>feedFamille(e)===k).map(e=>feedExRow(e,true)).join('')+'</div>').join('');
+}
+function famCompte(){
+  const g=Object.assign({},feedF(),{nat:[]}), gB=Object.assign({},g,{mat:''}), gA=Object.assign(feedFiltreVierge(),{mat:''}), sess=feedLibTab!=='exercices';
+  const de=l=>{ const c={}; FAMS.forEach(f=>{ c[f.k]=l.filter(x=>sess ? feedSessFams(x).includes(f.k) : feedFamille(x)===f.k).length; }); return c; };
+  const a=de(feedLibListe(g)), b=de(feedLibListe(gB)), t=de(feedLibListe(gA)); return FAMS.reduce((m,f)=>(m[f.k]={n:a[f.k],nB:b[f.k],nA:t[f.k]},m),{});
+}
+function famSansBarre(){ const l=window._famBarre||[]; if(l.length) toast(l.map(famNom).join(', ')+' : '+FT(l.length>1?'disponibles dès que tu as la barre.':'disponible dès que tu as la barre.',l.length>1?'available once you have the bar.':'available once you have the bar.')); }
 feedLibChips=function(){
-  if(feedLibTab!=='exercices') return famChipsLibBase.apply(this,arguments);
-  const f=feedF(), act=feedFiltresActifs().filter(a=>a[0]!=='nat'), n=act.length;
+  const f=feedF(), act=feedFiltresActifs().filter(a=>a[0]!=='nat'), n=act.length, cnt=famCompte(), barre=[];
   let h='<button class="'+(n?'on':'')+'" onclick="feedFiltreOuvre()" aria-haspopup="dialog">'+FEED_REGL_F+FT('Filtres','Filters')+(n?' '+n:'')+'</button>';
-  h+=FAMS.map(x=>{ const on=f.nat.includes(x.k); return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="famFiltreFamille(\''+x.k+'\')">'+famIc(x.k,15)+famNom(x.k)+'</button>'; }).join('');
+  FAMS.forEach(x=>{ const c=cnt[x.k], on=f.nat.includes(x.k);
+    if(!c.n && !on){ if(!c.nA) return; if(c.nB && feedMat()==='rien') barre.push(x.k); else if(n) h+='<button class="off" disabled>'+famIc(x.k,15)+famNom(x.k)+' <span class="fct">0</span></button>'; return; }
+    h+='<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="famFiltreFamille(\''+x.k+'\')">'+famIc(x.k,15)+famNom(x.k)+' <span class="fct">'+c.n+'</span></button>'; });
+  window._famBarre=barre;
+  if(barre.length) h+='<button class="fbar" onclick="famSansBarre()" aria-label="'+barre.map(famNom).join(', ')+'">+'+barre.length+'</button>';
   h+=act.map(a=>'<button class="on" onclick="feedFiltreRetire(\''+a[0]+'\',\''+a[1]+'\')" aria-label="'+FT('Retirer ','Remove ')+a[2]+'">'+a[2]+' <span aria-hidden="true">✕</span></button>').join('');
   return h;
+};
+const famLibRenderBase=feedLibRender;
+feedLibRender=function(){
+  famLibRenderBase.apply(this,arguments);
+  const b=document.getElementById('flibBody'); if(!b || feedLibTab==='favoris' || !(window._famBarre||[]).length) return;
+  const d=document.createElement('div'); d.className='flib-tri fbarre';
+  d.textContent=window._famBarre.map(famNom).join(', ')+' : '+FT(window._famBarre.length>1?'disponibles dès que tu as la barre.':'disponible dès que tu as la barre.','available once you have the bar.'); b.appendChild(d);
 };
 function famFiltreFamille(k){ feedFiltrePose(feedFiltreAvec(feedF(),'nat',k)); feedFiltreFeuille(); setTimeout(()=>{ const b=document.querySelector('#feedLib .flib-chips button.on:not(:first-child)'); if(b) b.scrollIntoView({inline:'center',block:'nearest'}); },30); }
 
