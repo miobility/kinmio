@@ -1639,6 +1639,9 @@ button.pv-hsem{cursor:pointer}
 .pv-leg i.m{background:var(--brand-fixed);opacity:.38}
 .pv-tip{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:12px;font-size:14px;min-height:40px}.pv-tip b{display:block;font-weight:800}.pv-tip span{display:block;margin-top:2px;color:var(--gray2);font-size:13px}
 .pv-rows{padding:6px 16px}.pv-rc{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:14px}.pv-rc:last-child{border:0}.pv-rc span{color:var(--gray2)}.pv-rc b{font-weight:800;text-align:right}
+.pv-card .v .pv-fl{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--brand-fixed)}.pv-card .v .pv-fl.off,.pv-gros .pv-fl.off{color:var(--gray)}
+.pv-gros .pv-fl{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--brand-fixed)}
+.pv-vs{display:block;height:12px;width:100%;margin-top:8px;border-radius:6px;background:var(--border);overflow:hidden}.pv-vs i{display:block;height:100%;border-radius:6px;background:var(--brand-fixed)}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -30302,6 +30305,16 @@ function feedFenetres(p){
   }
   return out;
 }
+/* La flamme maintenant, et son plus haut sur la période de l'onglet (même règle que feedFlamme). */
+function feedFlammeMax(p){
+  const t=feedMinParJour(), debut=feedDebut(), cour=Math.max(0,Math.floor((feedDayIdx(Date.now())-debut)/2)), run=[]; let n=0, ratees=0;
+  for(let k=0;k<=cour;k++){
+    if((t[debut+2*k]||0)+(t[debut+2*k+1]||0) >= feedPart(feedSemDe(k))){ n++; ratees=0; }
+    else if(k<cour && ++ratees>=2) n=0;
+    run.push(n);
+  }
+  return {now:n, max:Math.max(0,...run.slice(-Math.ceil(p/2)))};
+}
 /* Les barres du détail Régularité : une par fenêtre de 2 jours (7 j, 30 j) ou par semaine calendaire (3 mois).
    Hauteur = minutes ; le trait = le palier ; pct = part au-dessus du seuil de la période (comme l'anneau du bilan). */
 function feedRegBarres(p){
@@ -30382,7 +30395,7 @@ const feedMilliers=n=>n.toLocaleString(FT('fr-FR','en-GB'));
 
 /* ---------- Évolution ---------- */
 function feedPvCarte(k,titre,val,ecart,haut,dessin){
-  return '<button class="pv-card'+(k==='res'?' w':'')+'" onclick="feedProgDetailOpen(\''+k+'\')"><span class="g"><span class="k">'+titre+'</span><span class="v">'+val+'</span><span class="e'+(haut?' up':'')+'">'+(ecart||'&nbsp;')+'</span></span><span class="d">'+dessin+'</span></button>';
+  return '<button class="pv-card'+(k==='res'||k==='reg'?' w':'')+'" onclick="feedProgDetailOpen(\''+k+'\')"><span class="g"><span class="k">'+titre+'</span><span class="v">'+val+'</span><span class="e'+(haut?' up':'')+'">'+(ecart||'&nbsp;')+'</span></span><span class="d">'+dessin+'</span></button>';
 }
 /* Sous chaque petit dessin, ce qu'il montre : l'unité d'une barre, ou les dates d'une courbe. */
 function feedPvCap(p,s,barres){
@@ -30399,10 +30412,10 @@ function feedPvCells(F,cls){
 function feedEvoHtml(){
   const p=feedPer(), s=feedStatsPeriode(p), W=124, H=60, f=feedFlamme();
   let h=feedSegHtml(p);
-  const tenues=s.fen.filter(x=>x.held).length, avant=s.fenAv.length===s.fen.length ? s.fenAv.filter(x=>x.held).length : null, dt=avant!=null ? tenues-avant : null;
-  const neuf=!tenues && !f.record && s.fen.length<=3;
-  h+=feedPvCarte('reg', FT('Régularité','Consistency'), tenues+' / '+s.fen.length+' <small>'+FT('fenêtres','windows')+'</small>',
-    neuf ? FT('ta flamme t’attend','your flame is waiting') : (dt ? feedSigne(dt)+' · ' : '')+(f.n ? FT('flamme ','flame ')+f.n : FT('tenues','held')), dt>0, feedPvCells(s.fen,'sm')+'<span class="cap">'+FT('fenêtres de 2 jours','2-day windows')+'</span>');
+  const fm=feedFlammeMax(p), un=fm.now===1 ? FT('fenêtre d’affilée','window in a row') : FT('fenêtres d’affilée','windows in a row');
+  h+=feedPvCarte('reg', FT('Régularité','Consistency'), f.n || f.record ? '<span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,24)+'</span>'+f.n+' <small>'+un+'</small>' : '<small>'+FT('pas encore','not yet')+'</small>',
+    fm.max ? (fm.now>=fm.max ? FT('Ton max, atteint','Your best, reached') : FT('Ton max : ','Your best: ')+fm.max) : FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window'), fm.max>0 && fm.now>=fm.max,
+    fm.max ? '<span class="pv-vs"><i style="width:'+Math.min(100,Math.round(fm.now/fm.max*100))+'%"></i></span>' : '');
   h+=feedPvCarte('res', FT('Ressenti des séries','How sets felt'), s.res ? feedResMot(s.res) : '<small>'+FT('pas encore','not yet')+'</small>',
     s.res ? s.res.c[s.res.top]+' '+FT('séries sur ','sets of ')+s.res.n : '', false, s.res ? feedResBarre(s.res) : '');
   if(feedProfil().calories!==false){
@@ -30426,9 +30439,9 @@ function feedPvLigne(id,droite){
 function feedDetailHtml(k){
   const p=feedPer(), s=feedStatsPeriode(p);
   if(k==='reg'){
-    const f=feedFlamme(), o=feedObjectif(), F=s.fen, tenues=F.filter(x=>x.held).length, jr=n=>feedDateCourte(n*86400000+43200000);
-    return feedPvTete(FT('Régularité','Consistency'), tenues+' / '+F.length+' <small>'+FT('fenêtres tenues','windows held')+'</small>')
-      +'<div class="pv-sous pv-flm"><span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,20)+'</span>'+(f.n ? FT('Flamme '+f.n+' · record '+f.record,'Flame '+f.n+' · best '+f.record) : f.record ? FT('Flamme éteinte · record '+f.record,'Flame out · best '+f.record) : FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window'))+'</div>'
+    const f=feedFlamme(), o=feedObjectif(), F=s.fen, tenues=F.filter(x=>x.held).length, fm=feedFlammeMax(p), un=fm.now===1 ? FT('fenêtre d’affilée','window in a row') : FT('fenêtres d’affilée','windows in a row');
+    return feedPvTete(FT('Régularité','Consistency'), f.n || f.record ? '<span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,26)+'</span>'+f.n+' <small>'+un+'</small>' : '<small>'+FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window')+'</small>')
+      +'<div class="pv-bloc pv-rows"><div class="pv-rc"><span>'+FT('Série actuelle','Current run')+'</span><b>'+fm.now+'</b></div><div class="pv-rc"><span>'+FT('Ton max sur la période','Your best in this period')+'</span><b>'+fm.max+'</b></div><div class="pv-rc"><span>'+FT('Fenêtres tenues','Windows held')+'</span><b>'+tenues+' / '+F.length+'</b></div></div>'
       +feedRegBarresHtml(p)
       +'<div class="pv-sous pv-jrs">'+FT(s.jours+(s.jours>1?' jours actifs':' jour actif')+' · '+s.min+' min',s.jours+(s.jours>1?' active days':' active day')+' · '+s.min+' min')+'</div>'
       +'<button class="bln-plus pv-plus" onclick="feedProfilMinutes()">'+FT('Changer mon temps','Change my time')+'</button>'
@@ -30482,7 +30495,7 @@ function feedRecHtml(){
   return hero+['Renforcement','Cardio','Endurance','Coordination'].map(k=>[famNom(k), r=>feedFamille(r.e)===k, k]).map(g=>{
     const R=L.filter(g[1]).sort((a,b)=>b.best.ts-a.best.ts); if(!R.length) return '';
     return '<div class="pv-sec">'+famIc(g[2],15)+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')">'+feedExThumb(r.e,'th')+'<span class="n"><b>'+feedNom(r.e.nom)+(vrai(r) && r.best.ts>=neuf?' <em>'+FT('Nouveau','New')+'</em>':'')+'</b><small>'+(vrai(r)?FT('Record du ','Record on '):FT('Première référence · ','First reference · '))+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+FT('cran ','notch ')+r.best.lv+'<small>'+r.best.pct+' %</small></b><i>›</i></button>').join('');
-  }).join('');
+  }).join('')+(L.some(vrai) ? '<div class="pv-note">'+FT('La mobilité n’a pas de score : pas de record.','Mobility has no score: no record.')+'</div>' : '');
 }
 
 /* ---------- Historique : une ligne par jour ---------- */
@@ -30499,11 +30512,11 @@ function feedHistHtml(){
     const titre=k===0 ? FT('Cette semaine','This week') : feedDateBilan(a,{day:'numeric',month:new Date(a).getMonth()===new Date(b-1).getMonth()?undefined:'short'})+' – '+feedDateBilan(b-1,{day:'numeric',month:'short'});
     h+='<div class="pv-hsem"><span>'+titre+'</span><span>'+S.length+' '+FT(S.length>1?'jours':'jour',S.length>1?'days':'day')+' · '+S.reduce((s,d)=>s+d.min,0)+' min</span></div>';
     h+=S.slice().reverse().map(d=>{
-      const nom=feedMajuscule(feedDateBilan(d.j,{weekday:'short',day:'numeric'})), pe=feedEffortPct(d.L);
+      const nom=feedMajuscule(feedDateBilan(d.j,{weekday:'short',day:'numeric'}));
       const t=T.filter(x=>feedJourDe(x.ts)===d.j), fs=feedFamsJour(d.ids);
       return '<button class="pv-jour" onclick="feedHistOpen('+d.j+')"><b class="dj">'+nom+'</b><span class="g"><span class="fi" role="img" aria-label="'+fs.noms+'">'+fs.ico+'</span>'
         +(t.length?'<small><span class="tr">'+FEED_SPARK+FT(t[t.length-1].fr,t[t.length-1].en)+(t.length>1?' +'+(t.length-1):'')+'</span></small>':'')+'</span>'
-        +'<span class="m">'+d.min+' min'+(pe!=null?'<small>'+pe+' %</small>':'')+'</span><i aria-hidden="true">›</i></button>';
+        +'<span class="m">'+d.min+' min</span><i aria-hidden="true">›</i></button>';
     }).join('');
   }
   if(J[0].j<feedMonday(k-1).getTime()) h+='<button class="bln-plus pv-plus" onclick="feedHistSem+=4;feedProgShow()">'+FT('Plus anciens','Older')+'</button>';
@@ -31240,7 +31253,7 @@ function famEquilibreHtml(){
   g+=FAMS.map((f,i)=>{ const q=pt(i,R+26), anc=i===0?'middle':(i===1||i===2)?'start':'end', top=famHaut(prio[f.k]);
     return '<g><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+(top?'var(--white)':'var(--gray)')+'" font-size="13" font-weight="'+(top?800:600)+'" font-family="Inter,sans-serif">'+famLab(f.k,q[0].toFixed(1),(q[1]+4).toFixed(1))+'</text></g>'; }).join('');
   const note=!tot ? FT('Le remplissage arrive avec tes premières séances.','The fill arrives with your first sessions.')+' ' : '';
-  return '<div class="fam-card"><div class="h"><b>'+FT('Équilibre','Balance')+'</b></div>'
+  return '<div class="fam-card"><div class="h"><b>'+FT('Équilibre','Balance')+'</b>'+(tot>0 ? '<span>'+Math.round(tot)+' min</span>' : '')+'</div>'
     +'<svg width="380" height="320" viewBox="0 0 380 320" role="img" aria-label="'+FT('Équilibre entre les cinq familles','Balance across the five families')+'">'+g+'</svg>'
     +'<div class="lg">'+(tot?'<span><i style="width:14px;height:10px;border-radius:3px;background:rgba(var(--orange-rgb),.4);border:1.5px solid var(--orange)"></i>'+FT('Ce que tu as fait','What you did')+'</span>':'')
     +'<span><i style="width:16px;border-top:2px dashed var(--white);height:0"></i>'+FT('Tes priorités','Your priorities')+'</span></div>'
@@ -31248,8 +31261,8 @@ function famEquilibreHtml(){
 }
 const famEvoBase=feedEvoHtml;
 feedEvoHtml=function(){
-  const h=famEvoBase.apply(this,arguments), i=h.indexOf('</div>');   // après le sélecteur de période
-  return h.slice(0,i+6)+famEquilibreHtml()+h.slice(i+6);
+  const h=famEvoBase.apply(this,arguments), i=h.indexOf('</button>',h.indexOf('class="pv-card'))+9;   // après la carte Régularité
+  return h.slice(0,i)+famEquilibreHtml()+h.slice(i);
 };
 
 /* ---------- La bibliothèque : cinq familles en tête de la liste ---------- */
