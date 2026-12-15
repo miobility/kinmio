@@ -31583,6 +31583,157 @@ onbCompteDecor=function(){
   cta.textContent=FT('Commencer mon essai gratuit →','Start my free trial →');
 };
 </script>
+<style id="centreCss">
+/* Parcours d'une personne invitée par un centre (15 déc. 2026) : même parcours que la découverte, trois différences. */
+.ce-h{margin:6px 0 6px}
+.ce-sub{font-size:14px;color:var(--gray2);line-height:1.5;margin:0 0 20px}
+.ce-code{display:flex;gap:10px;margin-bottom:14px}
+.ce-code input{flex:1;min-width:0;background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:15px 16px;font:600 16px var(--font-body,Inter,sans-serif);letter-spacing:.12em;color:var(--white);text-transform:uppercase;outline:none}
+.ce-code input:focus{border-color:var(--brand-fixed)}
+.ce-code button{border:0;border-radius:14px;padding:0 20px;font:800 15px var(--font-body,Inter,sans-serif);background:var(--bg3);color:var(--white);cursor:pointer}
+.ce-card{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1.5px solid var(--brand-fixed);border-radius:16px;padding:12px 14px}
+.ce-card .ic,.ob2-ref .ic{width:38px;height:38px;border-radius:12px;background:var(--bg3,rgba(127,127,127,.14));display:flex;align-items:center;justify-content:center;color:var(--white);flex:none}
+.ce-card .ic svg,.ob2-ref .ic svg{width:22px;height:22px}
+.ce-card b{display:block;font-size:15px;font-weight:700;color:var(--white)}
+.ce-card small{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--brand-fixed);margin-top:1px}
+.ce-card small svg{width:13px;height:13px}
+.ce-note{font-size:13px;color:var(--gray2);margin:12px 2px 0}
+.ce-att{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px}
+.ce-att h2{margin:0 0 8px}
+.ce-att p{margin:0 0 8px;max-width:290px;font-size:14px;line-height:1.5;color:var(--gray2)}
+.ce-att p.s{font-size:12.5px;color:var(--gray)}
+.ob2-ref{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;margin-top:10px}
+.ob2-ref>div:nth-child(2){flex:1}
+.ob2-ref b{display:block;font-size:14px;font-weight:700;color:var(--white)}
+.ob2-ref small{display:block;font-size:12px;color:var(--gray2);line-height:1.4;margin-top:1px}
+#profCentre{margin:0 20px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+#profCentre .h{margin-bottom:4px}
+#profCentre .h b{font-size:16px;font-weight:800;color:var(--white)}
+#profCentre .r{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+#profCentre .r .ic{width:32px;height:32px;border-radius:9px;background:var(--bg3,rgba(127,127,127,.14));display:flex;align-items:center;justify-content:center;color:var(--white);flex:none}
+#profCentre .r .ic svg{width:18px;height:18px}
+#profCentre .r>div:nth-child(2){flex:1}
+#profCentre .r b{display:block;font-size:15px;font-weight:700;color:var(--white)}
+#profCentre .r small{display:block;font-size:12px;color:var(--gray2);line-height:1.4}
+</style>
+<script id="centreScript">
+const CE_SVG={
+  bat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15M14 10h5a1 1 0 0 1 1 1v10M3 21h18M8 9h2M8 13h2M8 17h2"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg>',
+  ck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+};
+const ONB_CENTRES={CENTRE1234:'Centre Les Mouettes', SMR26:'Centre SMR', DEMO26:'Centre de démonstration'};
+const ONB_CENTRE={nom:'', ref:'Martin Dupont'};
+function onbCentre(){ return !!feedPrefs.centre; }
+
+/* ---------- Le code d'invitation ---------- */
+function centreEntryRender(){
+  const sc=document.querySelector('#centre_entry .scroll'); if(!sc) return;
+  const t=document.querySelector('#centre_entry .topnav-title'); if(t) t.textContent='';
+  centreCodeValid=false;
+  sc.setAttribute('data-notranslate','');
+  sc.innerHTML='<h2 class="ce-h">'+FT('Ton code d’invitation','Your invitation code')+'</h2>'
+    +'<p class="ce-sub">'+FT('Donné par ton référent.','Given to you by your coach.')+'</p>'
+    +'<div class="ce-code"><input type="text" id="centreCode" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="CENTRE1234" aria-label="'+FT('Code d’invitation','Invitation code')+'"><button id="centreBtn" onclick="validateCentreCode()">OK</button></div>'
+    +'<div id="centreConfirm" style="display:none"><div class="ce-card"><div class="ic">'+CE_SVG.bat+'</div><div><b id="centreName"></b><small>'+CE_SVG.ck+FT('Centre vérifié','Verified centre')+'</small></div></div>'
+    +'<p class="ce-note">'+FT('Accès offert par ton centre.','Access offered by your centre.')+'</p></div>'
+    +'<div class="spacer"></div>'
+    +'<button id="centreNextBtn" class="btn btn-teal" style="opacity:.4;cursor:default" data-active="false" onclick="goToCentreOnboarding()">'+FT('Continuer →','Continue →')+'</button><div style="height:32px"></div>';
+  const i=document.getElementById('centreCode'); i.addEventListener('keydown',e=>{ if(e.key==='Enter') validateCentreCode(); });
+}
+validateCentreCode=function(){
+  const i=document.getElementById('centreCode'); if(!i) return;
+  const val=i.value.trim().toUpperCase(), conf=document.getElementById('centreConfirm'), nx=document.getElementById('centreNextBtn');
+  if(val.length<4){ conf.style.display='none'; centreCodeValid=false; nx.style.opacity='.4'; nx.style.cursor='default'; nx.setAttribute('data-active','false'); return; }
+  ONB_CENTRE.nom=ONB_CENTRES[val]||FT('Ton centre','Your centre');
+  document.getElementById('centreName').textContent=ONB_CENTRE.nom;
+  conf.style.display='block'; nx.style.opacity='1'; nx.style.cursor='pointer'; nx.setAttribute('data-active','true'); centreCodeValid=true;
+};
+
+/* ---------- L'attente, puis l'accès validé ---------- */
+function centreAttenteRender(){
+  const s=document.getElementById('attente_validation'); if(!s) return;
+  let b=s.querySelector('.ce-att'); const old=[...s.children].find(c=>c!==b && c.tagName==='DIV' && !c.classList.contains('ce-att'));
+  if(old) old.style.display='none';
+  if(!b){ b=document.createElement('div'); b.className='ce-att'; b.setAttribute('data-notranslate',''); s.appendChild(b); }
+  const nom=ONB_CENTRE.nom||FT('ton centre','your centre');
+  b.innerHTML='<div style="width:48px;height:48px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--brand-fixed);animation:spin .7s linear infinite;margin:0 auto 22px"></div>'
+    +'<h2>'+FT('Ton référent valide ton accès','Your coach is approving your access')+'</h2>'
+    +'<p>'+ONB_CENTRE.ref+FT(' confirmera ton accès à ',' will confirm your access to ')+nom+'.</p>'
+    +'<p class="s">'+FT('Ça ne prend généralement que quelques instants.','This usually only takes a moment.')+'</p>';
+}
+validateCentreAccess=function(){
+  if(centreAccess==='validated') return;
+  centreAccess='validated';
+  renderCentreBanner();
+  if(typeof renderRefPending==='function') renderRefPending();
+  try{ pushNotif('<svg class="ki"><use href="#ki-check-circle"/></svg>',FT('Accès validé par ','Access approved by ')+ONB_CENTRE.ref,null); }catch(e){}
+  const a=document.querySelector('.screen.active');
+  if(a && a.id==='attente_validation'){
+    window._viaCentre=true; userParcours='A';
+    showSuccessOverlay('<svg class="ki" style="width:1em;height:1em;"><use href="#ki-check-circle"/></svg>',FT('Accès validé par ','Access approved by ')+ONB_CENTRE.ref,'ob_intro',1200);
+  } else toast(FT('Accès validé','Access approved'));
+};
+
+/* ---------- Les écrans suivent le parcours découverte ---------- */
+const ceGoBase=go;
+go=function(id){
+  if(id==='splash' || id==='centre_entry') window._viaCentre=false;
+  if(id==='ob_intro' && window.FEED_ON && !window._viaCentre){ delete feedPrefs.centre; }
+  const r=ceGoBase.apply(this,arguments);
+  if(id==='centre_entry') setTimeout(centreEntryRender,0);
+  if(id==='attente_validation') setTimeout(centreAttenteRender,60);
+  return r;
+};
+onbNew=function(){ return !!window.FEED_ON; };   // la personne invitée suit les mêmes questions que la découverte
+const ceAfterBase=goAfterSummary;
+goAfterSummary=function(){
+  const via=!!window._viaCentre;
+  if(via){ feedPrefs.centre={nom:ONB_CENTRE.nom||FT('Ton centre','Your centre'), ref:ONB_CENTRE.ref, partage:true}; }
+  ceAfterBase.apply(this,arguments);
+  if(via && feedPrefs.aFaire){ feedPrefs.aFaire.compte=!userFirstName; feedSave(); }
+};
+
+/* ---------- Rappels et santé : une ligne pour le référent ---------- */
+const ceConsentBase=onbConsentDecor;
+onbConsentDecor=function(scr){
+  ceConsentBase(scr);
+  const keep=document.getElementById('ob2keep'); let row=document.getElementById('ob2ref');
+  if(!keep || !window._onbSuite || !onbCentre()){ if(row) row.style.display='none'; return; }
+  if(!row){ row=document.createElement('div'); row.id='ob2ref'; row.className='ob2-ref'; row.setAttribute('data-notranslate',''); keep.after(row); }
+  row.style.display='';
+  row.innerHTML='<div class="ic">'+CE_SVG.users+'</div><div><b>'+FT('Mon référent','My coach')+'</b><small>'+feedPrefs.centre.ref+FT(' voit tes séances et ton effort',' sees your sessions and effort')+'</small></div><div class="km-switch'+(consentShareRef?' on':'')+'" id="ob2refsw" role="switch" aria-checked="'+consentShareRef+'" aria-label="'+FT('Partager avec mon référent','Share with my coach')+'" onclick="toggleConsentShare(this);this.setAttribute(\'aria-checked\',consentShareRef)"><div class="km-knob"></div></div>';
+};
+const ceFinishBase=finishConsent;
+finishConsent=function(){
+  if(window._onbSuite && onbCentre()){ feedPrefs.centre.partage=!!consentShareRef; feedSave(); }
+  return ceFinishBase.apply(this,arguments);
+};
+
+/* ---------- Le compte : accès offert par le centre ---------- */
+const ceCompteBase=onbCompteDecor;
+onbCompteDecor=function(){
+  ceCompteBase.apply(this,arguments);
+  const sc=document.getElementById('signup_decouverte'); if(!sc || !onbCentre() || !window._onbSuite) return;
+  const sub=sc.querySelector('p.sub'); if(sub){ sub.setAttribute('data-notranslate',''); sub.textContent=FT('Crée ton compte. Accès offert par ton centre.','Create your account. Access offered by your centre.'); }
+  const cta=document.getElementById('signupCta'); if(cta) cta.textContent=FT('Créer mon compte →','Create my account →');
+};
+
+/* ---------- Le Profil : « Mon centre » ---------- */
+function centrePartageBascule(el){ feedPrefs.centre.partage=!feedPrefs.centre.partage; consentShareRef=feedPrefs.centre.partage; el.classList.toggle('on',feedPrefs.centre.partage); el.setAttribute('aria-checked',feedPrefs.centre.partage); feedSave(); }
+function centreProfilRender(){
+  const p=document.getElementById('profil'); if(!p) return;
+  let c=document.getElementById('profCentre');
+  if(!feedSolo() || !onbCentre()){ if(c) c.remove(); return; }
+  if(!c){ c=document.createElement('div'); c.id='profCentre'; c.setAttribute('data-notranslate',''); const ref=document.getElementById('profPrio') || document.getElementById('profCard'); if(ref) ref.after(c); else return; }
+  const k=feedPrefs.centre;
+  c.innerHTML='<div class="h"><b>'+FT('Mon centre','My centre')+'</b></div>'
+    +'<div class="r"><div class="ic">'+CE_SVG.bat+'</div><div><b>'+k.nom+'</b><small>'+FT('Accès offert par ton centre','Access offered by your centre')+'</small></div></div>'
+    +'<div class="r"><div class="ic">'+CE_SVG.users+'</div><div><b>'+FT('Partager avec mon référent','Share with my coach')+'</b><small>'+k.ref+FT(' voit tes séances et ton effort',' sees your sessions and effort')+'</small></div><div class="km-switch'+(k.partage?' on':'')+'" role="switch" aria-checked="'+!!k.partage+'" aria-label="'+FT('Partager avec mon référent','Share with my coach')+'" onclick="centrePartageBascule(this)"><div class="km-knob"></div></div></div>';
+}
+const ceProfilBase=famProfilRender;
+famProfilRender=function(){ ceProfilBase.apply(this,arguments); centreProfilRender(); };
+</script>
 
 <script id="feedDemoSeed">
 /* ============================================================================================
