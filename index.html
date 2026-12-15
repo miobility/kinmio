@@ -28174,6 +28174,12 @@ function feedSetSemaine(m){
 }
 /* Trois fenêtres : la précédente, celle en cours, la suivante (au tout début : en cours et les deux suivantes).
    Une case chacune : faite (cochée), en cours (qui se remplit), ratée (un trait), à venir (vide). Aucun chiffre. */
+/* Un anneau qui se remplit : la fenêtre en cours, sans chiffre (vide au départ, plein à la fenêtre faite). */
+function feedAnneau(p){
+  const C=2*Math.PI*10;
+  return '<svg class="rg" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="rgba(237,239,242,.2)" stroke-width="3"/>'
+    +'<circle cx="13" cy="13" r="10" fill="none" stroke="var(--brand-fixed)" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+(C*(1-p)).toFixed(2)+'" transform="rotate(-90 13 13)"/></svg>';
+}
 function feedPanelFenetres(o){
   const L=currentLang==='fr' ? ['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'] : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const t=feedMinParJour(), debut=feedDebut(), premiere=Math.max(0,o.k-1);
@@ -28182,16 +28188,16 @@ function feedPanelFenetres(o){
     const k=premiere+n, a=debut+2*k, b=a+1, m=(t[a]||0)+(t[b]||0), but=feedPart(feedSemDe(k));
     const faite=k<=o.k && m>=but, now=k===o.k, ratee=k<o.k && !faite;
     const dit=faite ? FT('faite','done') : now ? m+FT(' sur ',' of ')+but+' min' : ratee ? FT('manquée','missed') : FT('à venir','coming');
-    const dedans=faite ? coche : now ? '<s style="width:'+Math.round(Math.min(1,m/but)*100)+'%"></s>' : ratee ? '<span>–</span>' : '';
+    const dedans=faite ? coche : now ? feedAnneau(Math.min(1,m/but)) : ratee ? '<span>–</span>' : '';
     const jours=L[(a+3)%7]+'–'+L[(b+3)%7];
     const mot=k<o.k ? FT('Précédente','Previous') : now ? FT('En cours','Current') : k===o.k+1 ? FT('Suivante','Next') : FT('Ensuite','Later');
     return '<div class="fpn-bl'+(faite?' ok':'')+(now?' now':'')+'" role="img" aria-label="'+mot+', '+jours+' : '+dit+'"><div class="c">'+dedans+'</div><div class="j"><b>'+mot+'</b><span>'+jours+'</span></div></div>';
   }).join('');
   const f=feedFlamme();
-  return '<div class="fpn-fen">'+h+'</div><div class="fpn-note">'+FT('Une case = 2 jours','One box = 2 days')+'</div>'
-    +'<div class="fpn-fl">'+(f.record
+  return '<div class="fpn-fen">'+h+'</div>'
+    +'<div class="fpn-fl'+(f.record?'':' vide')+'">'+(f.record
       ? '<span class="ffl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,30)+'</span><b>'+f.n+'</b><span>'+FT('d’affilée','in a row')+'</span>'
-      : '<span class="ffl off">'+feedFlammeIco(false,24)+'</span><span>'+FT('Ta flamme s’allume à ta première fenêtre faite','Your flame lights up with your first window')+'</span>')+'</div>';
+      : '<span class="ffl off">'+feedFlammeIco(false,20)+'</span><span>'+FT('Ta flamme attend ta première fenêtre','Your flame is waiting for your first window')+'</span>')+'</div>';
 }
 function feedPanelRender(){
   const el=document.getElementById('feedPanelBody'); if(!el) return;
@@ -30639,6 +30645,11 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #feedPanel .fpn-bl .j b{display:block;font:800 12.5px Inter,sans-serif}
 #feedPanel .fpn-bl .j span{display:block;margin-top:2px;font:500 11.5px Inter,sans-serif;color:#8E8DA0}
 #feedPanel .fpn-note{text-align:center;font-size:12px;color:#8E8DA0;margin:10px 0 0}
+#feedPanel .fpn-bl .c .rg{display:block}
+#feedPanel .fpn-bl:not(.now):not(.ok) .j b{font-weight:600;color:#A8A7B8}
+#feedPanel .fpn-fl{margin:22px 0 14px}
+#feedPanel .fpn-fl.vide{font-size:13.5px;font-weight:600;color:#8E8DA0}
+#feedPanel .fpn-voir{border-top:1px solid rgba(237,239,242,.1);border-radius:0;height:48px}
 #roleSwitcherProfil.fam-demo>div:nth-child(2){border-style:dashed}
 .pv-cc{padding:4px 0 2px;text-align:left}
 .pv-cc p{font-size:13.5px;line-height:1.45;color:var(--gray);margin:0 0 6px}
