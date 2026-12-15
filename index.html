@@ -8627,14 +8627,14 @@ function renderRefAccueil(){
   // l'Accueil et ceux de Membres divergent, et le clic renvoie vers un filtre qui ne matche pas.
   // Dénominateur = membres réels (hors invitations en attente), cohérent avec getPatientTags qui
   // exclut déjà 'attente' de tout calcul d'alerte/à checker.
-  const actifsCount=PATIENTS.filter(p=>getPatientStatut(p)==='actif').length;
-  const totalMembers=PATIENTS.filter(p=>p.statut!=='attente').length;
+  const actifsCount=PATIENTS.filter(p=>refPartage(p)).filter(p=>getPatientStatut(p)==='actif').length;
+  const totalMembers=PATIENTS.filter(p=>refPartage(p)).filter(p=>p.statut!=='attente').length;
   // Delta du nombre de membres actifs vs les 7 jours glissants précédents — recalculé depuis
   // l'historique réel de chaque membre (pas depuis joursInactif, qui n'a pas de valeur passée) —
   // fiable car generateFakePatientData ne génère plus aucune séance dans la fenêtre d'inactivité
   // affichée (cf fix plus haut).
   const nowTs=Date.now();
-  const activePrevCount=PATIENTS.filter(p=>p.statut!=='attente' && getPatientHistory(p).some(h=>h.date>=nowTs-14*HIST_DAY && h.date<nowTs-7*HIST_DAY)).length;
+  const activePrevCount=PATIENTS.filter(p=>refPartage(p)).filter(p=>p.statut!=='attente' && getPatientHistory(p).some(h=>h.date>=nowTs-14*HIST_DAY && h.date<nowTs-7*HIST_DAY)).length;
   const membersDelta=actifsCount-activePrevCount;
   const statsEl=document.getElementById('refAttentionStats');
   // Refonte 2 (cf discussion) : le hero devient le volume réel d'entraînement de l'équipe (min/membre/
@@ -8645,7 +8645,7 @@ function renderRefAccueil(){
   const weekAnchor=getStatsAnchorDate('semaine', 0);
   const {from:wFrom, to:wTo}=getCalendarBounds('semaine', weekAnchor);
   const {from:wPrevFrom, to:wPrevTo}=getPreviousCalendarBounds('semaine', weekAnchor);
-  const activeP=PATIENTS.filter(p=>p.statut!=='attente');
+  const activeP=PATIENTS.filter(p=>refPartage(p)).filter(p=>p.statut!=='attente');
   const weekSessions=statsSessionsInWindow(activeP, wFrom, wTo);
   const weekSessionsPrev=statsSessionsInWindow(activeP, wPrevFrom, wPrevTo);
   const weekMinutes=weekSessions.reduce((s,h)=>s+(h.duree||0),0);
@@ -9292,14 +9292,14 @@ function renderDirGlobalStats(){
   // (accepter une invitation, suspendre un référent). Même source que renderRefAccueil (getPatientStatut,
   // statsObservancePct, statsSessionsInWindow) pour rester cohérent avec les autres écrans qui lisent
   // le même centre (audit directeur, 17 sept. 2026).
-  const activeMembersCount=PATIENTS.filter(p=>getPatientStatut(p)==='actif').length;
-  const registeredCount=PATIENTS.filter(p=>p.statut!=='attente').length;
+  const activeMembersCount=PATIENTS.filter(p=>refPartage(p)).filter(p=>getPatientStatut(p)==='actif').length;
+  const registeredCount=PATIENTS.filter(p=>refPartage(p)).filter(p=>p.statut!=='attente').length;
   const weekAnchor=getStatsAnchorDate('semaine', 0);
   const {from:wFrom, to:wTo}=getCalendarBounds('semaine', weekAnchor);
   const {from:wPrevFrom, to:wPrevTo}=getPreviousCalendarBounds('semaine', weekAnchor);
-  const activeP=PATIENTS.filter(p=>p.statut!=='attente');
-  const obsNow=statsObservancePct(PATIENTS, wFrom, wTo);
-  const obsPrev=statsObservancePct(PATIENTS, wPrevFrom, wPrevTo);
+  const activeP=PATIENTS.filter(p=>refPartage(p)).filter(p=>p.statut!=='attente');
+  const obsNow=statsObservancePct(PATIENTS.filter(p=>refPartage(p)), wFrom, wTo);
+  const obsPrev=statsObservancePct(PATIENTS.filter(p=>refPartage(p)), wPrevFrom, wPrevTo);
   const sessionsThisWeek=statsSessionsInWindow(activeP, wFrom, wTo).length;
   const setV=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   setV('dirActiveMembersV', activeMembersCount);
@@ -22557,9 +22557,9 @@ function centreReportHtml(periodType){
   const avgSessions=avg(coaches.map(c=>c.sessionsPerWeek));
   const anchor=new Date();
   const {from,to}=getCalendarBounds('semaine', anchor);
-  const obsPct=statsObservancePct(PATIENTS, from, to);
+  const obsPct=statsObservancePct(PATIENTS.filter(p=>refPartage(p)), from, to);
   const sessions=statsSessionsInWindow(PATIENTS, from, to);
-  const activeP=PATIENTS.filter(p=>p.statut!=='attente');
+  const activeP=PATIENTS.filter(p=>refPartage(p)).filter(p=>p.statut!=='attente');
   const avgMinPerMember=activeP.length ? Math.round(sessions.reduce((s,h)=>s+(h.duree||0),0)/activeP.length) : 0;
   const conv=centreInviteConversion();
   const alertsCount=computeReferentAttention().alertes.length;
