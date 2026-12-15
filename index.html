@@ -28554,9 +28554,9 @@ function feedSetupOpen(ex, prev){
   clearInterval(feedSetupT); window._feedPendingEx=ex;
   const gap=Date.now()-feedLastLive.ts, same=gap<15*60e3 && (feedSameSetup(prev,ex) || (prev&&prev.id===ex.id));
   // Bande à poser : on ouvre sur « Installation » ; sinon sur « Le geste ».
-  // La toute première fiche s'ouvre aussi sur « Installation » : elle remplace le tutoriel d'inscription.
+  // La toute première fiche s'ouvre sur « Le geste » (décision du 15 déc.) ; l'onglet « Installation » reste à un toucher.
   const premiere=feedPrefs.instVu===false; if(premiere){ feedPrefs.instVu=true; feedSave(); }
-  feedSetupState={ex, same, vid:(premiere || (!same && ex.equipement==='Barre avec élastique')) ? 'inst' : 'geste'};
+  feedSetupState={ex, same, vid:(!premiere && !same && ex.equipement==='Barre avec élastique') ? 'inst' : 'geste'};
   document.getElementById('fsTitle').textContent=ex.nom;
   feedSetupVideo(); feedSetupTxt(); feedSetupDur(); feedVoiceRender();
   const sc=document.getElementById('fsScroll'); if(sc) sc.scrollTop=0;
@@ -29320,7 +29320,7 @@ window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} feedC
    centre (centreMode) garde ses écrans. Questions : objectif, positions, habitude, zone, temps par
    semaine, la barre (découverte seulement) ; puis « À propos de toi » (âge, poids, sexe — PAS la
    taille), et le feed. Inscription raccourcie (10 déc. 2026) : plus d'intro, de récapitulatif,
-   d'arguments ni de tutoriel (la fiche s'ouvre sur « Installation ») ; la santé, les rappels et le
+   d'arguments ni de tutoriel (la première fiche s'ouvre sur « Le geste ») ; la santé, les rappels et le
    compte viennent après le premier exercice.
    Et ce que chaque réponse change dans le feed :
      objectif  → dosage cardio / renfo (oriente, ne bloque pas)
@@ -29705,7 +29705,7 @@ goAfterSummary=function(){
     userProfileData.positions=null; userProfileData.habitude=null; userProfileData.reprise=false;
     const bar=userParcours!=='B' || profile.barre!==false;
     userProfileData.equipement={bar, elastique:bar}; feedPrefs.equip={bar, elastique:bar};
-    feedPrefs.instVu=false;   // la première fiche s'ouvre sur « Installation »
+    feedPrefs.instVu=false;   // la première fiche s'ouvre sur « Le geste »
     feedPrefs.aFaire={sante:true, compte:userParcours==='B' && !userFirstName, tard:null};
     feedPlaylist=null; feedSave();
   }
@@ -29745,7 +29745,7 @@ function onbCompteDecor(){
   const dit=(sel,t)=>{ const e=scr.querySelector(sel); if(e){ e.setAttribute('data-notranslate',''); e.textContent=t; } };
   dit('.eyebrow', nom ? feedNom(nom)+(pct!=null ? ' · '+pct+FT(' % au-dessus du seuil','% above threshold') : '') : FT('Essai gratuit','Free trial'));
   dit('h2', oblige ? FT('Garde tes résultats','Keep your results') : FT('Garde ton premier résultat','Keep your first result'));
-  dit('p.sub', FT('Crée ton compte. 7 jours gratuits, sans engagement.','Create your account. 7 days free, no commitment.'));
+  dit('p.sub', FT('Crée ton compte. 7 jours gratuits, sans carte. Ensuite, c’est toi qui décides.','Create your account. 7 days free, no card. After that, you decide.'));
   scr.querySelector('.btn-back').style.visibility=oblige?'hidden':'';
   let t=document.getElementById('onbTard');
   if(!t){ t=document.createElement('button'); t.id='onbTard'; t.className='btn-ghost'; t.setAttribute('data-notranslate',''); t.style.cssText='display:block;width:100%;color:var(--gray2);font-weight:600;font-size:14px;margin-top:6px;'; t.onclick=onbCompteTard; document.getElementById('signupCta').after(t); }
