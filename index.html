@@ -30616,6 +30616,18 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #fjourSheet .fa b{display:block;font-size:14.5px;font-weight:700}
 #fjourSheet .fa span.s{display:block;font-size:12px;color:var(--gray)}
 #fjourSheet .fa i{margin-left:auto;font-style:normal;color:var(--gray);font-size:18px}
+#fjourSheet .frs{font-size:14px;color:var(--gray);margin:2px 0 14px}
+#fjourSheet .fbd{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+#fjourSheet .fbd>div{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--gray)}
+#fjourSheet .fbd .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#fjourSheet .fbd b{font-size:17px;font-weight:800;color:var(--white)}
+#fjourSheet .fbd .zero{opacity:.45}
+#fjourSheet .fbd .auj .ic{background:rgba(var(--orange-rgb),.2);color:var(--orange);box-shadow:0 0 0 1.5px var(--orange)}
+#fjourSheet .fbd .auj b{color:var(--orange)}
+#fjourSheet .fbl{text-align:center;font-size:12px;color:var(--gray);margin:6px 0 4px}
+#fjourSheet .fsr{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+#fjourSheet .fsr button{background:none;border:0;padding:6px 0;font:600 13.5px var(--font-body);color:var(--gray);cursor:pointer}
+#fjourSheet .fsr button.u{text-decoration:underline}
 #fjourSheet .fo{display:block;width:100%;border:0;border-top:1px solid var(--border);background:none;padding:12px 0 0;font:600 13px var(--font-body);color:var(--gray);text-decoration:underline;cursor:pointer;text-align:center}
 #feed .fjour{position:absolute;top:100%;left:16px;margin-top:10px;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(13,14,17,.72);border:1px solid rgba(var(--orange-rgb),.7);color:#fff;font:600 13px var(--font-body);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:calc(100% - 32px);text-align:left}
 #feed .fjour::after{content:"";position:absolute;inset:-4px}
@@ -30962,10 +30974,10 @@ function famJourOuvre(){
   let el=document.getElementById('fjourSheet');
   if(!el){ el=document.createElement('div'); el.id='fjourSheet'; el.setAttribute('data-notranslate',''); el.onclick=e=>{ if(e.target===el) famJourFerme(); }; document.getElementById('app').appendChild(el); }
   const pastilles=(n,t)=>{ let h=''; for(let i=0;i<t;i++) h+='<i class="'+(i<n?'on':'')+'"></i>'; return h; };
-  const mon=FAMS.filter(x=>(x.k==='Renforcement' && prio[x.k]>1) || v.sem[x.k]>0 || famHaut(prio[x.k]));
-  const cette=mon.length ? '<div class="fc">'+mon.map(x=>{ const t=x.k==='Renforcement' ? Math.round(famCible(x.k,prio[x.k])) : 0, n=v.sem[x.k]||0;
-      return '<div><span>'+famNom(x.k)+'</span>'+(t ? '<span class="fd" aria-label="'+n+FT(' sur ',' of ')+t+'">'+pastilles(Math.min(n,t),t)+(n>t?'<b>+'+(n-t)+'</b>':'')+'</span>' : '<b>'+n+'</b>')+'</div>'; }).join('')+'</div>'
-    : '<b>'+FT('rien encore','nothing yet')+'</b>';
+  const cette='<div class="fbd" role="group" aria-label="'+FT('Jours d’entraînement cette semaine','Training days this week')+'">'
+    +FAMS.map(x=>{ const n=v.sem[x.k]||0, auj=x.k===f;
+      return '<div class="'+(auj?'auj':n?'':'zero')+'" aria-label="'+famNom(x.k)+' : '+n+FT(n>1?' jours':' jour',n>1?' days':' day')+'"><span class="ic">'+famIc(x.k,20)+'</span><b>'+n+'</b></div>'; }).join('')
+    +'</div><div class="fbl">'+FT('Jours d’entraînement cette semaine','Training days this week')+'</div>';
   const hauts=FAMS.filter(x=>famHaut(prio[x.k])), tops=(hauts.length&&hauts.length<FAMS.length) ? hauts.map(x=>famNom(x.k)).join(', ') : FT('équilibrée','balanced');
   const ligne=(a,b)=>'<div class="fr"><span>'+a+'</span><b>'+b+'</b></div>';
   const alt=(f===v.fam ? v.alt : v.fam);
@@ -30976,7 +30988,7 @@ function famJourOuvre(){
     el.innerHTML='<div class="fp" role="dialog" aria-modal="true"><i class="gp"></i><div class="fb">'
       +'<div class="fe">'+FT('Aujourd’hui','Today')+'</div><div class="fdone">'+ck+'<b>'+famNom(fait)+'</b></div>'
       +(suite ? '<div class="fe" style="margin-top:14px">'+FT('Ensuite','Next')+'</div><div class="fn"><div class="ic">'+famIc(f,22)+'</div><b>'+famNom(f)+'</b></div>'+ligne(FT('Pourquoi','Why'),raison) : '')
-      +'<div class="fr fcw"><span>'+FT('Cette semaine','This week')+'</span>'+cette+'</div>'
+      +cette
       +'<button class="ff" onclick="famJourLance(\''+f+'\')">'+(suite ? FT('Je lance ','I start ')+famNom(f) : FT('Je continue en ','I carry on with ')+famNom(f))+'</button>'
       +(suite ? '<button class="fs2" onclick="famJourLance(\''+fait+'\')">'+FT('Je reste en ','I stay with ')+famNom(fait)+'</button>'
               : (v.fam!==f ? '<button class="fs2" onclick="famJourLance(\''+v.fam+'\')">'+FT('Plutôt ','Rather ')+famNom(v.fam)+'</button>' : ''))
@@ -30985,11 +30997,10 @@ function famJourOuvre(){
   }
   el.innerHTML='<div class="fp" role="dialog" aria-modal="true"><i class="gp"></i><div class="fb">'
     +'<div class="fe">'+FT('Aujourd’hui','Today')+'</div><div class="fn"><div class="ic">'+famIc(f,22)+'</div><b>'+famNom(f)+(v.leger&&f===v.fam?' · '+FT('léger','light'):'')+'</b></div>'
-    +(v.hier ? ligne(FT('Hier','Yesterday'), famNom(v.hier)+', '+(famDur(v.hier)?FT('intense','hard'):FT('doux','gentle'))) : '')
-    +'<div class="fr fcw"><span>'+FT('Cette semaine','This week')+'</span>'+cette+'</div>'+ligne(FT('Tes priorités','Your priorities'), tops)
+    +'<div class="frs">'+(v.hier ? FT('Hier, ','Yesterday, ')+famNom(v.hier)+(famDur(v.hier)?FT(' intense',' hard'):'')+(v.hier!==f ? FT(' : on change.',': time to change.') : '.') : FT('Pour équilibrer ta semaine.','To balance your week.'))+'</div>'
+    +cette+((hauts.length&&hauts.length<FAMS.length) ? ligne(FT('Tes priorités','Your priorities'), tops) : '')
     +'<button class="ff" onclick="famJourLance(\''+f+'\')">'+FT('Je lance ','I start ')+famNom(f)+'</button>'
-    +(alt ? '<button class="fa" style="margin-top:10px" onclick="famJourLance(\''+alt+'\')"><div class="ic">'+famIc(alt,18)+'</div><div><b>'+famNom(alt)+'</b><span class="s">'+FT(famDur(alt)?'Plus soutenu':'Léger, ça réveille sans fatiguer', famDur(alt)?'More demanding':'Light, it wakes you up without tiring you')+'</span></div><i>›</i></button>' : '')
-    +'<button class="fo" onclick="famJourAutre()">'+FT('Autre chose','Something else')+'</button></div></div>';
+    +'<div class="fsr">'+(alt ? '<button onclick="famJourLance(\''+alt+'\')" title="'+FT(famDur(alt)?'Plus soutenu':'Léger, ça réveille sans fatiguer', famDur(alt)?'More demanding':'Light, it wakes you up without tiring you')+'">'+FT('Plutôt ','Rather ')+famNom(alt)+FT(famDur(alt)?', soutenu':', léger',famDur(alt)?', harder':', light')+' ›</button>' : '<span></span>')+'<button class="u" onclick="famJourAutre()">'+FT('Autre chose','Something else')+'</button></div></div></div>';
 }
 function famJourAutre(){
   const el=document.getElementById('fjourSheet'); if(!el) return;
