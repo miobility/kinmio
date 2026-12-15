@@ -2163,6 +2163,45 @@ button.pv-hsem{cursor:pointer}
   body:has(#feedBilan.active){display:block;background:var(--bg)}
   body:has(#feedBilan.active) #app{width:100vw;height:100vh;max-height:100vh;margin:0;border-radius:0;box-shadow:none}
 }
+/* ---------- Écrans par famille (15 déc. 2026) ---------- */
+#feedLive .fg .band{stroke:var(--brand-fixed);stroke-opacity:.28;stroke-linecap:butt}
+#feedLive .fg .cr{fill:#A8A7B8;text-anchor:middle;font-size:26px;font-weight:600;font-family:Inter,system-ui,sans-serif}
+#feedLive .fl-center.renfo{top:0;bottom:0;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#feedLive .rn{display:flex;align-items:baseline;gap:14px}
+#feedLive .rn b{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:170px;line-height:1;letter-spacing:-6px;font-variant-numeric:tabular-nums;color:var(--brand-fixed)}
+#feedLive .rn span{font-size:56px;font-weight:700;color:#7FA9A4}
+#feedLive .rn-t{display:grid;grid-template-columns:repeat(20,13px);gap:5px;justify-content:center}
+#feedLive .rn-t i{height:8px;border-radius:4px;background:#23272C}
+#feedLive .rn-t i.on{background:var(--brand-fixed)}
+#feedLive .rn-c{font-size:22px;font-weight:600;color:#A8A7B8}
+/* Coordination : le jeu prend toute la largeur */
+#feedLive .fl-stage.game .fl-video{display:none}
+#feedLive .fl-stage.game .fl-main{left:0}
+#feedLive .fl-stage.game .fl-main .fl-kcal{left:34px}
+#feedLive .fl-stage.game .fl-title{right:112px;top:41px}
+#feedLive .fl-stage.game .fl-hide{display:none}
+#feedLive .fl-center.game{top:78px;bottom:70px;height:auto;pointer-events:none}
+#feedLive .gm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#feedLive .gm-arr{width:150px;height:150px;border-radius:24px}
+#feedLive .gm-arr svg{width:100%;height:100%;display:block}
+#feedLive .gm-arr.ok{background:rgba(61,220,151,.14)}
+#feedLive .gm-arr.ko{background:rgba(255,107,107,.14)}
+#feedLive .gm-num{position:absolute;top:2px;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:58px;line-height:1;color:#F0B35A;min-height:58px}
+#feedLive .gm-refl .gm-arr{margin-top:46px}
+#feedLive .gm-seq{display:flex;gap:18px;justify-content:center;align-items:center;height:150px}
+#feedLive .gm-seq span{width:92px;height:92px;display:block}
+#feedLive .gm-go{display:flex;align-items:center;justify-content:center;height:150px;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:56px;color:var(--brand-fixed)}
+#feedLive .gm-rule{font-size:19px;font-weight:600;color:#A8A7B8;text-align:center;max-width:560px;line-height:1.25}
+#feedLive .gm-ct{font-size:22px;font-weight:700;color:#EDEFF2}
+#feedLive .gm-big{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:76px;line-height:1;letter-spacing:-3px;font-variant-numeric:tabular-nums;color:var(--brand-fixed)}
+#feedLive .eq{position:relative;width:420px;height:112px;margin:6px 0 22px}
+#feedLive .eq-pl{position:absolute;left:60px;top:70px;width:300px;height:14px;border-radius:7px;background:#4A525C;transform-origin:50% 50%;transition:transform .2s linear}
+#feedLive .eq-ball{position:absolute;top:-34px;left:50%;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--brand-fixed);transition:left .2s linear,top .2s linear}
+#feedLive .eq-pv{position:absolute;left:50%;top:88px;margin-left:-22px;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:26px solid #39414A}
+#feedLive .pr{position:relative;width:420px;height:170px}
+#feedLive .pr-t{position:absolute;left:60px;right:60px;top:85px;border-top:4px dashed #3A414A}
+#feedLive .pr-l{position:absolute;left:50%;top:50%;width:300px;height:16px;border-radius:8px;background:var(--brand-fixed);transform:translate(-50%,-50%);transition:transform .2s linear}
+#feedLive .pr-l.nt{transition:none}
 </style>
 
 </head>
@@ -27088,7 +27127,7 @@ function feedProgHomeHtml(){
     rowsEx=Object.keys(by).map(id=>({id,ex:feedExById(id),sc:by[id]})).filter(r=>r.ex && !feedMob(r.ex)).sort((a,b)=>b.sc.length-a.sc.length).slice(0,4).map(r=>{ const f=r.sc[0], l=r.sc[r.sc.length-1], strength=r.ex.mode!=='INTENSITE';
       return {ex:r.ex, sub: strength && !feedLibre(r.ex) && r.sc.length>=2 && f>0 && l>f ? '+'+Math.round((l-f)/f*100)+' % '+FT('de répétitions sur 4 semaines','more reps over 4 weeks') : FT('Fait '+r.sc.length+' fois','Done '+r.sc.length+' times')}; });
   }
-  rowsEx.forEach(r=>{ const L=feedPerfLog(r.ex.id), p=L[L.length-1]; if(p) r.sub=feedCranTxt(r.ex,p.lv,1)+' · '+p.pct+' % '+FT('au-dessus du seuil','above the threshold'); });
+  rowsEx.forEach(r=>{ const L=feedPerfLog(r.ex.id), p=L[L.length-1]; if(p) r.sub=feedCranTxt(r.ex,p.lv,1)+' · '+p.pct+' '+feedPctTxt(r.ex); });
   if(rowsEx.length){
     h+=card('<div style="font-family:var(--font-head);font-weight:800;font-size:16px;letter-spacing:-.2px;margin-bottom:10px;color:var(--white)">'+FT('Mes exercices','My exercises')+'</div>'
       +rowsEx.map(r=>'<button onclick="feedProgExoOpen(\''+r.ex.id+'\')" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px 0;background:none;border:0;border-top:1px solid var(--border);text-align:left;cursor:pointer;color:var(--white);">'+feedExThumb(r.ex,'','width:48px;height:48px;border-radius:12px;flex:none;background-size:cover;background-position:center;')+'<span style="flex:1;min-width:0;"><span style="display:block;font-size:15px;font-weight:700;">'+r.ex.nom+'</span><span style="display:block;font-size:12.5px;color:var(--gray2);margin-top:2px;">'+r.sub+'</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gray)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 5.4 16 12l-6.6 6.6"/></svg></button>').join(''),'padding-bottom:4px');
@@ -27881,7 +27920,7 @@ function feedProgExoRender(){
   const lg=feedExoLog(ex.id), pr=feedProfil(), W=feedPxWeeks;
   document.getElementById('fpeTitle').textContent=FT('Progrès','Progress');
   const R=feedPerfLog(ex.id), rec=R.length>1 ? R.reduce((m,x)=>feedPerfBetter(x,m)?x:m) : null;
-  let h=feedExThumb(ex,'fp-hero')+'<div class="fp-h">'+feedNom(ex.nom)+'</div><div class="bl-sub">'+(rec ? '<b class="fp-rec">'+FT('Record du ','Record on ')+feedDateCourte(rec.ts)+'</b> · '+FT('cran ','notch ')+rec.lv+' · '+rec.pct+' % '+FT('au-dessus du seuil','above threshold') : feedMob(ex)?FT('Pas de score en mobilité','No score for mobility'):feedLibre(ex)?FT('Sans barre, pas de score','No bar, no score'):FT('Ta meilleure série, séance après séance','Your best set, session after session'))+'</div>'
+  let h=feedExThumb(ex,'fp-hero')+'<div class="fp-h">'+feedNom(ex.nom)+'</div><div class="bl-sub">'+(rec ? '<b class="fp-rec">'+FT('Record du ','Record on ')+feedDateCourte(rec.ts)+'</b> · '+FT('cran ','notch ')+rec.lv+' · '+rec.pct+' '+feedPctTxt(ex) : feedMob(ex)?FT('Pas de score en mobilité','No score for mobility'):feedLibre(ex)?FT('Sans barre, pas de score','No bar, no score'):FT('Ta meilleure série, séance après séance','Your best set, session after session'))+'</div>'
     +'<div class="fp-gap"></div>';
   if(R.length){
     h+=feedPerfChart(R.slice(-8))+'<div class="bl-hist">'+R.slice(-5).reverse().map(x=>'<div><span>'+feedDateCourte(x.ts)+'</span><div>'+FT('Cran ','Notch ')+x.lv+'<small>'+(x.sec?x.len+' s':x.len+FT(' rép.',' reps'))+'</small></div><b>'+x.pct+' %</b></div>').join('')+'</div>';
@@ -28050,7 +28089,8 @@ function feedFmt(ex){ return feedFiche(ex)[0]; }
 const FEED_REPS=[20,30,40];
 function feedRepsBase(ex){ const p=getParamsExercice(ex), b=feedFiche(ex)[1] || p.reps || 12; return b<=24 ? 20 : b<=35 ? 30 : 40; }
 function feedRepsChoix(ex){ return FEED_REPS; }
-function feedRepsGoal(ex){ const s=(feedPrefs.reps||{})[ex.id]; return s ? Math.max(20,s) : feedRepsBase(ex); }
+function feedRepsGoal(ex){ if(ex.jeu && ex.jeu!=='equi') return ex.jeu.indexOf('refl')===0 ? 12 : 6;   // jeux : moins de tentatives que de répétitions
+  const s=(feedPrefs.reps||{})[ex.id]; return s ? Math.max(20,s) : feedRepsBase(ex); }
 function feedGoLabel(ex){ return feedFmt(ex)==='s' ? feedSec(ex)+' s' : feedRepsGoal(ex)+' '+FT('répétitions','reps'); }
 /* Un nom stocké en anglais (« Hip hinge ») n'est traduit à l'écran que s'il est seul dans son texte. */
 function feedNom(n){ return currentLang==='fr' && typeof EN_FR!=='undefined' && EN_FR[n] ? EN_FR[n] : n; }
@@ -28880,7 +28920,7 @@ function feedVoiceRender(){
 }
 function feedToggleVoice(){ feedPrefs.voiceOff=!feedPrefs.voiceOff; feedSave(); try{ if(feedPrefs.voiceOff&&window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} feedVoiceRender(); }
 /* Un glissement vers la gauche sur la vidéo la masque ; le choix est retenu. */
-function feedVidSet(off){ if(off && feedLive && feedLive.sans) return; feedPrefs.vidOff=!!off; feedSave(); const st=document.getElementById('flStage'); st.classList.toggle('novid', !!off && !st.classList.contains('cam')); }
+function feedVidSet(off){ if(off && feedLive && (feedLive.sans||feedLive.mob)) return; feedPrefs.vidOff=!!off; feedSave(); const st=document.getElementById('flStage'); st.classList.toggle('novid', !!off && !st.classList.contains('cam')); }
 (function(){
   const bg=document.getElementById('flBg'), tab=document.getElementById('flTab'); let p=null;
   // distance parcourue vers la droite DE LA SCÈNE, quelle que soit sa rotation
@@ -28892,10 +28932,11 @@ function feedVidSet(off){ if(off && feedLive && feedLive.sans) return; feedPrefs
   const hide=document.getElementById('flHide'); if(hide) hide.addEventListener('click',()=>feedVidSet(true));
 })();
 /* Shadow boxing : la caméra frontale à la place de la vidéo. Rien n'est enregistré ni envoyé ; coupée à la fin de la série. */
-const FEED_CAM={'EX-S01':1};
+/* 15 déc. 2026 : tout le cardio passe par la caméra (la barre est posée, le téléphone voit les mouvements) : on se voit, et la jauge mesure. */
+function feedCam(ex){ return !!ex && feedFamille(ex)==='Cardio'; }
 /* Sans barre, rien ne mesure (10 déc. 2026) : ni jauge, ni seuil, ni score, ni record, ni réglage du cran ; tout le
    temps compte. Sauf le shadow boxing, que le téléphone reconnaît. La mobilité n'avait déjà pas de jauge. */
-function feedLibre(ex){ return !!ex && ex.equipement==='Aucun' && !FEED_CAM[ex.id] && !feedMob(ex); }
+function feedLibre(ex){ return !!ex && ex.equipement==='Aucun' && !feedCam(ex) && !feedMob(ex); }
 let feedCamStream=null, feedCamAsk=0;
 function feedCamStop(){
   feedCamAsk++;
@@ -28935,22 +28976,24 @@ function feedLiveBegin(){
   const ex=window._feedPendingEx; if(!ex){ go('home'); return; }
   const sec=feedFmt(ex)==='s', level=feedLevel(ex), band=feedBand(feedLvN(ex,level)), run=feedRunEnsure();
   const idle=(Date.now()-feedLastLive.ts)/1000;
-  feedLive={ ex, sec, dur0:feedSec(ex), cardio:ex.type==='Cardio', mob:feedMob(ex), libre:feedLibre(ex), sans:feedMob(ex)||feedLibre(ex), goalReps:feedRepsGoal(ex), level, lo:band[0], hi:band[1], phase:'count', cntT:0, said:0, wall:0, effort:0, int:25, fat:Math.pow(.93,run.sets.length),
+  feedLive={ ex, sec, dur0:feedSec(ex), cardio:ex.type==='Cardio', mob:feedMob(ex), libre:feedLibre(ex), sans:feedLibre(ex), renfo:feedFamille(ex)==='Renforcement' && feedFmt(ex)!=='s', game:feedGameKind(ex), goalReps:feedRepsGoal(ex), level, lo:band[0], hi:band[1], phase:'count', cntT:0, said:0, wall:0, effort:0, int:25, fat:Math.pow(.93,run.sets.length),
     hr:Math.max(68,feedLastLive.hr-idle*.6), hrPeak:0, hz:[0,0,0,0,0], n:0, intSum:0, hrSum:0,
     reps:0, tries:0, repT:0, nextRep:1.1, repTs:[], intervals:[], descSum:0, ampSum:0, nDesc:0, lastDesc:0, lastAmp:0,
     below:false, paused:false, cue:'', cueT:-9, alertT:-99, last:performance.now(), rnd:Math.random(), rot:false,
     kcal0: feedDayKcal(0),
     dip: sec && Math.random()<.3 ? [14+Math.random()*8, 0] : null,
-    cam: !!FEED_CAM[ex.id], waitCam:false, cheer: run.sets.length%3, cheered:false };
+    cam: feedCam(ex), waitCam:false, cheer: run.sets.length%3, cheered:false };
   if(feedLive.dip) feedLive.dip[1]=feedLive.dip[0]+9;
+  if(feedLive.mob){ feedLive.lo=40; feedLive.hi=62; }   // mobilité : un couloir, deux seuils, cadence constante
+  if(feedLive.game){ feedLive.lo=0; feedLive.hi=100; feedGameInit(feedLive); }
   // Les compteurs de l'ancien moteur : ce qui alimente l'historique
   sessionGateSkipped=false; sessionExoFeedback={}; sessionExoReps={}; sessionStartTime=Date.now(); sessionTotalReps=0;
   sessionTypeDuration={Cardio:0,Renforcement:0}; sessionTypeReps={Cardio:0,Renforcement:0}; sessionCardioScore=0; sessionRenfoScore=0;
   sessionZoneDuration={}; sessionExoScores={}; sessionAnyRealMotion=false; sessionAnyManualTap=false; sessionAnySimulatedAuto=true;
   sessTotal=1; sessCurrent=1; rc=0; repTimestamps=[];
   const f0=feedLive, stage=document.getElementById('flStage');
-  document.getElementById('flBg').innerHTML=f0.cam?'':feedMediaHtml(ex,'fl-media');
-  stage.classList.toggle('cam',f0.cam); stage.classList.toggle('novid',!f0.cam && !f0.sans && !!feedPrefs.vidOff); stage.classList.toggle('mob',f0.sans);
+  document.getElementById('flBg').innerHTML=(f0.cam||f0.game)?'':feedMediaHtml(ex,'fl-media');
+  stage.classList.toggle('cam',f0.cam); stage.classList.toggle('game',!!f0.game); stage.classList.toggle('novid',!f0.cam && !f0.sans && !!feedPrefs.vidOff); stage.classList.toggle('mob',f0.sans);
   document.getElementById('flName').textContent=ex.nom;
   const total=feedNbSeries(ex), n=feedSetsDone(ex.id)+1;
   const serieTxt=FT('Série ','Set ')+n+(n>total?'':FT(' sur ',' of ')+total), sub=document.getElementById('flSub');
@@ -28973,18 +29016,18 @@ const FG={cx:278, cy:296, r:200};
 function fgPt(t,r){ const a=Math.PI*(1-t); return [+(FG.cx+r*Math.cos(a)).toFixed(1), +(FG.cy-r*Math.sin(a)).toFixed(1)]; }
 function fgArc(t0,t1){ if(t1-t0<.004) return ''; const a=fgPt(t0,FG.r), b=fgPt(t1,FG.r); return 'M'+a[0]+' '+a[1]+'A'+FG.r+' '+FG.r+' 0 0 1 '+b[0]+' '+b[1]; }
 /* ---------- Se comparer à soi-même (9 déc. 2026) : toujours à cran égal, jamais « moins bien ». ---------- */
-function feedGhost(f){ if(f.sans) return null; const L=feedExoLog(f.ex.id); for(let i=L.length-1;i>=0;i--) if(L[i].lv===f.level && L[i].int) return L[i].int; return null; }
+function feedGhost(f){ if(f.sans||f.mob||f.game) return null; const L=feedExoLog(f.ex.id); for(let i=L.length-1;i>=0;i--) if(L[i].lv===f.level && L[i].int) return L[i].int; return null; }
 function feedBestPct(f){ const v=feedPerfLog(f.ex.id).filter(x=>x.lv===f.level).map(x=>x.pct); return v.length ? Math.max(...v) : null; }
 /* Même score que le bilan (part faite au-dessus du seuil), calculé au fil de l'eau. Rien tant qu'il n'y a pas de meilleur à ce cran. */
 function feedScoreLive(f){
-  const best=f.sans ? null : feedBestPct(f); if(best==null) return '';
+  const best=(f.sans||f.mob) ? null : feedBestPct(f); if(best==null) return '';
   const assez = f.sec ? f.wall>=f.dur0/2 : f.tries>=Math.ceil(f.goalReps/2);   // pas avant la mi-série : sinon 5 sur 5 crie « 100 % »
   const cur = f.sec ? Math.round(Math.min(f.effort,f.dur0)/Math.max(1,f.wall)*100) : Math.round(f.reps/Math.max(1,f.tries)*100);
   const devant = assez && cur>=best;
-  const dit = (assez ? FT('Score en direct '+cur+' %. ','Live score '+cur+'%. ') : '')+FT('Ton meilleur à ce cran : '+best+' %.','Your best at this notch: '+best+'%.');
+  const dit = (assez ? FT('Score en direct '+cur+' %. ','Live score '+cur+'%. ') : '')+FT('Ton record à ce cran : '+best+' %.','Your record at this notch: '+best+'%.');
   return '<div class="fl-score'+(devant?' up':'')+'" role="img" aria-label="'+dit+'">'
     +(assez ? '<b>'+(devant?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>':'')+cur+'<small>%</small></b>' : '')
-    +'<span>'+FT('meilleur','best')+' '+best+' %</span></div>';
+    +'<span>'+FT('record','record')+' '+best+' %</span></div>';
 }
 function feedLiveSegs(ex,n,total,serieTxt){
   const el=document.getElementById('flSegs'); if(!el) return;
@@ -29042,11 +29085,12 @@ function feedGaugeRender(f){
   el('fg').setAttribute('aria-label',n+(f.sec?FT(' secondes, ',' seconds, '):FT(' répétitions sur '+f.goalReps+', ',' reps out of '+f.goalReps+', '))+(under?(f.sec?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('sous ton seuil : la répétition ne compte pas','below your threshold: the rep does not count')):FT('au-dessus de ton seuil','above your threshold')));
 }
 function feedLiveSetLevel(n){
-  const f=feedLive; if(!f) return; n=feedLvSnap(f.ex,n); if(n===f.level) return;
+  const f=feedLive; if(!f || f.mob || f.game) return; n=feedLvSnap(f.ex,n); if(n===f.level) return;
   f.level=n; const b=feedBand(feedLvN(f.ex,n)); f.lo=b[0]; f.hi=b[1]; feedSetLevel(f.ex.id,n); feedLight=0; feedLiveRender(); feedPauseRender();
 }
 function feedLiveSimInt(f,t){
-  if(f.mob) return 18+4*Math.sin(t/4);
+  if(f.game) return 45;
+  if(f.mob){ let m=51+6*Math.sin(t/3.3)+(Math.random()-.5)*3; if(f.dip && t>f.dip[0] && t<f.dip[1]) m = f.rnd<.5 ? f.hi+9 : f.lo-9; return m; }   // dans le couloir, sauf un faux pas
   const S=window.feedLiveSim||{}; if(S.force!=null) return S.force;
   const ramp=Math.min(1,t/6);
   let base=(f.lo+f.hi)/2 + 4*Math.sin(t/5) + (f.rnd*6-3) - (1-f.fat)*30;
@@ -29077,28 +29121,30 @@ function feedLiveStep(f,dt){
   const tgt=feedLiveSimInt(f,f.wall); f.int+=(tgt-f.int)*Math.min(1,dt*2.2);
   // Vibration au franchissement du seuil (pas à chaque répétition) : une impulsion courte en passant au-dessus, une longue en repassant dessous.
   // Marge de 2 points autour du seuil et une seconde au moins entre deux, pour ne pas bourdonner quand l'intensité hésite.
-  if(!f.sans && f.phase==='effort'){
+  if(!f.sans && !f.renfo && !f.game && f.phase==='effort'){
     if(f.side===undefined) f.side=-1;
-    const sd = f.int>=f.lo+2 ? 1 : f.int<f.lo-2 ? -1 : f.side;
+    const sd = f.mob ? ((f.int>=f.lo+2 && f.int<=f.hi-2) ? 1 : (f.int<f.lo-2 || f.int>f.hi+2) ? -1 : f.side) : f.int>=f.lo+2 ? 1 : f.int<f.lo-2 ? -1 : f.side;
     if(sd!==f.side && f.wall-(f.sideT===undefined?-9:f.sideT)>=1){ f.side=sd; f.sideT=f.wall; feedBuzz(sd>0 ? [35] : [200]); }
   }
-  if(!f.sans && f.phase==='effort' && !f.ghostHit){ const gh=feedGhost(f); if(gh!=null && gh>f.lo+4){ if(f.int<gh) f.ghostArme=true; else if(f.ghostArme){ f.ghostHit=true; if(f.wall-(f.sideT===undefined?-9:f.sideT)>1) feedBuzz([35]); } } }   // pas de double vibration avec le seuil
+  if(!f.sans && !f.mob && !f.game && f.phase==='effort' && !f.ghostHit){ const gh=feedGhost(f); if(gh!=null && gh>f.lo+4){ if(f.int<gh) f.ghostArme=true; else if(f.ghostArme){ f.ghostHit=true; if(f.wall-(f.sideT===undefined?-9:f.sideT)>1) feedBuzz([35]); } } }   // pas de double vibration avec le seuil
   const hrT=70+(feedHrMax()-70)*(f.int/100)*.97; f.hr+=(hrT-f.hr)*Math.min(1,dt/16);
-  const working = !f.sec || f.sans || f.int>=f.lo;
+  const working = f.game ? f.gHeld!==false : f.mob ? (f.int>=f.lo && f.int<=f.hi) : (!f.sec || f.sans || f.int>=f.lo);
   f.below = f.sec && !working;
   if(working) f.effort+=dt;
   f.n+=dt; f.intSum+=f.int*dt; f.hrSum+=f.hr*dt; f.hrPeak=Math.max(f.hrPeak,f.hr); f.hz[feedHrZone(f.hr)-1]+=dt;
   // répétitions / mouvements (simulés) : la cadence ralentit d'une série à l'autre
   f.repT+=dt;
-  if(!f.sans && f.repT>=f.nextRep){
+  if(f.game) feedGameStep(f,dt);
+  if(!f.sans && !f.mob && !f.game && f.repT>=f.nextRep){
     const per=((f.cardio?.95:2.5)/f.fat)*(.9+Math.random()*.2); f.repT=0; f.nextRep=per;
     f.tries++;
     if(f.int>=f.lo){ f.reps++; f.repTs.push(f.wall); f.intervals.push(per);
       if(!f.cardio){ f.lastDesc=feedClamp((1.0+Math.random()*.9)/f.fat*.9,.8,2.4); f.lastAmp=feedClamp(.8+Math.random()*.2-(1-f.fat)*.4,.6,1); f.descSum+=f.lastDesc; f.ampSum+=f.lastAmp; f.nDesc++; } }
   }
-  if(f.sec ? (f.effort>=f.dur0 || f.wall>=f.dur0*2) : (f.reps>=f.goalReps || f.wall>=Math.max(90,f.goalReps*3.5))) feedLiveFinish('done');
+  if(f.sec ? (f.effort>=f.dur0 || f.wall>=f.dur0*2) : (f.game ? (f.tries>=f.goalReps || f.wall>=Math.max(90,f.goalReps*4.5)) : (f.reps>=f.goalReps || f.wall>=Math.max(90,f.goalReps*3.5)))) feedLiveFinish('done');
 }
 const FEED_PLUS_VITE=()=>FT('Un peu plus vite','A little faster');
+const FEED_PLUS_LENT=()=>FT('Plus lentement','Slower');
 const FEED_PLUS_FORT=()=>FT('Un peu plus fort','A little harder');   // aux répétitions : sous le seuil, elle ne compte pas
 const FEED_ICO_LIVE={
   flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 .9-3.3 2-4.3 0 1.6.8 2.4 1.7 2.6C9.8 8.5 10.4 5.5 12 3Z"/></svg>',
@@ -29109,14 +29155,16 @@ const FEED_ICO_LIVE={
 /* Pendant l'effort, l'écran ne parle que pour corriger. Les conseils écrits sont sur l'écran de pause. */
 function feedLiveCue(f){
   let c='';
-  const relance=f.cue===FEED_PLUS_VITE()||f.cue===FEED_PLUS_FORT();
-  if(!f.sec && !f.sans && f.wall>=4 && f.int<f.lo) c=FEED_PLUS_FORT();
+  const relance=f.cue===FEED_PLUS_VITE()||f.cue===FEED_PLUS_FORT()||f.cue===FEED_PLUS_LENT();
+  if(f.game){ c=''; }
+  else if(f.mob){ if(f.wall>=4) c = f.int<f.lo ? FEED_PLUS_VITE() : f.int>f.hi ? FEED_PLUS_LENT() : ''; }
+  else if(!f.sec && !f.sans && f.wall>=4 && f.int<f.lo) c=FEED_PLUS_FORT();
   else if(f.wall>=8 && !f.sans){
     if(f.sec){ if(f.int<f.lo) c=FEED_PLUS_VITE(); }   // aucun plafond : plus fort n'est jamais corrigé
     else if(!f.cardio && f.lastDesc && f.lastDesc<1.15) c=FT('Descends plus lentement','Lower more slowly');
     else if(!f.cardio && f.lastAmp && f.lastAmp<.86) c=FT('Va jusqu’au bout du mouvement','Go all the way through');
   }
-  const perime=f.int>=f.lo && relance;
+  const perime=(f.mob ? (f.int>=f.lo && f.int<=f.hi) : f.int>=f.lo) && relance;
   if(c!==f.cue && (f.wall-f.cueT>3.5 || !f.cue || perime)){
     f.cue=c; f.cueT=f.wall;
     if(c && f.wall-f.alertT>7){ f.alertT=f.wall; if(f.wall-(f.sideT===undefined?-9:f.sideT)>3) feedBuzz([70,40,70]); feedSay(c); }   // pas de double vibration juste après un franchissement de seuil
@@ -29144,7 +29192,7 @@ function feedPauseRender(){
   el.innerHTML='<div class="fl-ph">'+FT('En pause','Paused')+'</div><div class="fl-cl pz-nom">'+f.ex.nom+(f.sec ? ' · '+Math.round(f.wall)+' / '+f.dur0+' s' : ' · '+f.reps+' / '+f.goalReps+FT(' rép.',' reps'))+'</div>'
     +'<div class="pz-tips">'+[feedFiche(f.ex)[2],feedFiche(f.ex)[3]].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div>'
     +'<div class="pz-main"><button class="fl-pb" onclick="feedLiveResume()">'+FT('Je reprends','I resume')+'</button><button class="fl-pg" onclick="feedLiveStopNow()">'+FT('J’arrête','I stop')+'</button></div>'
-    +(!f.sans?'<div class="pz-opts"><span class="chip">'+FT('Seuil','Threshold')+'<button onclick="feedLiveSetLevel(feedLvMove(feedLive.ex,feedLive.level,-1))" aria-label="'+FT('Moins','Less')+'">−</button><span class="d">'+dots+'</span><button onclick="feedLiveSetLevel(feedLvMove(feedLive.ex,feedLive.level,1))" aria-label="'+FT('Plus','More')+'">+</button></span></div>':'');
+    +((!f.sans && !f.mob && !f.game)?'<div class="pz-opts"><span class="chip">'+(f.renfo?FT('Cran','Notch'):FT('Seuil','Threshold'))+'<button onclick="feedLiveSetLevel(feedLvMove(feedLive.ex,feedLive.level,-1))" aria-label="'+FT('Moins','Less')+'">−</button><span class="d">'+dots+'</span><button onclick="feedLiveSetLevel(feedLvMove(feedLive.ex,feedLive.level,1))" aria-label="'+FT('Plus','More')+'">+</button></span></div>':'');
 }
 function feedLiveAskStop(){ const f=feedLive; if(!f) return; f.paused=true; document.getElementById('flCount').classList.remove('show'); feedPauseRender(); document.getElementById('flPause').classList.add('show'); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
 function feedLivePause(){ feedLiveAskStop(); }
@@ -29164,17 +29212,17 @@ function feedLiveFinish(why){
   const iv=f.intervals, mean=iv.length? iv.reduce((a,b)=>a+b,0)/iv.length : 1, sd=iv.length>1 ? Math.sqrt(iv.reduce((a,b)=>a+(b-mean)*(b-mean),0)/iv.length) : 0;
   const set={ timedEx:!!f.sec, mob:f.mob, libre:f.libre, stopped:why==='stop', ts:Date.now(), id:f.ex.id, nom:f.ex.nom, cardio:f.cardio, wall:w, effort:f.effort, reps:f.reps, intAvg:f.intSum/Math.max(.1,f.n), hrAvg:f.hrSum/Math.max(.1,f.n), hrPeak:f.hrPeak, hz:f.hz.map(x=>Math.round(x*10)/10),
     cad:f.reps/w*60, h1, h2, desc:f.nDesc? f.descSum/f.nDesc : 0, amp:f.nDesc? f.ampSum/f.nDesc : (.9+Math.random()*.1), reg:mean? sd/mean : 0, fcMax:feedHrMax(),
-    level:f.level, dur0:f.dur0, goal:f.goalReps, tries:f.tries };
+    level:f.level, dur0:f.dur0, goal:f.goalReps, tries:f.tries, game:f.game, renfo:f.renfo };
   const run=feedRunEnsure(); set.run=run.start; run.sets.push(set); feedPerfAdd(run.start,set); run.lastEnd=Date.now();
   feedLastLive={ts:Date.now(), hr:f.hr};
-  if(!f.sans){ const lg=feedExoLog(f.ex.id); lg.push({ts:set.ts, lv:set.level, sec:set.timedEx?Math.round(set.effort):0, reps:set.reps, cad:Math.round(set.cad), hr:Math.round(set.hrAvg), int:Math.round(set.intAvg), desc:+set.desc.toFixed(2), amp:+set.amp.toFixed(2), reg:+set.reg.toFixed(3)}); if(lg.length>60) lg.splice(0,lg.length-60); }
+  if(!f.sans && !f.mob){ const lg=feedExoLog(f.ex.id); lg.push({ts:set.ts, lv:set.level, sec:set.timedEx?Math.round(set.effort):0, reps:set.reps, cad:Math.round(set.cad), hr:Math.round(set.hrAvg), int:Math.round(set.intAvg), desc:+set.desc.toFixed(2), amp:+set.amp.toFixed(2), reg:+set.reg.toFixed(3)}); if(lg.length>60) lg.splice(0,lg.length-60); }
   if(feedPlaylist && why!=='stop'){ feedPlaylist.count=feedPlaylist.count||{}; feedPlaylist.count[f.ex.id]=(feedPlaylist.count[f.ex.id]||0)+1; }
   feedSave();
   rc = f.sec ? 0 : f.reps; exerciseStartTime=Date.now()-w*1000;
-  if(f.sec && !f.sans){ gaugeSecondsInZone=f.effort; gaugeSecondsTotal=w; }
+  if(f.sec && !f.sans && !f.mob){ gaugeSecondsInZone=f.effort; gaugeSecondsTotal=w; }
   // L'ancien moteur lit « currentProgram » : on y met l'exercice qu'on vient de faire, avec son cran (le cran 3 vaut le réglage d'origine).
   try{ const p0=Object.assign({},getParamsExercice(f.ex),{series:1}), k=(feedLvN(f.ex,f.level||3))/3;
-    if(!f.sans){ if(f.ex.type==='Cardio') p0.jauge=(p0.jauge!==undefined?p0.jauge:1)*k; else p0.resistance=(p0.resistance!==undefined?p0.resistance:1)*k; }
+    if(!f.sans && !f.mob){ if(f.ex.type==='Cardio') p0.jauge=(p0.jauge!==undefined?p0.jauge:1)*k; else p0.resistance=(p0.resistance!==undefined?p0.resistance:1)*k; }
     currentProgram={ titre:f.ex.nom, exercices:[{id:f.ex.id, nom:f.ex.nom, type:f.ex.type, mode:f.ex.mode, params:p0, zones:f.ex.zones, emoji:''}], duree:0, objectifLabel:f.ex.type, jours:currentProgram.jours, semaine:semaineActuelle, excluded:[], avecCoach:false };
   }catch(e){ console.error(e); }
   try{ resetFeedbackScreen(); }catch(e){ console.error(e); }   // l'ancien moteur banque la série
@@ -29250,7 +29298,7 @@ function feedRestRing(r){
 /* Ce qui vient d'être fait, dit au moment où l'on récupère : le titre, les répétitions ou le temps, la part à bon effort. */
 function feedRestResultat(r){
   const s=r.set, p=(!s.mob && !s.libre) ? feedScorePct([s]) : null, w=Math.round(s.wall);
-  const faits=[ s.timedEx ? w+' s' : (Math.round(s.reps)>0 ? Math.round(s.reps)+FT(' rép.',' reps') : ''), p!=null ? Math.round(p)+FT(' % au-dessus du seuil',' % above threshold') : '' ].filter(Boolean);
+  const faits=[ s.timedEx ? w+' s' : (Math.round(s.reps)>0 ? Math.round(s.reps)+FT(' rép.',' reps') : ''), p!=null ? Math.round(p)+(s.game||s.renfo ? FT(' % réussi',' % right') : FT(' % au-dessus du seuil',' % above threshold')) : '' ].filter(Boolean);
   return '<b>'+feedRestTitle(r)+'</b>'+(faits.length ? ' · '+faits.join(' · ') : '');
 }
 function feedRestRender(){
@@ -29412,6 +29460,141 @@ function feedAwayRefresh(){ const a=document.querySelector('.screen.active'); if
 (function(){ const o=window.feedAppend; window.feedAppend=function(){ const r=o.apply(this,arguments); if(feedRest && feedRest.where==='home') feedRestDecorate(); return r; }; })();
 (function(){ const g=window.go; window.go=function(id){ if(id!=='feedLive'){ feedCamStop(); feedSetupPlace(false); } const r=g.apply(this,arguments); if(id==='profil'){ feedVoiceRender(); feedProfCard(); } return r; }; })();
 window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} feedCamStop(); });
+/* ============================================================================================
+   LES ÉCRANS LIVE PAR FAMILLE (15 déc. 2026, d'après le récapitulatif de Nicolas du 12 déc.)
+   Cadre commun : calories, fréquence cardiaque, exercice et série, score en direct face à ton RECORD sur cet exercice.
+   - Renforcement : pas de jauge. Les répétitions (lentes, comptées seulement si elles sont assez dures), le cran dessous.
+   - Endurance : une jauge, un seuil ; le temps ne descend qu'au-dessus. Le cran dessous.
+   - Cardio : la barre est posée, la caméra voit les mouvements : on se voit, et la jauge (seuil haut) mesure.
+   - Mobilité : une jauge à DEUX seuils, un couloir : mouvement lent et ample, cadence constante.
+   - Coordination : trois jeux (réflexes, équilibre, précision). Dans le prototype les réponses sont simulées ;
+     le vrai mode lira l'inclinaison / la rotation de la barre.
+   ============================================================================================ */
+const GM_DIRS=['haut','bas','gauche','droite','rotg','rotd'];
+function feedPctTxt(ex){ return (ex && (ex.jeu || (feedFamille(ex)==='Renforcement' && feedFmt(ex)!=='s'))) ? FT('% réussi','% right') : FT('% au-dessus du seuil','% above the threshold'); }
+function feedGameKind(ex){ const j=ex && ex.jeu; return j ? j.split(':')[0] : null; }
+function feedGameVar(ex){ const j=ex && ex.jeu; return j ? (j.split(':')[1]||'') : ''; }
+function gmArrow(d,c,w){
+  const col = c==='v' ? '#3DDC97' : c==='r' ? '#FF6B6B' : '#EDEFF2', dash = c==='r' ? ' stroke-dasharray="14 10"' : '';   // le rouge est aussi en pointillé : jamais la couleur seule
+  const sw='fill="none" stroke="'+col+'" stroke-width="'+(w||11)+'" stroke-linecap="round" stroke-linejoin="round"'+dash;
+  if(d==='rotg' || d==='rotd') return '<svg viewBox="0 0 120 120" aria-hidden="true"><g'+(d==='rotd'?' transform="translate(120 0) scale(-1 1)"':'')+'><path d="M88 34A38 38 0 1 0 98 62" '+sw+'/><path d="M98 26V58H66" '+sw+'/></g></svg>';
+  const rot={droite:0,bas:90,gauche:180,haut:270}[d];
+  return '<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate('+rot+' 60 60)"><path d="M16 60H100M68 26L102 60L68 94" '+sw+'/></g></svg>';
+}
+function feedGameAngle(){ const s=Math.random()<.5?-1:1; return s*(22+Math.random()*58); }
+function feedGameInit(f){
+  const k=f.game, v=feedGameVar(f.ex);
+  f.g={k, v, t:0, T:0, res:null, resT:-9, key:''};
+  if(k==='refl'){ f.g.per=Math.max(1.2,2.4-0.22*f.level); feedGameNext(f); }
+  if(k==='equi'){ f.g.x=.2; f.g.v=0; f.g.th=0; f.g.fall=0; f.g.nextFall=8+Math.random()*14; f.gHeld=true; }
+  if(k==='prec'){ f.g.a=feedGameAngle(); f.g.miss=Math.random()>.88; f.g.hold=0; f.g.fresh=true; }
+}
+function feedGameNext(f){
+  const g=f.g, rd=()=>GM_DIRS[Math.floor(Math.random()*6)];
+  g.T=0;
+  if(g.v==='seq'){ g.sig={seq:[rd(),rd(),rd()]}; g.ph='show'; return; }
+  g.sig={d:rd()}; g.ph='wait';
+  if(g.v==='couleur') g.sig.c = Math.random()<.6 ? 'v' : 'r';
+  else if(g.v==='nombre') g.sig.n = 1+Math.floor(Math.random()*9);
+}
+function feedGameOk(f){ return Math.random() < feedClamp(.93-(1-f.fat)*1.3-f.level*.015,.5,.95); }
+function feedGameStep(f,dt){
+  const g=f.g; if(!g) return; g.t+=dt;
+  if(g.k==='refl'){
+    g.T+=dt;
+    if(g.ph==='show'){ if(g.T>=1.9){ g.ph='wait'; g.T=0; } return; }
+    if(g.T>=g.per*(g.v==='seq'?2.4:1)){
+      const ok=feedGameOk(f); f.tries++; if(ok){ f.reps++; f.repTs.push(f.wall); f.intervals.push(g.per); }
+      g.res=ok?'ok':'ko'; g.resT=f.wall; g.per=feedClamp(g.per*(ok?.97:1.05),1.1,2.8);   // la cadence s'adapte à la personne
+      feedGameNext(f);
+    }
+  } else if(g.k==='equi'){
+    if(g.fall>0){ g.fall-=dt; if(g.fall<=0){ g.x=0; g.v=0; g.th=0; f.gHeld=true; g.nextFall=g.t+8+Math.random()*16; } return; }
+    const noise=(Math.random()-.5)*(.25+(1-f.fat)*.3);
+    let u=-(1.4*g.x+.9*g.v)+noise; if(g.t>g.nextFall) u+=(g.x>=0?1:-1)*.9;   // l'erreur de la personne
+    u=feedClamp(u,-.55,.55); g.th+=(u-g.th)*Math.min(1,dt*6); g.v+=2.6*g.th*dt; g.v*=.99; g.x+=g.v*dt;
+    if(Math.abs(g.x)>1){ g.fall=1.6; f.gHeld=false; g.fx=g.x>0?1:-1; }
+  } else if(g.k==='prec'){
+    g.T+=dt;
+    if(g.T>.5){ const sp=(55-(1-f.fat)*20)*dt*(.7+Math.random()*.6), lim=g.miss?14:0; if(Math.abs(g.a)>lim) g.a-=Math.sign(g.a)*Math.min(Math.abs(g.a)-lim,sp); }
+    if(Math.abs(g.a)<4) g.hold+=dt; else g.hold=0;
+    const fin=(ok)=>{ f.tries++; if(ok){ f.reps++; f.repTs.push(f.wall); f.intervals.push(g.T); } g.res=ok?'ok':'ko'; g.resT=f.wall; g.a=feedGameAngle(); g.miss=!feedGameOk(f); g.hold=0; g.T=0; g.fresh=true; };
+    if(g.hold>.25) fin(true); else if(g.T>5.5) fin(false);
+  }
+}
+const feedCB0=feedLiveCenterBuild;
+feedLiveCenterBuild=function(f){
+  const c=document.getElementById('flCenter'); c.classList.remove('renfo','game'); c.parentElement.classList.remove('game');
+  if(f.renfo){
+    c.classList.add('renfo'); c.classList.remove('gauge'); c.parentElement.classList.add('gz'); c.parentElement.classList.add('reps');
+    c.innerHTML='<div class="rn"><b id="rnN">0</b><span id="rnOf">/ '+f.goalReps+'</span></div><div class="rn-t" id="rnT">'+Array.from({length:f.goalReps},()=>'<i></i>').join('')+'</div><div class="rn-c" id="rnC"></div>';
+    return;
+  }
+  if(f.game){
+    c.classList.add('game'); c.classList.remove('gauge'); c.parentElement.classList.remove('gz'); c.parentElement.classList.remove('reps');
+    c.parentElement.classList.add('game');
+    const k=f.game;
+    c.innerHTML = k==='refl' ? '<div class="gm gm-refl"><div class="gm-num" id="gmNum"></div><div class="gm-arr" id="gmArr"></div><div class="gm-rule" id="gmRule"></div><div class="gm-ct" id="gmCt"></div></div>'
+      : k==='equi' ? '<div class="gm gm-equi"><div class="gm-big" id="gmBig"></div><div class="eq"><div class="eq-pl" id="eqPl"><i class="eq-ball" id="eqBall"></i></div><div class="eq-pv"></div></div><div class="gm-rule">'+FT('Incline la barre pour garder la bille sur le plateau.','Tilt the bar to keep the ball on the board.')+'</div></div>'
+      : '<div class="gm gm-prec"><div class="pr"><i class="pr-t"></i><i class="pr-l" id="prL"></i></div><div class="gm-rule">'+FT('Tourne la barre : la ligne doit devenir horizontale.','Turn the bar: make the line horizontal.')+'</div><div class="gm-ct" id="gmCt"></div></div>';
+    return;
+  }
+  c.parentElement.classList.remove('game');
+  feedCB0(f);
+  const svg=document.getElementById('fg'); if(!svg || f.sans) return;
+  if(f.mob){
+    svg.querySelector('.tr').insertAdjacentHTML('afterend','<path id="fgBand" class="band"/>');
+    svg.querySelector('#fgTh').insertAdjacentHTML('afterend','<path id="fgTh2" class="th"/>');
+    const h=svg.querySelector('#fgHandle'); if(h) h.style.display='none';
+  } else svg.insertAdjacentHTML('beforeend','<text id="fgCran" class="cr" x="278" y="356"></text>');
+};
+const feedGR0=feedGaugeRender;
+feedGaugeRender=function(f){
+  const el=id=>document.getElementById(id);
+  if(f.renfo){
+    const n=Math.min(f.reps,f.goalReps), T=el('rnT'); if(!T) return;
+    if(el('rnN').textContent!==String(n)){ el('rnN').textContent=n; [...T.children].forEach((i,k)=>i.classList.toggle('on',k<n)); }
+    const cr=el('rnC'); const tx=feedCranTxt(f.ex,f.level); if(cr && cr.textContent!==tx) cr.textContent=tx;
+    return;
+  }
+  if(f.game) return feedGameRender(f);
+  feedGR0(f);
+  if(f.sans || !el('fg')) return;
+  if(f.mob){
+    const lo=f.lo/100, hi=f.hi/100;
+    el('fgBand').setAttribute('d',fgArc(lo,hi));
+    const a=fgPt(hi,FG.r-20), b=fgPt(hi,FG.r+22); el('fgTh2').setAttribute('d','M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]);
+    const out=f.int<f.lo||f.int>f.hi; el('fg').classList.toggle('under',out);
+    el('fg').setAttribute('aria-label',(f.sec?Math.max(0,Math.ceil(f.dur0-f.effort)):f.reps)+FT(' secondes, ',' seconds, ')+(out?FT('hors du couloir : le temps attend','outside the corridor: time waits'):FT('dans le couloir','inside the corridor')));
+  } else { const cr=el('fgCran'); if(cr){ const tx=feedCranTxt(f.ex,f.level); if(cr.textContent!==tx) cr.textContent=tx; } }
+};
+function feedGameRender(f){
+  const g=f.g, el=id=>document.getElementById(id); if(!g) return;
+  const fb=(f.wall-g.resT)<.7 ? g.res : null;
+  if(g.k==='refl'){
+    const A=el('gmArr'), N=el('gmNum'); if(!A) return;
+    const key=g.ph+'|'+JSON.stringify(g.sig)+'|'+fb;
+    if(g.key!==key){ g.key=key;
+      if(g.v==='seq'){
+        A.innerHTML = g.ph==='show' ? '<div class="gm-seq">'+g.sig.seq.map(d=>'<span>'+gmArrow(d,null,12)+'</span>').join('')+'</div>' : '<div class="gm-go">'+FT('À toi','Your turn')+'</div>';
+        N.textContent='';
+      } else { A.innerHTML=gmArrow(g.sig.d,g.sig.c); N.textContent=g.sig.n||''; }
+      A.classList.toggle('ok',fb==='ok'); A.classList.toggle('ko',fb==='ko');
+    }
+    const rule={simple:FT('Fais le geste montré, vite.','Do the move shown, fast.'),couleur:FT('Verte : fais le geste. Rouge, en pointillé : ne bouge pas.','Green: do the move. Red, dashed: stay still.'),nombre:FT('Nombre pair : fais le geste. Impair : ne bouge pas.','Even number: do the move. Odd: stay still.'),seq:FT('Retiens les flèches, puis refais-les dans l’ordre.','Remember the arrows, then repeat them in order.')}[g.v]||'';
+    if(el('gmRule').textContent!==rule) el('gmRule').textContent=rule;
+    const ct=f.reps+FT(f.reps>1?' justes':' juste',' right'); if(el('gmCt').textContent!==ct) el('gmCt').textContent=ct;
+  } else if(g.k==='equi'){
+    const s=Math.max(0,Math.ceil(f.dur0-f.effort)); if(el('gmBig')) el('gmBig').textContent=feedClock(s);
+    el('eqPl').style.transform='rotate('+(g.th*30).toFixed(1)+'deg)';
+    const b=el('eqBall'); if(g.fall>0){ b.style.left='calc(50% + '+(g.fx*150)+'px)'; b.style.top=(-18+(1.6-g.fall)*120)+'px'; b.style.opacity=Math.max(0,g.fall/1.6); } else { b.style.left='calc(50% + '+(g.x*130).toFixed(0)+'px)'; b.style.top='-34px'; b.style.opacity=1; }
+  } else if(g.k==='prec'){
+    const L=el('prL'); if(!L) return;
+    if(g.fresh){ L.classList.add('nt'); g.fresh=false; } else L.classList.remove('nt');
+    L.style.transform='translate(-50%,-50%) rotate('+g.a.toFixed(1)+'deg)';
+    const ct=f.reps+FT(f.reps>1?' lignes':' ligne',' lines'); if(el('gmCt').textContent!==ct) el('gmCt').textContent=ct;
+  }
+}
 </script>
 <style id="onbCss">
 .onb-hero{display:flex;align-items:center;gap:12px;margin:12px 0 28px;background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:20px;cursor:pointer;}
@@ -29953,21 +30136,23 @@ img[src^="data:image/svg+xml"]{object-fit:contain!important;background:#14171A}
   mob('EX-M08','Hanches en 90/90',['Allongé'],'Aucun','',['Fessiers','Adducteurs'],['Genoux'],
     'Assis au sol, fais basculer les genoux d’un côté à l’autre.','Garder le buste droit.');
 })();
-/* Coordination (14 déc. 2026, BROUILLON à valider) : l'écran change de couleur, tu tires ou tu lèves la barre.
-   Le prototype les fait tourner comme du cardio à la barre ; le vrai mode (couleur + geste) reste à construire. */
+/* Coordination (15 déc. 2026, d'après le récapitulatif de Nicolas du 12 déc.) : trois jeux très simples, trois domaines.
+   Jeu 1 réflexes / mémoire courte (flèche, couleur, nombre, séquence) ; jeu 2 équilibre (bille sur un plateau) ;
+   jeu 3 précision du geste (ligne à rendre horizontale). Chaque variante compte comme un exercice du fil.
+   Le prototype simule les réponses ; le vrai mode lira l'inclinaison et la rotation de la barre. */
 (function(){
-  const P={debutant:{duree:25, recup:35, series:3, jauge:2}, intermediaire:{duree:35, recup:25, series:3, jauge:3}, avance:{duree:45, recup:15, series:4, jauge:4}};
-  const coo=(id,nom,positions,zones,eviter,geste,attention)=>{
-    EXERCICES.push({id, nom, type:'Cardio', mode:'INTENSITE', famille:'Coordination', positions, equipement:'Barre seule', zones,
-      niveau_difficulte:'Débutant', contre_indications:eviter, params:JSON.parse(JSON.stringify(P))});
-    FEED_FICHE[id]=['s',0,geste,attention];
+  const P={debutant:{duree:30, recup:30, series:3, jauge:2}, intermediaire:{duree:30, recup:25, series:3, jauge:3}, avance:{duree:45, recup:20, series:3, jauge:4}};
+  const coo=(id,nom,jeu,fmt,positions,zones,geste,attention)=>{
+    EXERCICES.push({id, nom, type:'Cardio', mode:'INTENSITE', famille:'Coordination', jeu, positions, equipement:'Barre seule', zones,
+      niveau_difficulte:'Débutant', contre_indications:[], params:JSON.parse(JSON.stringify(P))});
+    FEED_FICHE[id]=[fmt,0,geste,attention];
   };
-  coo('EX-C01','Rouge tire, vert lève',['Debout'],['Bras','Épaules'],[],'Rouge : tire la barre vers toi. Vert : lève-la au-dessus de la tête.','Regarder l’écran, pas la barre.');
-  coo('EX-C02','Gauche, droite',['Debout','Assis'],['Épaules','Obliques'],[],'La couleur dit le côté : pousse la barre vers la gauche ou vers la droite.','Garder les pieds immobiles.');
-  coo('EX-C03','Haut, bas',['Debout'],['Épaules','Bras'],['Épaules'],'La couleur dit la hauteur : barre au-dessus de la tête, ou devant les cuisses.','Aller au rythme de l’écran, sans forcer.');
-  coo('EX-C04','Couleur inversée',['Debout','Assis'],['Bras','Dos'],[],'Fais le contraire de ce que dit la couleur : rouge lève, vert tire.','Lent d’abord, la vitesse vient ensuite.');
-  coo('EX-C05','Double geste',['Debout'],['Bras','Épaules','Dos'],['Épaules'],'Deux couleurs de suite : tire d’abord, lève ensuite.','Finir le premier geste avant de passer au second.');
-  coo('EX-C06','Réflexe assis',['Assis'],['Bras','Pectoraux'],[],'Assis, même principe : la couleur dit si tu tires ou si tu lèves.','Dos droit, épaules basses.');
+  coo('EX-C01','Flèche, fais le geste','refl:simple','r',['Debout','Assis'],['Bras','Épaules'],'Une flèche apparaît : bouge la barre dans cette direction, haut, bas, gauche, droite ou rotation.','Regarder l’écran, pas la barre.');
+  coo('EX-C02','Vert bouge, rouge non','refl:couleur','r',['Debout','Assis'],['Bras','Épaules'],'Flèche verte : fais le geste. Flèche rouge en pointillé : ne bouge pas.','Attendre la couleur avant de bouger.');
+  coo('EX-C03','Nombre pair','refl:nombre','r',['Debout','Assis'],['Bras','Épaules'],'Nombre pair : fais le geste de la flèche. Nombre impair : ne bouge pas.','Lire le nombre avant de bouger.');
+  coo('EX-C04','Séquence à retenir','refl:seq','r',['Debout','Assis'],['Bras','Épaules','Dos'],'Trois flèches s’affichent : retiens-les, puis refais-les dans l’ordre.','Dire les flèches dans ta tête.');
+  coo('EX-C05','Bille sur le plateau','equi','s',['Debout'],['Dos','Obliques'],'Incline la barre pour garder la bille au milieu du plateau, le plus longtemps possible.','Pieds immobiles, mouvements petits.');
+  coo('EX-C06','Ligne à l’horizontale','prec','r',['Debout','Assis'],['Bras','Épaules'],'Une ligne penchée apparaît : tourne la barre jusqu’à la rendre horizontale, puis la suivante.','Tourner lentement, sans à-coups.');
 })();
 TYPE_ICON_LIB['Mobilité']=TYPE_ICON_LIB['Cardio'];
 function feedMob(ex){ return !!ex && ex.type==='Mobilité'; }
@@ -30501,7 +30686,6 @@ function feedDetailHtml(k){
         +Array.from({length:NN},(_,k)=>k+1).map(i=>'<u class="'+(i<=Math.min(a,b>a?a:der)?'a':i<=(b>a?b:der)?'b':'')+'"></u>').join('')+'</span></button>'; };
   const fams=FAMS.map(f=>f.k).filter(k=>L.some(x=>feedFamille(feedExById(x.id))===k));
   const sans=[];
-  if(!L.some(x=>feedFamille(feedExById(x.id))==='Cardio')) sans.push(FT('Cardio sans la barre : on compte ton temps, pas ta progression.','Cardio without the bar: we count your time, not your progress.'));
   sans.push(FT('Mobilité : pas de score. Ton amplitude est dans la fiche de chaque exercice.','Mobility: no score. Your range is in each exercise’s page.'));
   return feedPvTete(FT('Progression','Progress'), s.montes ? s.montes+' <small>'+FT(s.montes>1?'exercices montés':'exercice monté',s.montes>1?'exercises up':'exercise up')+'</small>' : (L.length?FT('Stable','Steady'):'<small>'+FT('pas encore','not yet')+'</small>'))
     +fams.map(k=>'<div class="pv-sec">'+famIc(k,15)+famNom(k)+'</div>'+L.filter(x=>feedFamille(feedExById(x.id))===k).map(ligne).join('')).join('')
