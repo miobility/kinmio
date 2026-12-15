@@ -27704,7 +27704,7 @@ function feedBilanExos(sets){
   const E=FEED_EFF.map(e=>e[0]), max=l=>{ const n=l.map(s=>E.indexOf(s.eff)).filter(i=>i>=0); return n.length ? Math.max(...n) : null; }, seance=max(sets);
   return [...new Set(sets.map(s=>s.id))].map(id=>{
     const all=sets.filter(s=>s.id===id), last=all[all.length-1], au=all.filter(s=>s.level===last.level), eff=max(all);
-    return {id, nom:feedNom(last.nom), sets:all, lv:last.level||null, pct:feedScorePct(au), mob:!!last.mob, libre:!!last.libre, eff:eff!=null?eff:seance,   // pas de réponse pour cet exercice : celle de la séance
+    return {id, nom:feedNom(last.nom), sets:all, lv:last.level!=null?last.level:null, pct:feedScorePct(au), mob:!!last.mob, libre:!!last.libre, eff:eff!=null?eff:seance,   // pas de réponse pour cet exercice : celle de la séance
       run:last.run};
   });
 }
@@ -27713,12 +27713,12 @@ function feedBilanScore(sets){ const n=feedBilanExos(sets).map(x=>x.pct).filter(
 /* ---------- Le cran proposé : une seule règle, jamais appliquée toute seule ----------
    90 % et plus, effort modéré ou moins : le cran au-dessus. Sous 60 % : le cran en dessous. */
 function feedBilanSugg(x){
-  if(x.pct==null || !x.lv) return 0;
+  if(x.pct==null || x.lv==null) return 0;
   const ex=feedExById(x.id);
   if(x.pct>=90 && x.lv<feedLvMax(ex) && x.eff!=null && x.eff<=2) return 1;
   return x.pct<60 && x.lv>feedLvMin(ex) ? -1 : 0;
 }
-function feedLevelNext(id){ const ex=feedExById(id), p=getParamsExercice(ex); if(feedLadder(ex)) return feedLvSnap(ex,(feedPrefs.level||{})[id] || (feedPrefs.auto||{})[id] || feedStart(ex)); return Math.max(1,Math.min(5,(feedPrefs.level||{})[id] || (feedPrefs.auto||{})[id] || p.jauge || p.resistance || 3)); }
+function feedLevelNext(id){ const ex=feedExById(id), p=getParamsExercice(ex); if(feedLadder(ex)){ const m=(feedPrefs.level||{})[id]; return feedLvSnap(ex, m!=null ? m : ((feedPrefs.auto||{})[id] || feedStart(ex))); } return Math.max(1,Math.min(5,(feedPrefs.level||{})[id] || (feedPrefs.auto||{})[id] || p.jauge || p.resistance || 3)); }
 function feedBilanLevel(id,n){ const prev=(feedPrefs.level||{})[id], avant=feedLevelNext(id); window._fbChoix[id]={n,prev}; feedSetLevel(id,n); feedTraceCran(id,avant,n); feedBilanRender(); }
 function feedBilanUndo(id){ const c=window._fbChoix[id]; if(!c) return; if(c.prev===undefined) delete feedPrefs.level[id]; else feedPrefs.level[id]=c.prev; delete window._fbChoix[id]; feedTrace(null,null,'cran-'+id); feedSave(); feedBilanRender(); }
 
@@ -27727,7 +27727,7 @@ function feedPerfLog(id){ if(feedLibre(feedExById(id))) return [];   // sans bar
   feedPrefs.perf=feedPrefs.perf||{}; return (feedPrefs.perf[id]=feedPrefs.perf[id]||[]); }
 function feedPerfBetter(a,b){ return a.lv!==b.lv ? a.lv>b.lv : a.pct!==b.pct ? a.pct>b.pct : a.len>b.len; }
 function feedPerfAdd(run,s){
-  const pct=feedScorePct([s]); if(pct==null || !s.level) return;
+  const pct=feedScorePct([s]); if(pct==null || s.level==null) return;
   const L=feedPerfLog(s.id); let e=L.find(x=>x.run===run); const cur={lv:s.level, pct, len:s.timedEx?s.dur0:s.goal};
   if(!e){ e=Object.assign({run, ts:s.ts, tenu:0, sec:!!s.timedEx},cur); L.push(e); } else if(feedPerfBetter(cur,e)) Object.assign(e,cur);
   e.ts=s.ts; e.tenu+=s.timedEx ? Math.min(s.effort,s.dur0) : s.reps;
@@ -27847,7 +27847,7 @@ function feedBilanFaits(sets,pl){
 function feedBilanRender(){
   const sets=window._fbSets; if(!sets) return;
   const sm=feedBilanSummary(sets), X=feedBilanExos(sets), un=X.length===1, x=X[0], score=un?x.pct:feedBilanScore(sets), pl=(n,a,b)=>n+' '+(n>1?b:a);
-  const sous = un ? [window._fbArch?feedDateCourte(window._fbArch):'', feedBilanFaits(sets,pl), x.mob||x.libre?sm.min+' min':x.lv?(feedLadder(feedExById(x.id))?feedCranTxt(feedExById(x.id),x.lv,1):FT('cran '+x.lv+' sur 5','notch '+x.lv+' of 5')):''].filter(Boolean).join(' · ')
+  const sous = un ? [window._fbArch?feedDateCourte(window._fbArch):'', feedBilanFaits(sets,pl), x.mob||x.libre?sm.min+' min':x.lv!=null?(feedLadder(feedExById(x.id))?feedCranTxt(feedExById(x.id),x.lv,1):FT('cran '+x.lv+' sur 5','notch '+x.lv+' of 5')):''].filter(Boolean).join(' · ')
     : X.length+FT(' exercices · ',' exercises · ')+sm.min+' min';
   let h='<div class="bl-l"><h2 class="bl-t">'+(un?x.nom:(window._fbArch?feedMajuscule(feedDateBilan(window._fbArch,{weekday:'long',day:'numeric',month:'long'})):window._fbNom?feedNom(window._fbNom):FT('Ta séance','Your session')))+'</h2><div class="bl-s">'+sous+'</div>';
   h+= score!=null ? '<div class="bl-ring'+(un?'':' sm')+(score>99?' cent':'')+'" style="--p:'+score+'%"><div><b>'+score+' %</b><span>'+FT('au-dessus<br>du seuil','above<br>threshold')+'</span></div></div>'
@@ -28129,8 +28129,8 @@ function feedLevel(ex){ const k=feedIntenKind(ex); if(k && k!=='endu') return Ma
 function feedLevelBase(ex){
   const p=getParamsExercice(ex), mine=(feedPrefs.level||{})[ex.id];
   if(feedLadder(ex)){   // bande + cran : on avance d'un cran à la fois sur les bandes qu'on a
-    let n=feedLvSnap(ex, mine || (feedPrefs.auto||{})[ex.id] || feedStart(ex));
-    if(feedCap!=null) n=Math.min(n,feedLvFromN(ex,feedCap)); else if(feedUp && !mine) n=feedLvMove(ex,n,1);
+    let n=feedLvSnap(ex, mine!=null ? mine : ((feedPrefs.auto||{})[ex.id] || feedStart(ex)));
+    if(feedCap!=null) n=Math.min(n,feedLvFromN(ex,feedCap)); else if(feedUp && mine==null) n=feedLvMove(ex,n,1);
     if(typeof feedLight!=='undefined' && feedLight>0) n=feedLvMove(ex,n,-feedLight);
     return n;
   }
@@ -29133,8 +29133,8 @@ function feedPauseSels(f){
     h+=feedSelHtml(f.ik==='game'?FT('Difficulté','Difficulty'):FT('Intensité','Intensity'),cells,'int');
   }
   if(feedHasCran(f.ex)){   // le cran : la résistance de la bande
-    const L=feedLadder(f.ex), vals=L||[1,2,3,4,5], cur=feedLvSnap(f.ex,f.level), cells=vals.map(v=>({v,t:L?((v-1)%2+1):v,on:v===cur}));
-    const gr=L ? [...new Set(L.map(v=>Math.floor((v-1)/2)))].map(bi=>({nom:FT(ONB_BANDES[bi][2].toLowerCase(),ONB_BANDES[bi][3].toLowerCase()), idx:L.map((v,i)=>Math.floor((v-1)/2)===bi?i:-1).filter(i=>i>=0)})) : null;
+    const L=feedLadder(f.ex), vals=L||[1,2,3,4,5], cur=feedLvSnap(f.ex,f.level), cells=(L?[0].concat(L):vals).map(v=>({v,t:L?(v===0?0:((v-1)%2+1)):v,on:v===cur}));
+    const L0=L?[0].concat(L):null, gr=L ? [{nom:FT('sans','none'), idx:[0]}].concat([...new Set(L.map(v=>Math.floor((v-1)/2)))].map(bi=>({nom:FT(ONB_BANDES[bi][2].toLowerCase(),ONB_BANDES[bi][3].toLowerCase()), idx:L0.map((v,i)=>v>0 && Math.floor((v-1)/2)===bi?i:-1).filter(i=>i>=0)}))) : null;
     h+=feedSelHtml(FT('Cran','Notch'),cells,'cran',gr);
   }
   return h ? '<div class="pz-sels">'+h+'</div>' : '';
@@ -29273,7 +29273,7 @@ function feedLiveFinish(why){
   rc = f.sec ? 0 : f.reps; exerciseStartTime=Date.now()-w*1000;
   if(f.sec && !f.sans && !f.mob){ gaugeSecondsInZone=f.effort; gaugeSecondsTotal=w; }
   // L'ancien moteur lit « currentProgram » : on y met l'exercice qu'on vient de faire, avec son cran (le cran 3 vaut le réglage d'origine).
-  try{ const p0=Object.assign({},getParamsExercice(f.ex),{series:1}), k=(feedLvN(f.ex,f.level||3))/3;
+  try{ const p0=Object.assign({},getParamsExercice(f.ex),{series:1}), k=(feedLvN(f.ex,f.level!=null?f.level:3))/3;
     if(!f.sans && !f.mob){ if(f.ex.type==='Cardio') p0.jauge=(p0.jauge!==undefined?p0.jauge:1)*k; else p0.resistance=(p0.resistance!==undefined?p0.resistance:1)*k; }
     currentProgram={ titre:f.ex.nom, exercices:[{id:f.ex.id, nom:f.ex.nom, type:f.ex.type, mode:f.ex.mode, params:p0, zones:f.ex.zones, emoji:''}], duree:0, objectifLabel:f.ex.type, jours:currentProgram.jours, semaine:semaineActuelle, excluded:[], avecCoach:false };
   }catch(e){ console.error(e); }
@@ -29406,7 +29406,7 @@ function feedCommitSet(attente){
     Object.assign(h,{date:r.set.ts, sec:Math.round(sec), cardio, mob:!!r.set.mob, duree:Math.max(1,Math.round(sec/60)), dureeCardio:cardio?Math.max(1,Math.round(sec/60)):0, dureeRenfo:cardio||r.set.mob?0:Math.max(1,Math.round(sec/60)),
       kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall,r.set.mob)), effort:r.eff||null, douleur:0, reps:r.set.reps, arret:!!r.set.stopped});
     // Ce qu'il faut pour l'intensité : le cran tenu et la part au-dessus du seuil.
-    const part=feedScorePct([r.set]); if(part!=null && r.set.level){ h.lv=r.set.level; h.lvn=feedLvN(r.ex,r.set.level); h.pct=part; }
+    const part=feedScorePct([r.set]); if(part!=null && r.set.level!=null){ h.lv=r.set.level; h.lvn=feedLvN(r.ex,r.set.level); h.pct=part; }
     // Dernière série de la dernière ligne : la séance est terminée.
     if(feedPlaylist && feedPlaylist.duree>=FEED_MIN_JOUR && feedPlaylist.ids.every(i=>feedSetsDone(i)>=feedNbSeries(feedExById(i)))) h.valide=true;
     r.h=h;
@@ -29749,7 +29749,7 @@ function onbNiveauOk(ex){ const n=onbNiveaux(); return !n || n.includes(ex.nivea
 /* Après chacune des deux premières séries d'un exercice : un cran de plus ou de moins.
    Le cran choisi à la main prime toujours. */
 function onbTune(ex,set,eff){
-  if(feedMob(ex) || (set&&set.libre) || !feedSolo() || (feedPrefs.level||{})[ex.id] || feedCap!=null) return;
+  if(feedMob(ex) || (set&&set.libre) || !feedSolo() || (feedPrefs.level||{})[ex.id]!=null || feedCap!=null) return;
   const T=feedPrefs.tuned=feedPrefs.tuned||{}; if((T[ex.id]||0)>=2) return;
   const timed=feedFmt(ex)==='s', part=set.wall>0 ? set.effort/set.wall : 1;
   let d=0;
@@ -31761,16 +31761,18 @@ function feedLadder(ex){
   const L=[]; ONB_PAS.forEach((b,i)=>{ if(ban.includes(b)) for(let c=1;c<=2;c++) L.push(i*2+c); });
   return L;
 }
-function feedLvSnap(ex,n){ const L=feedLadder(ex); if(!L) return Math.max(1,Math.min(5,n)); const b=L.filter(x=>x<=n); return b.length ? b[b.length-1] : L[0]; }
-function feedLvMove(ex,n,d){ const L=feedLadder(ex); if(!L) return Math.max(1,Math.min(5,n+d)); const i=L.indexOf(feedLvSnap(ex,n)); return L[Math.max(0,Math.min(L.length-1,i+d))]; }
+/* Le cran 0 (15 déc. 2026) : pas de résistance, la barre seule. Il précède le cran 1 sur les exercices à bande ; il ne sert jamais de départ automatique. */
+function feedLvSnap(ex,n){ const L=feedLadder(ex); if(!L) return Math.max(1,Math.min(5,n)); if(n!=null && n<=0) return 0; const b=L.filter(x=>x<=n); return b.length ? b[b.length-1] : L[0]; }
+function feedLvMove(ex,n,d){ const L=feedLadder(ex); if(!L) return Math.max(1,Math.min(5,n+d)); const L0=[0].concat(L), i=L0.indexOf(feedLvSnap(ex,n)); return L0[Math.max(0,Math.min(L0.length-1,i+d))]; }
 function feedLvMax(ex){ const L=feedLadder(ex); return L ? L[L.length-1] : 5; }
 function feedLvMin(ex){ const L=feedLadder(ex); return L ? L[0] : 1; }
-function feedLvPos(ex,n){ const L=feedLadder(ex); return L ? [L.indexOf(feedLvSnap(ex,n))+1, L.length] : [Math.max(1,Math.min(5,n)),5]; }
-function feedLvN(ex,n){ const L=feedLadder(ex); if(!L) return n; return 1+L.indexOf(feedLvSnap(ex,n))*4/(L.length-1); }   // sa place sur l'échelle de 1 à 5, pour la jauge et le score
+function feedLvPos(ex,n){ const L=feedLadder(ex); return L ? [[0].concat(L).indexOf(feedLvSnap(ex,n))+1, L.length+1] : [Math.max(1,Math.min(5,n)),5]; }
+function feedLvN(ex,n){ const L=feedLadder(ex); if(!L) return n; if(n!=null && n<=0) return 1; return 1+L.indexOf(feedLvSnap(ex,n))*4/(L.length-1); }   // sa place sur l'échelle de 1 à 5, pour la jauge et le score
 function feedLvFromN(ex,c){ const L=feedLadder(ex); return L ? L[Math.round((Math.max(1,Math.min(5,c))-1)*(L.length-1)/4)] : Math.max(1,Math.min(5,c)); }
 function feedCranTxt(ex,n,maj){
   const L=ex && feedLadder(ex); if(!L){ const t=FT('cran ','notch ')+n; return maj ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
-  n=feedLvSnap(ex,n); const bi=Math.floor((n-1)/2), c=(n-1)%2+1, b=ONB_BANDES[bi];
+  n=feedLvSnap(ex,n); if(n===0){ const t0=FT('sans résistance','no resistance'); return maj ? t0.charAt(0).toUpperCase()+t0.slice(1) : t0; }
+  const bi=Math.floor((n-1)/2), c=(n-1)%2+1, b=ONB_BANDES[bi];
   const t=FT('bande '+b[2].toLowerCase()+' · cran '+c, b[3].toLowerCase()+' band · notch '+c);
   return maj ? t.charAt(0).toUpperCase()+t.slice(1) : t;
 }
@@ -31782,7 +31784,7 @@ function feedStart(ex){
   if(rep && (h==='habitude' || h==='intensif')) s=feedLvMove(ex,s,-1);
   return s;
 }
-function feedLvBande(ex,n){ const L=feedLadder(ex); return L ? ONB_BANDES[Math.floor((feedLvSnap(ex,n)-1)/2)] : null; }
+function feedLvBande(ex,n){ const L=feedLadder(ex); if(L && feedLvSnap(ex,n)===0) return null; return L ? ONB_BANDES[Math.floor((feedLvSnap(ex,n)-1)/2)] : null; }
 
 /* ---------- Arrivée sur le fil : pas de check-in la première fois, un seul indice pour glisser ---------- */
 const onb2AfterBase=goAfterSummary;
