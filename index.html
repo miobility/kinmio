@@ -2242,7 +2242,7 @@ button.pv-hsem{cursor:pointer}
       <div style="margin-bottom:8px;">
         <img id="entryLogoImg" src="kinmio_logo_v4.png" alt="kinmio" style="height:40px;width:auto;display:block;">
       </div>
-      <p style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-style:italic;font-size:21px;letter-spacing:1.6px;text-transform:uppercase;margin:0;" id="t_tagline" data-notranslate="1"><span style="color:var(--white);">Ready for HIIT</span></p>
+      <p style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-style:italic;font-size:21px;letter-spacing:1.6px;text-transform:uppercase;margin:0;" id="t_tagline" data-notranslate="1"><span style="color:var(--white);">Your movement companion</span></p>
     </div>
   </div>
   <!-- Boutons bas -->
@@ -5227,9 +5227,9 @@ button.pv-hsem{cursor:pointer}
   <div class="scroll px pt pb" style="display:flex;flex-direction:column;">
     <div class="eyebrow" style="color:var(--brand-fixed);margin-bottom:10px;">Almost done</div>
     <h2 class="gap8">Connect your health data?</h2>
-    <p class="sub gap24">Optional — syncs your heart rate, sleep, and sessions. You can do this later in settings.</p>
-    <div class="ob-opt" onclick="toggleConsent('appleSante',this)"><div class="ob-icon" style="background:#FA114F;padding:0;"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10.2-9.4C-.1 8.2 1.4 4.2 5 3.2c2.2-.6 4.4.3 5.6 2.1l1.4 2 1.4-2c1.2-1.8 3.4-2.7 5.6-2.1 3.6 1 5.1 5 3.2 8.4C19.5 16.4 12 21 12 21Z" fill="#fff"/></svg></div><div style="flex:1"><div class="ob-label">Apple Health</div><div class="ob-desc">HR, sleep, sessions (iOS)</div></div><div class="ob-check"></div></div>
-    <div class="ob-opt" onclick="toggleConsent('healthConnect',this)" style="margin-top:10px;"><div class="ob-icon" style="background:#fff;padding:0;border-radius:50%;overflow:hidden;"><svg width="42" height="42" viewBox="0 0 24 24"><path fill="#4285F4" d="M12 12 L12 0 A12 12 0 0 1 22.39 6 Z"/><path fill="#34A853" d="M12 12 L22.39 6 A12 12 0 0 1 17.66 21.2 Z"/><path fill="#FBBC05" d="M12 12 L17.66 21.2 A12 12 0 0 1 6.34 21.2 Z"/><path fill="#EA4335" d="M12 12 L6.34 21.2 A12 12 0 0 1 12 0 Z"/></svg></div><div style="flex:1"><div class="ob-label">Google Health Connect</div><div class="ob-desc">HR, activity, sleep (Android)</div></div><div class="ob-check"></div></div>
+    <p class="sub gap24">Optional — syncs your heart rate and sessions. You can do this later in settings.</p>
+    <div class="ob-opt" onclick="toggleConsent('appleSante',this)"><div class="ob-icon" style="background:#FA114F;padding:0;"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10.2-9.4C-.1 8.2 1.4 4.2 5 3.2c2.2-.6 4.4.3 5.6 2.1l1.4 2 1.4-2c1.2-1.8 3.4-2.7 5.6-2.1 3.6 1 5.1 5 3.2 8.4C19.5 16.4 12 21 12 21Z" fill="#fff"/></svg></div><div style="flex:1"><div class="ob-label">Apple Health</div><div class="ob-desc">Heart rate and sessions</div></div><div class="ob-check"></div></div>
+    <div class="ob-opt" onclick="toggleConsent('healthConnect',this)" style="margin-top:10px;"><div class="ob-icon" style="background:#fff;padding:0;border-radius:50%;overflow:hidden;"><svg width="42" height="42" viewBox="0 0 24 24"><path fill="#4285F4" d="M12 12 L12 0 A12 12 0 0 1 22.39 6 Z"/><path fill="#34A853" d="M12 12 L22.39 6 A12 12 0 0 1 17.66 21.2 Z"/><path fill="#FBBC05" d="M12 12 L17.66 21.2 A12 12 0 0 1 6.34 21.2 Z"/><path fill="#EA4335" d="M12 12 L6.34 21.2 A12 12 0 0 1 12 0 Z"/></svg></div><div style="flex:1"><div class="ob-label">Google Health Connect</div><div class="ob-desc">Heart rate and sessions</div></div><div class="ob-check"></div></div>
     <div id="obConsentCoachShare" style="margin-top:18px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;align-items:flex-start;gap:12px;">
       <div class="km-switch on" id="cfgShareRef" onclick="toggleConsentShare(this)"><div class="km-knob"></div></div>
       <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--white);">Share with my coach</div><div style="font-size:12px;color:var(--gray);margin-top:2px;line-height:1.4;">I authorize sending and receiving my tracking data (pain, adherence) with my coach / centre.</div></div>
@@ -15924,9 +15924,9 @@ const EN_FR = {
   // ob_consent
   "Almost done": "Presque terminé",
   "Connect your health data?": "Connecter tes données de santé ?",
-  "Optional — syncs your heart rate, sleep, and sessions. You can do this later in settings.": "Facultatif — synchronise ta fréquence cardiaque, ton sommeil et tes séances. Tu peux le faire plus tard dans les réglages.",
-  "HR, sleep, sessions (iOS)": "FC, sommeil, séances (iOS)",
-  "HR, activity, sleep (Android)": "FC, activité, sommeil (Android)",
+  "Optional — syncs your heart rate and sessions. You can do this later in settings.": "Facultatif — synchronise ta fréquence cardiaque et tes séances. Tu peux le faire plus tard dans les réglages.",
+  "Heart rate and sessions": "Fréquence cardiaque et séances",
+  "Heart rate and sessions": "Fréquence cardiaque et séances",
   "Share with my coach": "Partager avec mon référent",
   "I authorize sending and receiving my tracking data (pain, adherence) with my coach / centre.": "J'autorise l'envoi et la réception de mes données de suivi (douleur, assiduité) avec mon référent / centre.",
   "Data encrypted, processed under GDPR. Revocable anytime in Profile › Health.": "Données chiffrées, traitées dans le respect du RGPD. Révocable à tout moment dans Profil › Santé.",
@@ -26984,7 +26984,7 @@ function feedProgHomeHtml(){
     rowsEx=Object.keys(by).map(id=>({id,ex:feedExById(id),sc:by[id]})).filter(r=>r.ex && !feedMob(r.ex)).sort((a,b)=>b.sc.length-a.sc.length).slice(0,4).map(r=>{ const f=r.sc[0], l=r.sc[r.sc.length-1], strength=r.ex.mode!=='INTENSITE';
       return {ex:r.ex, sub: strength && !feedLibre(r.ex) && r.sc.length>=2 && f>0 && l>f ? '+'+Math.round((l-f)/f*100)+' % '+FT('de répétitions sur 4 semaines','more reps over 4 weeks') : FT('Fait '+r.sc.length+' fois','Done '+r.sc.length+' times')}; });
   }
-  rowsEx.forEach(r=>{ const L=feedPerfLog(r.ex.id), p=L[L.length-1]; if(p) r.sub=FT('Cran ','Notch ')+p.lv+' · '+p.pct+' % '+FT('au-dessus du seuil','above the threshold'); });
+  rowsEx.forEach(r=>{ const L=feedPerfLog(r.ex.id), p=L[L.length-1]; if(p) r.sub=feedCranTxt(r.ex,p.lv,1)+' · '+p.pct+' % '+FT('au-dessus du seuil','above the threshold'); });
   if(rowsEx.length){
     h+=card('<div style="font-family:var(--font-head);font-weight:800;font-size:16px;letter-spacing:-.2px;margin-bottom:10px;color:var(--white)">'+FT('Mes exercices','My exercises')+'</div>'
       +rowsEx.map(r=>'<button onclick="feedProgExoOpen(\''+r.ex.id+'\')" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px 0;background:none;border:0;border-top:1px solid var(--border);text-align:left;cursor:pointer;color:var(--white);">'+feedExThumb(r.ex,'','width:48px;height:48px;border-radius:12px;flex:none;background-size:cover;background-position:center;')+'<span style="flex:1;min-width:0;"><span style="display:block;font-size:15px;font-weight:700;">'+r.ex.nom+'</span><span style="display:block;font-size:12.5px;color:var(--gray2);margin-top:2px;">'+r.sub+'</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gray)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 5.4 16 12l-6.6 6.6"/></svg></button>').join(''),'padding-bottom:4px');
@@ -27555,10 +27555,11 @@ function feedBilanScore(sets){ const n=feedBilanExos(sets).map(x=>x.pct).filter(
    90 % et plus, effort modéré ou moins : le cran au-dessus. Sous 60 % : le cran en dessous. */
 function feedBilanSugg(x){
   if(x.pct==null || !x.lv) return 0;
-  if(x.pct>=90 && x.lv<5 && x.eff!=null && x.eff<=2) return 1;
-  return x.pct<60 && x.lv>1 ? -1 : 0;
+  const ex=feedExById(x.id);
+  if(x.pct>=90 && x.lv<feedLvMax(ex) && x.eff!=null && x.eff<=2) return 1;
+  return x.pct<60 && x.lv>feedLvMin(ex) ? -1 : 0;
 }
-function feedLevelNext(id){ const p=getParamsExercice(feedExById(id)); return Math.max(1,Math.min(5,(feedPrefs.level||{})[id] || (feedPrefs.auto||{})[id] || p.jauge || p.resistance || 3)); }
+function feedLevelNext(id){ const ex=feedExById(id), p=getParamsExercice(ex); if(feedLadder(ex)) return feedLvSnap(ex,(feedPrefs.level||{})[id] || (feedPrefs.auto||{})[id] || feedStart(ex)); return Math.max(1,Math.min(5,(feedPrefs.level||{})[id] || (feedPrefs.auto||{})[id] || p.jauge || p.resistance || 3)); }
 function feedBilanLevel(id,n){ const prev=(feedPrefs.level||{})[id], avant=feedLevelNext(id); window._fbChoix[id]={n,prev}; feedSetLevel(id,n); feedTraceCran(id,avant,n); feedBilanRender(); }
 function feedBilanUndo(id){ const c=window._fbChoix[id]; if(!c) return; if(c.prev===undefined) delete feedPrefs.level[id]; else feedPrefs.level[id]=c.prev; delete window._fbChoix[id]; feedTrace(null,null,'cran-'+id); feedSave(); feedBilanRender(); }
 
@@ -27629,20 +27630,20 @@ function feedBilanCells(sets){
 }
 function feedBilanCard(x){
   const c=window._fbChoix[x.id];
-  if(c) return '<div class="bl-noted">'+FT('La prochaine fois : cran ','Next time: notch ')+c.n+'<button onclick="feedBilanUndo(\''+x.id+'\')">'+FT('Annuler','Undo')+'</button></div>';
+  if(c) return '<div class="bl-noted">'+FT('La prochaine fois : ','Next time: ')+feedCranTxt(feedExById(x.id),c.n)+'<button onclick="feedBilanUndo(\''+x.id+'\')">'+FT('Annuler','Undo')+'</button></div>';
   const d=feedBilanSugg(x); if(!d) return '';
-  const next=feedLevelNext(x.id), vers=x.lv+d;
-  if(d>0 ? next>x.lv : next<x.lv) return '<div class="bl-noted">'+FT('La prochaine fois : cran ','Next time: notch ')+next+'</div>';
-  return '<div class="bl-card"><p>'+(d>0?FT('Tu tiens ce cran. Passer au '+vers+' ?','You hold this notch. Move to '+vers+'?'):FT('Dur aujourd’hui. Passer au '+vers+' ?','Hard today. Move to '+vers+'?'))+'</p><div>'
-    +'<button onclick="feedBilanLevel(\''+x.id+'\','+x.lv+')">'+FT('Je garde le ','I keep ')+x.lv+'</button><button class="a" onclick="feedBilanLevel(\''+x.id+'\','+vers+')">'+FT('Je passe au ','I move to ')+vers+'</button></div></div>';
+  const ex=feedExById(x.id), next=feedLevelNext(x.id), vers=feedLvMove(ex,x.lv,d);
+  if(d>0 ? next>x.lv : next<x.lv) return '<div class="bl-noted">'+FT('La prochaine fois : ','Next time: ')+feedCranTxt(ex,next)+'</div>';
+  return '<div class="bl-card"><p>'+(d>0?FT('Tu tiens ce cran. Passer à '+feedCranTxt(ex,vers)+' ?','You hold this notch. Move to '+feedCranTxt(ex,vers)+'?'):FT('Dur aujourd’hui. Passer à '+feedCranTxt(ex,vers)+' ?','Hard today. Move to '+feedCranTxt(ex,vers)+'?'))+'</p><div>'
+    +'<button onclick="feedBilanLevel(\''+x.id+'\','+x.lv+')">'+FT('Je garde','I keep')+'</button><button class="a" onclick="feedBilanLevel(\''+x.id+'\','+vers+')">'+FT('Je passe à ','I move to ')+feedCranTxt(ex,vers)+'</button></div></div>';
 }
 function feedBilanRow(x){
   const cmp=x.pct!=null ? feedPerfCompare(x.id,x.run) : null, d=feedBilanSugg(x), c=window._fbChoix[x.id], next=d?feedLevelNext(x.id):0;
   let pill='<span class="j"></span>';
   if(window._fbArch) pill='<span class="j"></span>';
-  else if(c) pill='<button class="j on" onclick="feedBilanUndo(\''+x.id+'\')">✓ '+FT('cran ','notch ')+c.n+'</button>';
-  else if(d && !(d>0 ? next>x.lv : next<x.lv)) pill='<button class="j" onclick="feedBilanLevel(\''+x.id+'\','+(x.lv+d)+')" aria-label="'+FT('Passer au cran ','Move to notch ')+(x.lv+d)+'">'+(d>0?FEED_UP:FEED_DOWN)+FT(' cran ',' notch ')+(x.lv+d)+'</button>';
-  const sub=[x.lv && !x.mob && !x.libre ? FT('cran ','notch ')+x.lv : '', cmp?cmp.court:'', x.mob?FT('mobilité','mobility'):''].filter(Boolean).join(' · ');
+  else if(c) pill='<button class="j on" onclick="feedBilanUndo(\''+x.id+'\')">✓ '+feedCranTxt(feedExById(x.id),c.n,1)+'</button>';
+  else if(d && !(d>0 ? next>x.lv : next<x.lv)){ const vx=feedLvMove(feedExById(x.id),x.lv,d); pill='<button class="j" onclick="feedBilanLevel(\''+x.id+'\','+vx+')" aria-label="'+FT('Passer à ','Move to ')+feedCranTxt(feedExById(x.id),vx)+'">'+(d>0?FEED_UP:FEED_DOWN)+' '+feedCranTxt(feedExById(x.id),vx,1)+'</button>'; }
+  const sub=[x.lv && !x.mob && !x.libre ? feedCranTxt(feedExById(x.id),x.lv,1) : '', cmp?cmp.court:'', x.mob?FT('mobilité','mobility'):''].filter(Boolean).join(' · ');
   return '<div class="bl-ex"><button class="n" onclick="feedProgExoOpen(\''+x.id+'\')"><b>'+x.nom+'</b><small'+(cmp&&cmp.up?' class="up"':'')+'>'+sub+'</small></button><span class="v">'+(x.pct!=null?x.pct+' %':'')+'</span>'+pill+'</div>';
 }
 function feedBilanDetail(sets,X){
@@ -27683,7 +27684,7 @@ function feedBilanDetail(sets,X){
 function feedBilanRender(){
   const sets=window._fbSets; if(!sets) return;
   const sm=feedBilanSummary(sets), X=feedBilanExos(sets), un=X.length===1, x=X[0], score=un?x.pct:feedBilanScore(sets), pl=(n,a,b)=>n+' '+(n>1?b:a);
-  const sous = un ? [window._fbArch?feedDateCourte(window._fbArch):'', pl(sets.length,FT('série','set'),FT('séries','sets')), x.mob||x.libre?sm.min+' min':x.lv?FT('cran '+x.lv+' sur 5','notch '+x.lv+' of 5'):''].filter(Boolean).join(' · ')
+  const sous = un ? [window._fbArch?feedDateCourte(window._fbArch):'', pl(sets.length,FT('série','set'),FT('séries','sets')), x.mob||x.libre?sm.min+' min':x.lv?(feedLadder(feedExById(x.id))?feedCranTxt(feedExById(x.id),x.lv,1):FT('cran '+x.lv+' sur 5','notch '+x.lv+' of 5')):''].filter(Boolean).join(' · ')
     : X.length+FT(' exercices · ',' exercises · ')+sm.min+' min';
   let h='<h2 class="bl-t">'+(un?x.nom:(window._fbArch?feedMajuscule(feedDateBilan(window._fbArch,{weekday:'long',day:'numeric',month:'long'})):window._fbNom?feedNom(window._fbNom):FT('Ta séance','Your session')))+'</h2><div class="bl-s">'+sous+'</div>';
   h+= score!=null ? '<div class="bl-ring'+(un?'':' sm')+(score>99?' cent':'')+'" style="--p:'+score+'%"><div><b>'+score+' %</b><span>'+FT('au-dessus<br>du seuil','above the<br>threshold')+'</span></div></div>'
@@ -27949,12 +27950,18 @@ function feedNbSeries(ex){ if(feedPlaylist && feedPlaylist.series && feedPlaylis
    pour les points de l'accueil, la jauge du live et la pause. */
 function feedLevel(ex){
   const p=getParamsExercice(ex), mine=(feedPrefs.level||{})[ex.id];
+  if(feedLadder(ex)){   // bande + cran : on avance d'un cran à la fois sur les bandes qu'on a
+    let n=feedLvSnap(ex, mine || (feedPrefs.auto||{})[ex.id] || feedStart(ex));
+    if(feedCap!=null) n=Math.min(n,feedLvFromN(ex,feedCap)); else if(feedUp && !mine) n=feedLvMove(ex,n,1);
+    if(typeof feedLight!=='undefined' && feedLight>0) n=feedLvMove(ex,n,-feedLight);
+    return n;
+  }
   let n = mine || (feedPrefs.auto||{})[ex.id] || p.jauge || p.resistance || 3;
   if(feedCap!=null) n=Math.min(n,feedCap); else if(feedUp && !mine) n=n+1;
   if(typeof feedLight!=='undefined' && feedLight>0) n-=feedLight;
   return Math.max(1,Math.min(5,n));
 }
-function feedSetLevel(id,n){ feedPrefs.level=feedPrefs.level||{}; feedPrefs.level[id]=Math.max(1,Math.min(5,n)); feedSave(); }
+function feedSetLevel(id,n){ feedPrefs.level=feedPrefs.level||{}; const ex=feedExById(id); feedPrefs.level[id]=ex ? feedLvSnap(ex,n) : Math.max(1,Math.min(5,n)); feedSave(); }
 </script>
 <script id="feedHomeScript">
 /* ============================================================================================
@@ -28579,7 +28586,7 @@ function feedSetupLignes(ex){
   if(ex.equipement==='Barre avec élastique'){
     const ac=ex.accroche||'';
     l.push({t:FT('Bande','Band'), s: /Sans accroche$/.test(ac)||!ac ? FT('Rien à fixer','Nothing to attach') : ac});
-    l.push({t:FT('Cran ','Notch ')+feedLevel(ex), s:feedCap!=null ? FT('Allégé aujourd’hui','Eased today') : FT('Réglé pour toi','Set for you')});
+    l.push({t:feedCranTxt(ex,feedLevel(ex),1), s:feedCap!=null ? FT('Allégé aujourd’hui','Eased today') : FT('Réglé pour toi','Set for you')});
   }
   l.push(ex.equipement!=='Aucun'
     ? {t:FT('Téléphone sur la barre','Phone on the bar'), s:FT('En paysage, écran vers toi','Sideways, screen facing you')}
@@ -28607,7 +28614,7 @@ function feedLastTxt(ex){
   const q = secs ? (x.sec ? x.sec+FT(' s au-dessus du seuil',' s above the threshold') : '') : (Math.round(x.reps)>0 ? Math.round(x.reps)+(Math.round(x.reps)>1?FT(' répétitions',' reps'):FT(' répétition',' rep')) : '');
   if(!q) return '';
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>'
-    +'<span>'+FT('La dernière fois : ','Last time: ')+'<b>'+q+'</b>'+(x.lv?', '+FT('cran ','notch ')+x.lv:'')+'</span>';
+    +'<span>'+FT('La dernière fois : ','Last time: ')+'<b>'+q+'</b>'+(x.lv?', '+feedCranTxt(ex,x.lv):'')+'</span>';
 }
 function feedSetupDur(){
   const st=feedSetupState, el=document.getElementById('fsDur'); if(!st||!el) return;
@@ -28809,7 +28816,7 @@ function feedSetsDone(id){
 }
 function feedLiveBegin(){
   const ex=window._feedPendingEx; if(!ex){ go('home'); return; }
-  const sec=feedFmt(ex)==='s', level=feedLevel(ex), band=feedBand(level), run=feedRunEnsure();
+  const sec=feedFmt(ex)==='s', level=feedLevel(ex), band=feedBand(feedLvN(ex,level)), run=feedRunEnsure();
   const idle=(Date.now()-feedLastLive.ts)/1000;
   feedLive={ ex, sec, dur0:feedSec(ex), cardio:ex.type==='Cardio', mob:feedMob(ex), libre:feedLibre(ex), sans:feedMob(ex)||feedLibre(ex), goalReps:feedRepsGoal(ex), level, lo:band[0], hi:band[1], phase:'count', cntT:0, said:0, wall:0, effort:0, int:25, fat:Math.pow(.93,run.sets.length),
     hr:Math.max(68,feedLastLive.hr-idle*.6), hrPeak:0, hz:[0,0,0,0,0], n:0, intSum:0, hrSum:0,
@@ -28891,7 +28898,7 @@ function feedLiveCenterBuild(f){
       else if(feedAngle===180){ u=(r.right-e.clientX)/r.width; v=(r.bottom-e.clientY)/r.height; }
       else { u=(e.clientX-r.left)/r.width; v=(e.clientY-r.top)/r.height; }
       const x=u*556, y=v*390, a=y>FG.cy ? (x<FG.cx?Math.PI:0) : Math.atan2(FG.cy-y, x-FG.cx);
-      feedLiveSetLevel(Math.round(((1-a/Math.PI)*100-30)/10)+1);
+      feedLiveSetLevel(feedLvFromN(feedLive.ex,Math.round(((1-a/Math.PI)*100-30)/10)+1));
     };
     g.addEventListener('pointerdown',e=>{ drag=true; try{ g.setPointerCapture(e.pointerId); }catch(_){} move(e); });
     g.addEventListener('pointermove',e=>{ if(drag) move(e); });
@@ -28918,8 +28925,8 @@ function feedGaugeRender(f){
   el('fg').setAttribute('aria-label',n+(f.sec?FT(' secondes, ',' seconds, '):FT(' répétitions sur '+f.goalReps+', ',' reps out of '+f.goalReps+', '))+(under?(f.sec?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('sous ton seuil : la répétition ne compte pas','below your threshold: the rep does not count')):FT('au-dessus de ton seuil','above your threshold')));
 }
 function feedLiveSetLevel(n){
-  const f=feedLive; if(!f) return; n=Math.max(1,Math.min(5,n)); if(n===f.level) return;
-  f.level=n; const b=feedBand(n); f.lo=b[0]; f.hi=b[1]; feedSetLevel(f.ex.id,n); feedLight=0; feedLiveRender(); feedPauseRender();
+  const f=feedLive; if(!f) return; n=feedLvSnap(f.ex,n); if(n===f.level) return;
+  f.level=n; const b=feedBand(feedLvN(f.ex,n)); f.lo=b[0]; f.hi=b[1]; feedSetLevel(f.ex.id,n); feedLight=0; feedLiveRender(); feedPauseRender();
 }
 function feedLiveSimInt(f,t){
   if(f.mob) return 18+4*Math.sin(t/4);
@@ -29016,11 +29023,11 @@ function feedLiveRender(){
 /* ---------- Pause : la vidéo reste, deux boutons ---------- */
 function feedPauseRender(){
   const el=document.getElementById('flPause'), f=feedLive; if(!el||!f) return;
-  const dots=[1,2,3,4,5].map(i=>'<i class="'+(i<=f.level?'on':'')+'"></i>').join('');
+  const bd=feedLvBande(f.ex,f.level), lp=bd ? [(f.level-1)%3+1,3] : feedLvPos(f.ex,f.level), dots=(bd?'<b class="bd">'+FT(bd[2],bd[3])+'</b>':'')+Array.from({length:lp[1]},(_,k)=>'<i class="'+(k<lp[0]?'on':'')+'"></i>').join('');
   el.innerHTML='<div class="fl-ph">'+FT('En pause','Paused')+'</div><div class="fl-cl pz-nom">'+f.ex.nom+'</div>'
     +'<div class="pz-tips">'+[feedFiche(f.ex)[2],feedFiche(f.ex)[3]].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div>'
     +'<div class="pz-main"><button class="fl-pb" onclick="feedLiveResume()">'+FT('Je reprends','I resume')+'</button><button class="fl-pg" onclick="feedLiveStopNow()">'+FT('J’arrête','I stop')+'</button></div>'
-    +(!f.sans?'<div class="pz-opts"><span class="chip">'+FT('Seuil','Threshold')+'<button onclick="feedLiveSetLevel(feedLive.level-1)" aria-label="'+FT('Moins','Less')+'">−</button><span class="d">'+dots+'</span><button onclick="feedLiveSetLevel(feedLive.level+1)" aria-label="'+FT('Plus','More')+'">+</button></span></div>':'');
+    +(!f.sans?'<div class="pz-opts"><span class="chip">'+FT('Seuil','Threshold')+'<button onclick="feedLiveSetLevel(feedLvMove(feedLive.ex,feedLive.level,-1))" aria-label="'+FT('Moins','Less')+'">−</button><span class="d">'+dots+'</span><button onclick="feedLiveSetLevel(feedLvMove(feedLive.ex,feedLive.level,1))" aria-label="'+FT('Plus','More')+'">+</button></span></div>':'');
 }
 function feedLiveAskStop(){ const f=feedLive; if(!f) return; f.paused=true; document.getElementById('flCount').classList.remove('show'); feedPauseRender(); document.getElementById('flPause').classList.add('show'); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
 function feedLivePause(){ feedLiveAskStop(); }
@@ -29049,7 +29056,7 @@ function feedLiveFinish(why){
   rc = f.sec ? 0 : f.reps; exerciseStartTime=Date.now()-w*1000;
   if(f.sec && !f.sans){ gaugeSecondsInZone=f.effort; gaugeSecondsTotal=w; }
   // L'ancien moteur lit « currentProgram » : on y met l'exercice qu'on vient de faire, avec son cran (le cran 3 vaut le réglage d'origine).
-  try{ const p0=Object.assign({},getParamsExercice(f.ex),{series:1}), k=(f.level||3)/3;
+  try{ const p0=Object.assign({},getParamsExercice(f.ex),{series:1}), k=(feedLvN(f.ex,f.level||3))/3;
     if(!f.sans){ if(f.ex.type==='Cardio') p0.jauge=(p0.jauge!==undefined?p0.jauge:1)*k; else p0.resistance=(p0.resistance!==undefined?p0.resistance:1)*k; }
     currentProgram={ titre:f.ex.nom, exercices:[{id:f.ex.id, nom:f.ex.nom, type:f.ex.type, mode:f.ex.mode, params:p0, zones:f.ex.zones, emoji:''}], duree:0, objectifLabel:f.ex.type, jours:currentProgram.jours, semaine:semaineActuelle, excluded:[], avecCoach:false };
   }catch(e){ console.error(e); }
@@ -29168,7 +29175,7 @@ function feedCommitSet(attente){
     Object.assign(h,{date:r.set.ts, sec:Math.round(sec), cardio, mob:!!r.set.mob, duree:Math.max(1,Math.round(sec/60)), dureeCardio:cardio?Math.max(1,Math.round(sec/60)):0, dureeRenfo:cardio||r.set.mob?0:Math.max(1,Math.round(sec/60)),
       kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall,r.set.mob)), effort:r.eff||null, douleur:0, reps:r.set.reps, arret:!!r.set.stopped});
     // Ce qu'il faut pour l'intensité : le cran tenu et la part au-dessus du seuil.
-    const part=feedScorePct([r.set]); if(part!=null && r.set.level){ h.lv=r.set.level; h.pct=part; }
+    const part=feedScorePct([r.set]); if(part!=null && r.set.level){ h.lv=r.set.level; h.lvn=feedLvN(r.ex,r.set.level); h.pct=part; }
     // Dernière série de la dernière ligne : la séance est terminée.
     if(feedPlaylist && feedPlaylist.duree>=FEED_MIN_JOUR && feedPlaylist.ids.every(i=>feedSetsDone(i)>=feedNbSeries(feedExById(i)))) h.valide=true;
     r.h=h;
@@ -29386,7 +29393,7 @@ function onbTune(ex,set,eff){
   else if((eff==='tres_facile'||eff==='facile') && tenu) d=1;
   T[ex.id]=(T[ex.id]||0)+1;
   const A=feedPrefs.auto=feedPrefs.auto||{}, p=getParamsExercice(ex);
-  const base=A[ex.id] || p.jauge || p.resistance || 3, to=Math.max(1,Math.min(5,base+d));
+  const lad=!!feedLadder(ex), base=A[ex.id] || (lad ? feedStart(ex) : (p.jauge || p.resistance || 3)), to=lad ? feedLvMove(ex,base,d) : Math.max(1,Math.min(5,base+d));
   if(to!==base){ A[ex.id]=to; feedTraceCran(ex.id,base,to); toast(to>base ? FT('Réglé sur toi : un cran de plus la prochaine fois.','Tuned to you: one notch up next time.') : FT('Réglé sur toi : un cran de moins la prochaine fois.','Tuned to you: one notch down next time.')); }
   feedSave();
 }
@@ -29630,10 +29637,6 @@ function onbDecorate(id){
   if(id==='ob_about') onbAboutRender();
   if(id==='ob_projection') onbRecapRender();
   if(id==='ob_consent') onbConsentDecor(scr);
-  if(id==='ob_consent' && onbNew()){
-    const t=document.querySelector('#obSummaryNotifBanner > div');
-    if(t) t.textContent=FT('Active les rappels : on te fait signe après 2 jours de pause','Turn on reminders: we nudge you after 2 days off');
-  }
 }
 const onbHabBase=renderObHabitude;
 renderObHabitude=function(){
@@ -30161,7 +30164,7 @@ function feedTraceCran(id,avant,apres){
   const e=feedExById(id); if(!e) return;
   if(avant===apres){ feedTrace(null,null,'cran-'+id); return; }
   const n=feedNom(e.nom), up=apres>avant;
-  feedTrace(n+(up?' monté':' descendu')+' au cran '+apres, n+(up?' up':' down')+' to notch '+apres, 'cran-'+id);
+  feedTrace(n+(up?' monté':' descendu')+' à '+feedCranTxt(e,apres), n+(up?' up':' down')+' to '+feedCranTxt(e,apres), 'cran-'+id);
 }
 
 /* ---------- Les chiffres d'une période ---------- */
@@ -30177,7 +30180,7 @@ function feedTranches(p){
 function feedEntre(a,b){ return userSessionHistory.filter(h=>h.date>=a && h.date<b); }
 /* Intensité d'une série : le cran, multiplié par la part au-dessus du seuil. Sur 100 ; pondérée par la durée. */
 function feedIntensite(L){
-  let a=0,b=0; L.forEach(h=>{ if(h.lv && h.pct!=null){ const w=h.sec||(h.duree||0)*60||1; a+=w*h.lv/5*h.pct; b+=w; } });
+  let a=0,b=0; L.forEach(h=>{ if(h.lv && h.pct!=null){ const w=h.sec||(h.duree||0)*60||1; a+=w*Math.min(1,(h.lvn||h.lv)/5)*h.pct; b+=w; } });
   return b ? Math.round(a/b) : null;
 }
 /* Ce qui a été mesuré sur chaque exercice, avec ce qui précède la fenêtre. */
@@ -30188,7 +30191,7 @@ function feedPerfFenetre(id,a){
   const ref=av.length ? av.reduce((m,x)=>feedPerfBetter(x,m)?x:m) : dans[0];
   const best=dans.reduce((m,x)=>feedPerfBetter(x,m)?x:m), top=Math.max(...dans.map(x=>x.lv));
   const record=L.reduce((m,x)=>feedPerfBetter(x,m)?x:m);
-  return {id, L, dans, ref, best, top, gain:Math.max(0,top-ref.lv), battu:L.length>1 && record.ts>=a};
+  return {id, L, dans, ref, best, top, gain:Math.max(0,feedLvPos(feedExById(id),top)[0]-feedLvPos(feedExById(id),ref.lv)[0]), battu:L.length>1 && record.ts>=a};
 }
 function feedStatsPeriode(p){
   const T=feedTranches(p), a=T[0][0], fin=feedDayStart(-1), a0=feedDayStart(2*p-1);
@@ -30276,7 +30279,7 @@ function feedDetailHtml(k){
   }
   if(k==='int'){
     const di=s.compare && s.int!=null && s.int0!=null ? s.int-s.int0 : null;
-    const L=s.perf.map(x=>{ const der=x.dans[x.dans.length-1], v=Math.round(der.lv/5*der.pct), v0=Math.round(x.ref.lv/5*x.ref.pct); return {id:x.id, v, d:v-v0}; }).sort((a,b)=>b.v-a.v);
+    const L=s.perf.map(x=>{ const der=x.dans[x.dans.length-1], e0=feedExById(x.id), v=Math.round(feedLvN(e0,der.lv)/5*der.pct), v0=Math.round(feedLvN(e0,x.ref.lv)/5*x.ref.pct); return {id:x.id, v, d:v-v0}; }).sort((a,b)=>b.v-a.v);
     return feedPvTete(FT('Intensité','Intensity')+per, s.int!=null ? s.int+' <small>/ 100</small>'+(di!=null?' <em class="'+(di>0?'up':'')+'">'+feedSigne(di)+'</em>':'') : '<small>'+FT('pas encore','not yet')+'</small>')
       +(s.serieInt.length>1 ? '<div class="pv-graph">'+feedPvLine(s.serieInt,320,120)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div>' : '')
       +'<div class="pv-note">'+FT('Le cran que tu tiens, multiplié par la part du temps (ou des répétitions) au-dessus du seuil.','The notch you hold, times the share of time (or reps) above the threshold.')+'</div>'
@@ -30290,10 +30293,10 @@ function feedDetailHtml(k){
   }
   const L=s.perf.slice().sort((a,b)=>b.gain-a.gain || b.dans[b.dans.length-1].ts-a.dans[a.dans.length-1].ts);
   return feedPvTete(FT('Exercices','Exercises')+per, s.crans ? '+'+s.crans+' <small>'+FT(s.crans>1?'crans':'cran',s.crans>1?'notches':'notch')+'</small>' : (L.length?FT('Stable','Steady'):'<small>'+FT('pas encore','not yet')+'</small>'))
-    +L.map(x=>{ const a=x.ref.lv, b=x.top, der=x.dans[x.dans.length-1].lv;
-      const txt=b>a ? FT('Cran ','Notch ')+a+' → '+b : der>=5 ? FT('Cran 5, le max','Notch 5, the top') : FT('Cran ','Notch ')+der;
+    +L.map(x=>{ const ex=feedExById(x.id), P=n=>feedLvPos(ex,n)[0], NN=feedLvPos(ex,1)[1], a=P(x.ref.lv), b=P(x.top), der=P(x.dans[x.dans.length-1].lv);
+      const txt=b>a ? feedCranTxt(ex,x.ref.lv,1)+' → '+feedCranTxt(ex,x.top) : der>=NN ? FT('Le plus haut : ','The top: ')+feedCranTxt(ex,x.dans[x.dans.length-1].lv) : feedCranTxt(ex,x.dans[x.dans.length-1].lv,1);
       return '<button class="pv-cran" onclick="feedProgExoOpen(\''+x.id+'\')"><span class="h"><b>'+feedNom(feedExById(x.id).nom)+'</b><span>'+txt+' <i aria-hidden="true">›</i></span></span><span class="c">'
-        +[1,2,3,4,5].map(i=>'<u class="'+(i<=Math.min(a,b>a?a:der)?'a':i<=(b>a?b:der)?'b':'')+'"></u>').join('')+'</span></button>'; }).join('');
+        +Array.from({length:NN},(_,k)=>k+1).map(i=>'<u class="'+(i<=Math.min(a,b>a?a:der)?'a':i<=(b>a?b:der)?'b':'')+'"></u>').join('')+'</span></button>'; }).join('');
 }
 
 /* ---------- Records, par type ---------- */
@@ -31012,10 +31015,10 @@ const famCommitBase=feedCommitSet;
 feedCommitSet=function(){ const r=famCommitBase.apply(this,arguments); try{ famApresSerie(); }catch(e){ console.error(e); } return r; };
 
 /* ---------- Progrès : « Ton équilibre » ---------- */
-function famPoids(n){ return n<=1 ? .1 : (n-1)/2; }   // le pentagone parle de part de temps, pas de jours : une personne équilibrée garde un pentagone régulier
+function famPoids(n){ return n<=1 ? 0 : (n-1)/2; }   // 1 = pas maintenant : 0 %, comme sur l'écran d'inscription   // le pentagone parle de part de temps, pas de jours : une personne équilibrée garde un pentagone régulier
 function famEquilibreHtml(){
   const p=feedPer(), prio=famPrio(), min=famMinutes(p), tot=FAMS.reduce((s,f)=>s+min[f.k],0);
-  const W=FAMS.reduce((s,f)=>s+famPoids(prio[f.k]),0);
+  const W=FAMS.reduce((s,f)=>s+famPoids(prio[f.k]),0) || 1;
   const cible=FAMS.map(f=>famPoids(prio[f.k])/W), fait=FAMS.map(f=>tot?min[f.k]/tot:0);
   const sc=Math.max(...cible,...fait)||1, cx=190, cy=160, R=112;
   const pt=(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };
@@ -31076,6 +31079,509 @@ renderRoleSwitcher=function(elId){
   famPrioSync();
   window.addEventListener('load',()=>setTimeout(()=>{ try{ famJourRappel(); famProfilRender(); }catch(e){} },900));
 })();
+</script>
+<style id="onb2Css">
+/* Équilibre de la semaine (15 déc. 2026) : une barre, cinq lignes, un pourcentage par famille. */
+.fb-bar{display:flex;gap:3px;height:30px;margin:0 0 14px}
+.fb-bar i{display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--orange);color:var(--ink-on-accent);overflow:hidden;min-width:0}
+.fb-bar i.b{background:color-mix(in srgb,var(--orange) 70%,#fff)}
+.fb-row{margin:0 0 7px;padding:10px 14px 4px;border:1.5px solid var(--border);border-radius:16px;background:var(--bg2)}
+.fb-row.up{border-color:var(--orange);background:rgba(var(--orange-rgb),.08)}
+.fb-row .t{display:flex;align-items:center;gap:11px;margin-bottom:2px}
+.fb-row .ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--white);background:var(--bg3,rgba(127,127,127,.14))}
+.fb-row.up .ic{background:rgba(var(--orange-rgb),.22);color:var(--orange)}
+.fb-row b{flex:1;font-size:15px;font-weight:800;color:var(--white)}
+.fb-row .d{font-size:12px;font-weight:800;color:var(--gray)}
+.fb-row .d.p{color:var(--orange)}
+.fb-row .pc{min-width:54px;text-align:right;font-size:15px;font-weight:800;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fb-row.dn b,.fb-row.dn .pc{color:var(--gray)}
+.fb-row.dn .pc{font-weight:600}
+.fb-row.dn .fam-dots button.on::before{opacity:.6}
+
+/* Écrans d'inscription (15 déc. 2026) */
+.ob2-cap{margin:0 0 14px;font-size:12.5px;line-height:1.5;color:var(--gray)}
+.ob2-sec{margin:22px 0 4px;font-size:17px;font-weight:800;color:var(--white)}
+.ob2-sec+.ob2-cap{margin-bottom:12px}
+#ob1 .ob-icon svg{width:30px;height:30px}
+#ob_habitude .ob-icon svg{width:28px;height:28px}
+#hab_opts.has-sel .ob-opt:not(.sel) .ob-hab-sub{display:block}
+.ob2-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ob2-tags span{font-size:11px;font-weight:800;color:var(--brand-fixed);border:1px solid var(--brand-fixed);border-radius:7px;padding:1px 6px}
+.ob2-ic{color:var(--white)}
+.ob-opt.sel .ob2-ic{color:var(--brand-fixed)}
+.onb-field.bad{border-color:var(--red)}
+.ob2-err{margin:-12px 0 14px;font-size:12.5px;font-weight:600;color:var(--red)}
+
+.pz-opts .d .bd{font-size:12px;font-weight:800;margin-right:8px;color:var(--white);align-self:center}
+.fglisse{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#EDEFF2;margin-bottom:6px}
+.fglisse svg{flex:none;animation:fglisse 1.8s ease-in-out infinite}
+@keyframes fglisse{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.fglisse svg{animation:none}}
+:is(#feedSetup,#flSetup) .fs-list li .ic{width:36px;height:36px;border-radius:11px;background:var(--bg3,rgba(127,127,127,.14));display:flex;align-items:center;justify-content:center;flex:none;color:var(--white)}
+:is(#feedSetup,#flSetup) .fs-list li .ic svg{width:20px;height:20px}
+:is(#feedSetup,#flSetup) .fs-list li>span{flex:1}
+:is(#feedSetup,#flSetup) .fs-video.tight{height:176px}
+:is(#feedSetup,#flSetup) .fs-video.port.tight{height:236px}
+.ob2-sech{margin:18px 0 10px;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--gray)}
+.ob2-notif{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:14px 16px}
+.ob2-notif>svg{width:24px;height:24px;flex:none;color:var(--white)}
+.ob2-notif>div{flex:1;font-size:14px;font-weight:600;color:var(--white);line-height:1.4}
+.ob2-notif button{border:0;border-radius:12px;padding:9px 16px;font:800 13.5px var(--font-body,Inter,sans-serif);background:var(--brand-fixed);color:var(--ink-on-accent);cursor:pointer;white-space:nowrap}
+.ob2-notif.on{border-color:var(--brand-fixed)}
+.ob2-notif.on>svg,.ob2-notif .oui{color:var(--brand-fixed)}
+.ob2-notif .oui{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px}
+.ob2-res{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:13px 14px;border:1.5px solid var(--border);border-radius:16px;background:var(--bg2)}
+.ob2-res .ck{width:34px;height:34px;border-radius:50%;background:rgba(var(--brand-fixed-rgb),.16);color:var(--brand-fixed);display:flex;align-items:center;justify-content:center;flex:none}
+.ob2-res b{display:block;font-size:15px;font-weight:800;color:var(--white)}
+.ob2-res small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--brand-fixed)}
+.ob2-pw{position:relative;margin-bottom:12px}
+.ob2-pw input{margin-bottom:0!important;padding-right:48px!important}
+.ob2-pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ob2-or{display:flex;align-items:center;gap:12px;margin:16px 0}
+.ob2-or i{flex:1;height:1px;background:var(--border)}
+.ob2-or span{font-size:12px;color:var(--gray)}
+</style>
+<script id="onb2Script">
+/* ============================================================================================
+   ONBOARDING, REFONTE VALIDÉE (15 déc. 2026) : un écran à la fois, maquette d'abord.
+   Ordre : priorités → habitude → temps → barre (découverte) → positions → À propos de toi.
+   Ce fichier vient après onb_js.txt et familles_js.txt : il remplace leurs fonctions de même nom.
+   ============================================================================================ */
+
+/* ---------- Signature : « Your movement companion », calée sur la largeur du logo ---------- */
+function onbFitSigne(){
+  const img=document.getElementById('entryLogoImg'), p=document.getElementById('t_tagline'); if(!img || !p) return;
+  const w=img.getBoundingClientRect().width, s=p.firstElementChild; if(!w || !s) return;
+  s.style.display='inline-block'; p.style.letterSpacing='.077em'; p.style.fontSize='20px';
+  const w20=s.getBoundingClientRect().width, ls20=20*.077;
+  const k=w/(w20-ls20);   // la largeur est proportionnelle au corps du texte, l'espacement étant en em
+  p.style.fontSize=(20*k).toFixed(2)+'px'; p.style.marginRight='-'+(20*k*.077).toFixed(2)+'px';
+}
+(function(){
+  const go=()=>onbFitSigne();
+  const img=document.getElementById('entryLogoImg');
+  if(img){ if(img.complete) go(); else img.addEventListener('load',go); }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+  addEventListener('load',go); addEventListener('resize',go); setTimeout(go,400);
+})();
+
+/* ---------- Équilibre : la part de chaque famille, en pourcentage ---------- */
+/* Une famille à la note 1 n'est jamais proposée : 0 %. Les autres pèsent (note − 1) / 2, comme le pentagone. */
+function famParts(p){
+  const w=FAMS.map(f=>famPoids(p[f.k])), t=w.reduce((a,b)=>a+b,0);   // les mêmes poids que le pentagone de Progrès
+  if(!t) return FAMS.map(()=>20);
+  const raw=w.map(x=>100*x/t), fl=raw.map(Math.floor); let reste=100-fl.reduce((a,b)=>a+b,0);
+  raw.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(reste>0){ fl[i]++; reste--; } });   // la somme fait toujours 100
+  return fl;
+}
+function famBalHtml(ctx){
+  const p=famPrio(), parts=famParts(p), bouge=FAMS.some(f=>p[f.k]!==3);
+  const bar='<div class="fb-bar" aria-hidden="true">'+FAMS.map((f,i)=>parts[i] ? '<i class="'+(i%2?'b':'')+'" style="flex:'+parts[i]+'">'+(parts[i]>=6?famIc(f.k,15):'')+'</i>' : '').join('')+'</div>';
+  return bar+FAMS.map((f,i)=>{
+    const v=p[f.k], d=parts[i]-20, cls=v>=4?' up':v<=2?' dn':'';
+    return '<div class="fb-row'+cls+'"><div class="t"><div class="ic">'+famIc(f.k,17)+'</div><b>'+famNom(f.k)+'</b>'
+      +(bouge && d ? '<span class="d'+(d>0?' p':'')+'">'+(d>0?'+':'−')+Math.abs(d)+'</span>' : '')
+      +'<span class="pc">'+parts[i]+' %</span></div>'
+      +'<div class="fam-dots" role="group" aria-label="'+famNom(f.k)+'">'+[1,2,3,4,5].map(n=>'<button class="'+(n<=v?'on':'')+'" aria-pressed="'+(n===v)+'" aria-label="'+famNom(f.k)+' · '+n+' / 5" onclick="famPrioTouche(\''+f.k+'\','+n+',\''+ctx+'\')"></button>').join('')+'</div></div>';
+  }).join('');
+}
+famRowsHtml=famBalHtml;
+const onb2ToucheBase=famPrioTouche;
+famPrioTouche=function(k,v,ctx){
+  const p=famPrio();
+  if(v<=1 && FAMS.every(f=>f.k===k || p[f.k]<=1)) v=2;   // une famille au moins reste proposée
+  return onb2ToucheBase(k,v,ctx);
+};
+function famEgales(){ famPrioEcrit({Renforcement:3,Cardio:3,Endurance:3,Coordination:3,Mobilité:3},[]); famObRender(); }
+famObRender=function(){
+  const el=document.getElementById('ob_objectif_opts'); if(!el) return;
+  const scr=document.getElementById('ob_objectif'), h2=scr.querySelector('h2'), sub=scr.querySelector('.sub');
+  [h2,sub,el].forEach(x=>x&&x.setAttribute('data-notranslate',''));
+  const bb=scr.querySelector('.btn-back'); if(bb) bb.setAttribute('onclick','back()');
+  const nx=document.getElementById('obObjectifNext'); if(nx){ nx.setAttribute('onclick','famObSuite()'); nx.disabled=false; }
+  if(!feedPrefs.prio) famPrioEcrit({Renforcement:3,Cardio:3,Endurance:3,Coordination:3,Mobilité:3},[]);   // le départ : cinq parts égales
+  let lnk=document.getElementById('famObLien');
+  if(!lnk && nx){ lnk=document.createElement('button'); lnk.id='famObLien'; lnk.className='fam-lnk'; lnk.setAttribute('data-notranslate',''); lnk.onclick=famEgales; nx.after(lnk); }
+  if(lnk){ lnk.textContent=FT('Tout à parts égales','Reset to equal shares'); lnk.onclick=famEgales; lnk.style.display=FAMS.some(f=>famPrio()[f.k]!==3)?'':'none'; }
+  h2.textContent=FT('Comment veux-tu répartir ta semaine ?','How do you want to split your week?');
+  sub.textContent=FT('Parts égales au départ. Monte ce qui compte pour toi.','Equal shares to start. Raise what matters to you.');
+  el.style.gap='0';
+  el.innerHTML=famBalHtml('ob');
+};
+famObBack=function(){ back(); };
+famObSuite=function(){
+  if(!feedPrefs.prio) famPrioEcrit(famPrio(),[]);
+  onbNext(onbNew() ? 'ob_habitude' : 'ob1');
+};
+renderObObjectifs=function(){ famObRender(); const sc=document.querySelector('#ob_objectif .scroll'); if(sc) sc.scrollTop=0; };
+
+/* ---------- Le Profil : « Mon équilibre » ---------- */
+famPrioResume=function(){
+  const p=famPrio(), parts=famParts(p), top=FAMS.map((f,i)=>({f,n:p[f.k],pc:parts[i]})).filter(x=>x.n>=4).sort((a,b)=>b.n-a.n).map(x=>famNom(x.f.k));
+  return top.length && top.length<FAMS.length ? top.join(' · ') : FT('Équilibrée','Balanced');
+};
+famProfilRender=function(){
+  const p=document.getElementById('profil'); if(!p) return;
+  let c=document.getElementById('profPrio');
+  if(!feedSolo()){ if(c) c.remove(); return; }
+  if(!c){ c=document.createElement('div'); c.id='profPrio'; c.setAttribute('data-notranslate',''); const ref=document.getElementById('profCard') || (p.querySelector('.scroll')||{}).firstElementChild; if(ref) ref.after(c); else return; }
+  const pr=famPrio(), parts=famParts(pr), ordre=FAMS.map((f,i)=>({f,pc:parts[i]})).sort((a,b)=>b.pc-a.pc);
+  c.innerHTML='<div class="h"><b>'+FT('Mon équilibre','My balance')+'</b><button onclick="famPrioOuvre()">'+FT('Modifier','Edit')+'</button></div>'
+    +ordre.map(x=>'<div class="r"><div class="ic">'+famIc(x.f.k,18)+'</div><b>'+famNom(x.f.k)+'</b><span class="'+(famHaut(pr[x.f.k])?'top':'')+'">'+x.pc+' %</span></div>').join('');
+};
+famPrioOuvre=function(){
+  let el=document.getElementById('famSheet');
+  if(!el){ el=document.createElement('div'); el.id='famSheet'; el.setAttribute('data-notranslate',''); el.onclick=e=>{ if(e.target===el) famPrioFerme(); }; document.getElementById('app').appendChild(el); }
+  el.innerHTML='<div class="fp" role="dialog" aria-modal="true"><i class="gp"></i><div class="fh">'+FT('Mon équilibre','My balance')+'</div><div class="fb">'+famBalHtml('prof')+'</div><button class="ff" onclick="famPrioFerme()">'+FT('Terminé','Done')+'</button></div>';
+};
+const onb2RecapBase=onbRecapRender;
+onbRecapRender=function(){
+  onb2RecapBase.apply(this,arguments);
+  const c=document.querySelector('#obRecap .onb-card[onclick*="ob_objectif"]');
+  if(c){ const sm=c.querySelector('small'), bb=c.querySelector('b'); if(sm) sm.textContent=FT('Mon équilibre','My balance'); if(bb) bb.textContent=famPrioResume(); }
+};
+
+/* ---------- Navigation : priorités → habitude → temps → barre (découverte) → positions → À propos de toi ---------- */
+onbAfterTemps=function(){ onbNext(userParcours==='B' ? 'ob_barre' : 'ob1'); };
+function onbBarreSuite(){
+  if(profile.barre===true && !(profile.bandes||[]).length) return;
+  onbNext('ob1');
+}
+const onb2Ob1Base=nextIfOb1;
+nextIfOb1=function(){
+  if(!onbNew()) return onb2Ob1Base();
+  if(!posSelections.size) return;
+  if(window._onbEdit) return onbReturn();
+  go('ob_about');
+};
+const ONB_NUM_OLD=Object.assign({},ONB_NUM);
+const onb2DecBase=onbDecorate;
+onbDecorate=function(id){
+  const nv=onbNew();
+  if(nv) Object.assign(ONB_NUM,{ob_objectif:1, ob_habitude:2, ob_temps:3, ob_barre:4, ob1:(userParcours==='B'?5:4)}); else Object.assign(ONB_NUM,ONB_NUM_OLD);
+  onb2DecBase(id);
+  if(!nv) return;
+  if(id==='ob1') onbPosRender();
+};
+(function(){   // les boutons des écrans créés par onb_js
+  const b=document.getElementById('obBarreNext'); if(b) b.setAttribute('onclick','onbBarreSuite()');
+})();
+
+/* ---------- Habitude : les quatre réponses restent lisibles, le reste se range dessous ---------- */
+(function(){   // barres croissantes : les inactives plus pâles, les actives plus épaisses
+  ['1','2','3','4'].forEach(n=>{ const sy=document.getElementById('ki-ob-lvl'+n); if(!sy) return;
+    sy.setAttribute('stroke-width','2.8'); sy.querySelectorAll('path[opacity]').forEach(x=>x.setAttribute('opacity','.2')); });
+})();
+const onb2HabBase=renderObHabitude;
+renderObHabitude=function(){
+  onb2HabBase();
+  const box=document.getElementById('hab_opts'); if(box) box.classList.remove('has-sel');
+  const e=document.getElementById('habEcho'); if(!e || !profile.habitude) return;
+  e.style.marginBottom='22px';
+  e.innerHTML='<p class="ob2-cap" style="margin:0">'+(profile.reprise
+    ? FT('On démarre un cran sous ton habitude. Chaque exercice se règle sur tes deux premières séries.','We start one notch below your usual level. Each exercise tunes itself on your first two sets.')
+    : FT('Chaque exercice se règle sur tes deux premières séries.','Each exercise tunes itself on your first two sets.'))+'</p>';
+};
+
+/* ---------- Temps : un anneau qui se remplit, ¼ ½ ¾ puis plein ---------- */
+function onbRing(f){
+  const c=2*Math.PI*9;
+  return '<svg class="ki ob2-ic" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" opacity=".22"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-dasharray="'+(c*f).toFixed(2)+' '+c.toFixed(2)+'" transform="rotate(-90 12 12)"/></svg>';
+}
+onbTempsRender=function(){
+  const el=document.getElementById('obTempsBody'); if(!el) return;
+  const cur=onbSem(), def=onbSemDefaut(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  el.innerHTML='<h2 class="gap8">'+FT('Combien de temps tous les 2 jours ?','How long every 2 days?')+'</h2>'
+    +'<p class="sub gap20">'+FT('En une ou plusieurs fois. Tu pourras changer quand tu veux.','In one go or several. You can change it any time.')+'</p>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">'
+    +FEED_PAR_SEM.map((w,i)=>{
+      const tags=(i===0?'<span>'+FT('Le minimum','The minimum')+'</span>':'')+(w===def?'<span>'+FT('Choisi pour toi','Picked for you')+'</span>':'');
+      return '<div class="ob-opt'+(w===cur?' sel':'')+'" onclick="onbPickSem('+w+')" data-val="'+w+'"><div class="ob-icon">'+onbRing((i+1)/FEED_PAR_SEM.length)+'</div>'
+      +'<div style="flex:1"><div class="ob-label ob2-tags"><b style="font-weight:600">'+feedPart(w)+' min</b>'+tags+'</div><div class="ob-desc">'+FT('environ '+feedSemTxt(w)+' par semaine','about '+feedSemTxt(w)+' a week')+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>';
+    }).join('')
+    +'</div>';
+  document.getElementById('obTempsNext').textContent=FT('Continuer →','Continue →');
+};
+
+/* ---------- Barre et bandes ---------- */
+const ONB_BANDES=[['faible',3,'Faible','Light'],['moyenne',6,'Moyenne','Medium'],['forte',10,'Forte','Strong']];
+function onbBarIc(dash){
+  return '<svg class="ki ob2-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(dash?' stroke-dasharray="2 2.6"':'')+'><path d="M2.5 12h4M17.5 12h4"/><rect x="6.5" y="8.5" width="11" height="7" rx="2.2"/></svg>';
+}
+function onbBandeIc(w){ return '<svg class="ki ob2-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12h15" stroke-width="'+w+'"/></svg>'; }
+onbBarreRender=function(){
+  const el=document.getElementById('obBarreBody'); if(!el) return;
+  const cur=profile.barre, ban=profile.bandes||(profile.bandes=[]), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  const opt=(v,ic,l,d)=>'<div class="ob-opt'+(cur===v?' sel':'')+'" onclick="onbPickBarre('+v+')"><div class="ob-icon">'+ic+'</div>'
+    +'<div style="flex:1"><div class="ob-label">'+l+'</div><div class="ob-desc">'+d+'</div></div><div class="ob-check">'+(cur===v?check:'')+'</div></div>';
+  let h='<h2 class="gap8">'+FT('As-tu la barre kinmio ?','Do you have the kinmio bar?')+'</h2>'
+    +'<p class="sub gap20">'+FT('Elle change les exercices qu’on te propose.','It changes the exercises we offer you.')+'</p>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">'
+    +opt(true,onbBarIc(false),FT('Oui, je l’ai','Yes, I have it'),FT('Tous les exercices, avec la barre et les bandes','Every exercise, with the bar and bands'))
+    +opt(false,onbBarIc(true),FT('Pas encore','Not yet'),FT('Les exercices sans matériel pour commencer','No-equipment exercises to start with'))+'</div>';
+  if(cur===false) h+='<p class="ob2-cap">'+FT('Tu pourras l’ajouter plus tard dans Profil › Mon équipement : le fil se recompose avec la barre.','You can add it later in Profile › My equipment: your feed rebuilds with the bar.')+'</p>';
+  if(cur===true) h+=onbBandesHtml('onbBande')+'<p class="ob2-cap">'+FT('Tes exercices ne dépasseront pas ta bande la plus forte. Tu pourras en ajouter dans Profil › Mon équipement.','Your exercises will never go beyond your strongest band. You can add more in Profile › My equipment.')+'</p>';
+  el.innerHTML=h;
+  const b=document.getElementById('obBarreNext'); b.textContent=FT('Continuer →','Continue →'); b.disabled=(cur!==true && cur!==false) || (cur===true && !ban.length);
+};
+function onbBandesHtml(fn,list){
+  const ban=list||profile.bandes||[], check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  return '<div class="ob2-sec">'+FT('Quelles bandes as-tu ?','Which bands do you have?')+'</div><p class="ob2-cap">'+FT('Plusieurs choix possibles.','Several choices possible.')+'</p>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">'
+    +ONB_BANDES.map(b=>{ const on=ban.includes(b[0]); return '<div class="ob-opt'+(on?' sel':'')+'" role="checkbox" aria-checked="'+on+'" onclick="'+fn+'(\''+b[0]+'\')"><div class="ob-icon">'+onbBandeIc(b[1])+'</div>'
+      +'<div style="flex:1"><div class="ob-label">'+FT(b[2],b[3])+'</div></div><div class="ob-check">'+(on?check:'')+'</div></div>'; }).join('')+'</div>';
+}
+function onbPickBarre(v){ profile.barre=v; onbBarreRender(); }
+function onbBande(k){ const a=profile.bandes||(profile.bandes=[]), i=a.indexOf(k); if(i<0) a.push(k); else a.splice(i,1); onbBarreRender(); }
+
+/* ---------- Positions : tout est coché au départ ---------- */
+function onbPosCap(){
+  const c=document.getElementById('ob1Cap'); if(c) c.style.visibility=posSelections.size<3 ? 'visible' : 'hidden';
+  const b=document.getElementById('ob1next'); if(b) b.disabled=posSelections.size===0;
+}
+function onbPosRender(){
+  const scr=document.getElementById('ob1'); if(!scr) return;
+  const h2=scr.querySelector('h2'), sub=document.getElementById('ob1Sub'), box=document.getElementById('pos_opts');
+  [h2,sub,box].forEach(x=>x&&x.setAttribute('data-notranslate',''));
+  h2.textContent=FT('Dans quelles positions t’entraînes-tu ?','Which positions do you train in?');
+  sub.textContent=FT('Garde celles qui te vont. Tes séances s’adaptent.','Keep the ones that suit you. Your sessions adapt.');
+  const all=box.querySelector('[data-val="toutes"]'); if(all) all.remove();
+  const D={debout:[FT('Debout','Standing'),FT('Sur tes deux pieds','On both feet')], assis:[FT('Assis','Seated'),FT('Sur une chaise ou un fauteuil','On a chair or armchair')], allonge:[FT('Allongé','Lying down'),FT('Au sol ou sur un lit','On the floor or a bed')]};
+  if(!posSelections.size) Object.keys(D).forEach(k=>posSelections.add(k));
+  const check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
+  box.querySelectorAll('.ob-opt[data-val]').forEach(o=>{
+    const k=o.getAttribute('data-val'), d=D[k]; if(!d) return;
+    o.querySelector('.ob-label').textContent=d[0];
+    let ds=o.querySelector('.ob-desc'); if(!ds){ ds=document.createElement('div'); ds.className='ob-desc'; o.querySelector('.ob-label').after(ds); }
+    ds.textContent=d[1];
+    const on=posSelections.has(k); o.classList.toggle('sel',on); o.querySelector('.ob-check').innerHTML=on?check:'';
+  });
+  let cap=document.getElementById('ob1Cap');
+  if(!cap){ cap=document.createElement('p'); cap.id='ob1Cap'; cap.className='ob2-cap'; cap.setAttribute('data-notranslate',''); box.after(cap); }
+  cap.textContent=FT('Ton fil se limite à ces positions.','Your feed is limited to these positions.');
+  onbPosCap();
+}
+const onb2ToggleBase=toggleMulti;
+toggleMulti=function(el){
+  if(onbNew() && el.classList.contains('sel') && posSelections.size<=1) return;   // une position au moins reste cochée
+  onb2ToggleBase(el); if(onbNew()) onbPosCap();
+};
+
+/* ---------- À propos de toi : l'âge est nécessaire, le reste est facultatif ---------- */
+onbAboutRender=function(){
+  const el=document.getElementById('obAboutBody'); if(!el) return;
+  const opt=' <span>'+FT('· facultatif','· optional')+'</span>', bad=!!profile.age && !onbAgeOk();
+  const scr=document.getElementById('ob_about'), lab=scr.querySelector('div[style*="font-size:12px"]'); if(lab) lab.textContent=FT('Dernière étape','Last step');
+  el.innerHTML='<h2 class="gap8">'+FT('À propos de toi','About you')+'</h2>'
+    +'<p class="sub gap20">'+FT('Pour que les calories et les repères d’effort soient les tiens.','So calories and effort markers are your own.')+'</p>'
+    +'<label class="onb-lab" for="obAge">'+FT('Ton âge','Your age')+' <span>'+FT('· nécessaire','· required')+'</span></label><div class="onb-field'+(bad?' bad':'')+'" id="obAgeBox"><input id="obAge" inputmode="numeric" maxlength="3" autocomplete="off" value="'+(profile.age||'')+'" oninput="onbAboutSet(\'age\',this)"><em>'+FT('ans','years')+'</em></div><div class="ob2-err" id="obAgeErr" '+(bad?'':'hidden')+'>'+FT('Entre 10 et 100 ans.','Between 10 and 100.')+'</div>'
+    +'<label class="onb-lab" for="obPoids">'+FT('Ton poids','Your weight')+opt+'</label><div class="onb-field"><input id="obPoids" inputmode="numeric" maxlength="3" autocomplete="off" value="'+(profile.poids||'')+'" oninput="onbAboutSet(\'poids\',this)"><em>kg</em></div>'
+    +'<div class="onb-lab">'+FT('Ton sexe','Your sex')+opt+'</div><div class="onb-sexe">'
+    +[['F',FT('Femme','Woman')],['H',FT('Homme','Man')],['',FT('Je ne réponds pas','Prefer not to say')]].map(o=>'<button class="'+(profile.sexe===o[0]?'on':'')+'" onclick="onbAboutSexe(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
+  const b=document.getElementById('obAboutNext'); b.textContent=onbNew() ? FT('Voir mon fil →','See my feed →') : FT('Continuer →','Continue →'); b.disabled=!onbAgeOk();
+  let cap=document.getElementById('obAboutCap');
+  if(!cap){ cap=document.createElement('p'); cap.id='obAboutCap'; cap.className='ob2-cap'; cap.setAttribute('data-notranslate',''); cap.style.cssText='margin:0 0 10px;text-align:center'; b.before(cap); }
+  cap.textContent=FT('Tu pourras tout modifier dans ton Profil.','You can change everything in your Profile.');
+};
+onbAboutSet=function(k,input){
+  input.value=input.value.replace(/\D/g,''); profile[k]=input.value; document.getElementById('obAboutNext').disabled=!onbAgeOk();
+  if(k==='age'){ const bad=!!input.value && !onbAgeOk(); document.getElementById('obAgeBox').classList.toggle('bad',bad); document.getElementById('obAgeErr').hidden=!bad; }
+};
+
+/* ---------- Matériel : la barre et les bandes qu'on a ---------- */
+const ONB_TOUTES=ONB_BANDES.map(b=>b[0]);
+function onbBandesDe(eq){ return eq && eq.elastique ? ((eq.bandes&&eq.bandes.length) ? eq.bandes : ONB_TOUTES) : []; }
+const onb2StoreBase=onbStore;
+onbStore=function(){ onb2StoreBase(); if(feedPrefs.onb){ feedPrefs.onb.bandes=(profile.bandes||[]).slice(); feedSave(); } };
+const onb2PrefillBase=onbPrefill;
+onbPrefill=function(){ onb2PrefillBase(); if(feedPrefs.onb && Array.isArray(feedPrefs.onb.bandes)) profile.bandes=feedPrefs.onb.bandes.slice(); };
+const onb2MatBase=feedMatSet;
+feedMatSet=function(m){
+  const old=((userProfileData.equipement||{}).bandes||[]).slice();
+  onb2MatBase(m);
+  const eq=userProfileData.equipement; eq.bandes=m==='' ? (old.length?old:ONB_TOUTES.slice()) : old; feedPrefs.equip=Object.assign({},eq); feedSave();
+};
+const onb2EqRender=renderEquipmentScreen;
+renderEquipmentScreen=function(){
+  onb2EqRender();
+  const card=document.getElementById('equipElastiqueCard'), own=userProfileData.equipement; if(!card) return;
+  card.style.display='none';
+  let box=document.getElementById('equipBandes');
+  if(!box){ box=document.createElement('div'); box.id='equipBandes'; box.setAttribute('data-notranslate',''); card.after(box); }
+  const ban=onbBandesDe(own);
+  box.style.display=own.bar?'':'none';
+  box.innerHTML=onbBandesHtml('onbEquipBande',ban)+'<p class="ob2-cap">'+FT('Tes exercices ne dépasseront pas ta bande la plus forte.','Your exercises will never go beyond your strongest band.')+'</p>';
+};
+function onbEquipBande(k){
+  const own=userProfileData.equipement, a=onbBandesDe(own).slice(), i=a.indexOf(k);
+  if(i<0) a.push(k); else a.splice(i,1);
+  own.bandes=a; own.elastique=a.length>0;
+  feedPrefs.equip=Object.assign({},own); feedQueue=[]; feedActiveIdx=0; feedSave(); renderEquipmentScreen();
+}
+
+
+/* ---------- L'échelle des crans : trois bandes, trois crans chacune (15 déc. 2026) ----------
+   Pour les exercices « Barre avec élastique », le niveau est un pas de 1 à 9 : bande faible 1–3, moyenne 4–6, forte 7–9.
+   On avance d'un cran à la fois, en sautant la bande qu'on n'a pas ; on ne dépasse jamais la bande la plus forte qu'on a.
+   Les autres exercices (cardio, mobilité, barre seule) gardent leur échelle de 1 à 5. */
+const ONB_PAS=['faible','moyenne','forte'];
+function feedLadder(ex){
+  if(!ex || ex.equipement!=='Barre avec élastique') return null;
+  const eq=userProfileData.equipement||{}; if(!eq.bar) return null;
+  const ban=onbBandesDe(eq); if(!ban.length) return null;
+  const L=[]; ONB_PAS.forEach((b,i)=>{ if(ban.includes(b)) for(let c=1;c<=3;c++) L.push(i*3+c); });
+  return L;
+}
+function feedLvSnap(ex,n){ const L=feedLadder(ex); if(!L) return Math.max(1,Math.min(5,n)); const b=L.filter(x=>x<=n); return b.length ? b[b.length-1] : L[0]; }
+function feedLvMove(ex,n,d){ const L=feedLadder(ex); if(!L) return Math.max(1,Math.min(5,n+d)); const i=L.indexOf(feedLvSnap(ex,n)); return L[Math.max(0,Math.min(L.length-1,i+d))]; }
+function feedLvMax(ex){ const L=feedLadder(ex); return L ? L[L.length-1] : 5; }
+function feedLvMin(ex){ const L=feedLadder(ex); return L ? L[0] : 1; }
+function feedLvPos(ex,n){ const L=feedLadder(ex); return L ? [L.indexOf(feedLvSnap(ex,n))+1, L.length] : [Math.max(1,Math.min(5,n)),5]; }
+function feedLvN(ex,n){ const L=feedLadder(ex); if(!L) return n; return 1+L.indexOf(feedLvSnap(ex,n))*4/(L.length-1); }   // sa place sur l'échelle de 1 à 5, pour la jauge et le score
+function feedLvFromN(ex,c){ const L=feedLadder(ex); return L ? L[Math.round((Math.max(1,Math.min(5,c))-1)*(L.length-1)/4)] : Math.max(1,Math.min(5,c)); }
+function feedCranTxt(ex,n,maj){
+  const L=ex && feedLadder(ex); if(!L){ const t=FT('cran ','notch ')+n; return maj ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+  n=feedLvSnap(ex,n); const bi=Math.floor((n-1)/3), c=(n-1)%3+1, b=ONB_BANDES[bi];
+  const t=FT('bande '+b[2].toLowerCase()+' · cran '+c, b[3].toLowerCase()+' band · notch '+c);
+  return maj ? t.charAt(0).toUpperCase()+t.slice(1) : t;
+}
+/* Le point de départ : l'habitude d'entraînement dit où commencer ; « je reprends » descend d'un cran. */
+function feedStart(ex){
+  const h=profile.habitude || (feedPrefs.onb||{}).habitude, rep=profile.habitude ? profile.reprise : (feedPrefs.onb||{}).reprise;
+  let s={debute:1, occasionnel:2, habitude:4, intensif:5}[h] || 1;
+  s=feedLvSnap(ex,s);
+  if(rep && (h==='habitude' || h==='intensif')) s=feedLvMove(ex,s,-1);
+  return s;
+}
+function feedLvBande(ex,n){ const L=feedLadder(ex); return L ? ONB_BANDES[Math.floor((feedLvSnap(ex,n)-1)/3)] : null; }
+
+/* ---------- Arrivée sur le fil : pas de check-in la première fois, un seul indice pour glisser ---------- */
+const onb2AfterBase=goAfterSummary;
+goAfterSummary=function(){
+  const nv=onbNew();
+  if(nv){ feedPrefs.ckDay=feedDayKey(); feedPrefs.glisse=true; delete feedPrefs.glisseVu; }   // le check-in revient dès demain
+  onb2AfterBase.apply(this,arguments);
+  if(!nv) return;
+  const bar=userParcours!=='B' || profile.barre!==false;
+  const ban=bar ? (userParcours==='B' ? (profile.bandes||[]).slice() : ONB_TOUTES.slice()) : [];
+  const eq={bar, elastique:bar && ban.length>0, bandes:ban};
+  userProfileData.equipement=eq; feedPrefs.equip=Object.assign({},eq); feedSave();
+  if(eq.elastique!==bar){ feedQueue=[]; feedActiveIdx=0; try{ renderFeed(); }catch(e){} }
+};
+const FEED_CHEV_HAUT='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+function onbGlisseVu(){ if(feedPrefs.glisseVu) return; feedPrefs.glisseVu=true; feedSave(); document.querySelectorAll('.fglisse').forEach(x=>x.remove()); }
+function onbGlisseHint(){
+  if(!feedPrefs.glisse || feedPrefs.glisseVu) return;
+  const list=document.querySelector('#feed .feed-list'); if(!list) return;
+  const c=list.querySelector('.fcard[data-id]'), fi=c && c.querySelector('.finfo'); if(!fi || fi.querySelector('.fglisse')) return;
+  fi.insertAdjacentHTML('afterbegin','<div class="fglisse" data-notranslate>'+FEED_CHEV_HAUT+'<span>'+FT('Glisse pour un autre exercice','Swipe for another exercise')+'</span></div>');
+  list.addEventListener('scroll',function f(){ if(list.scrollTop>24){ onbGlisseVu(); list.removeEventListener('scroll',f); } },{passive:true});
+}
+const onb2RenderFeed=renderFeed;
+renderFeed=function(){ onb2RenderFeed.apply(this,arguments); onbGlisseHint(); };
+const onb2LaunchBase=feedLaunch;
+feedLaunch=function(){ onbGlisseVu(); return onb2LaunchBase.apply(this,arguments); };
+
+/* ---------- Première fiche : un pictogramme par ligne ---------- */
+function onbIc(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
+const ONB_IC={
+  Debout:'<use href="#ki-ob-standing"/>', Assis:'<use href="#ki-ob-seated"/>', 'Allongé':'<use href="#ki-ob-lying"/>',
+  bande:'<path d="M4.5 12h15" stroke-width="5"/>',
+  main:'<path d="M2.5 12h4M17.5 12h4"/><rect x="6.5" y="8.5" width="11" height="7" rx="2.2"/>',
+  cran:'<use href="#ki-ob-lvl3"/>',
+  tel:'<rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/>'
+};
+const onb2LignesBase=feedSetupLignes;
+feedSetupLignes=function(ex){
+  const l=onb2LignesBase(ex), pos=onbPosFor(ex,feedPosMap[ex.id]);
+  l[0].ic=ONB_IC[pos]||ONB_IC.Debout;
+  for(let i=1;i<l.length;i++){
+    const t=l[i].t;
+    l[i].ic = /cran|notch/i.test(t) ? ONB_IC.cran : /^(Bande|Band)$/.test(t) ? ONB_IC.bande : /^(Barre|Bar in)/.test(t) ? ONB_IC.main : ONB_IC.tel;
+  }
+  return l;
+};
+feedSetupTxt=function(){
+  const st=feedSetupState; if(!st) return; const ex=st.ex, f=feedFiche(ex);
+  const tab=(k,t)=>'<button class="'+(st.vid===k?'on':'')+'" aria-pressed="'+(st.vid===k)+'" onclick="feedSetupTab(\''+k+'\')">'+t+'</button>';
+  document.getElementById('fsTabs').innerHTML=tab('geste',FT('Le geste','The move'))+tab('inst',FT('Installation','Set-up'));
+  const el=document.getElementById('fsTxt'), vid=document.getElementById('fsVideo');
+  if(st.vid!=='inst'){
+    if(vid) vid.classList.remove('tight');
+    el.innerHTML=(f[2]?'<p class="fs-geste">'+f[2]+'</p>':'')+(f[3]?'<p class="fs-att"><b>'+FT('À retenir','Remember')+'</b><span>'+f[3]+'</span></p>':'');
+    return;
+  }
+  const L=feedSetupLignes(ex);
+  if(vid) vid.classList.toggle('tight',L.length>=4);   // quatre lignes : la vidéo se serre pour que tout tienne
+  el.innerHTML=(st.same?'<div class="fs-same">'+FEED_CHECK+FT('Même installation qu’avant','Same set-up as before')+'</div>':'')
+    +'<ul class="fs-list">'+L.map(r=>'<li>'+(r.ic?'<i class="ic">'+onbIc(r.ic)+'</i>':'')+'<span><b>'+r.t+'</b><small>'+r.s+'</small></span></li>').join('')+'</ul>';
+};
+
+/* ---------- Après le premier exercice : rappels et santé, puis le compte ---------- */
+const ONB_SVG_CLOCHE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+const ONB_SVG_CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+enableObSummaryNotifs=function(){
+  const b=document.getElementById('obSummaryNotifBanner'); if(!b) return;
+  b.classList.add('on'); const bt=b.querySelector('button'); if(bt) bt.outerHTML='<span class="oui">'+ONB_SVG_CHECK+FT('Activés','On')+'</span>';
+};
+const onb2ConsentBase=onbConsentDecor;
+onbConsentDecor=function(scr){
+  onb2ConsentBase(scr);
+  if(!onbNew() || !window._onbSuite) return;
+  const sc=scr.querySelector('.scroll'); if(!sc) return;
+  const first=!sc.dataset.o2; sc.dataset.o2='1';
+  const h2=sc.querySelector('h2'), sub=sc.querySelector('p.sub'), rows=sc.querySelectorAll('.ob-opt'), ban=document.getElementById('obSummaryNotifBanner');
+  const android=/Android/i.test(navigator.userAgent), keep=first ? (android?rows[1]:rows[0]) : document.getElementById('ob2keep'), drop=first ? (android?rows[0]:rows[1]) : null;
+  if(first){
+    keep.id='ob2keep';
+    const share=document.getElementById('obConsentCoachShare'); if(share) share.style.display='none';
+    if(drop) drop.style.display='none';
+    if(keep) keep.style.marginTop='0';
+    ban.className='ob2-notif'; ban.removeAttribute('style');
+    const h1=document.createElement('div'); h1.className='ob2-sech'; h1.id='ob2h1';
+    const h3=document.createElement('div'); h3.className='ob2-sech'; h3.id='ob2h3';
+    sub.after(h1); h1.after(ban); ban.after(h3); h3.after(keep);
+    const note=[...sc.children].find(c=>/GDPR|RGPD/.test(c.textContent) && !c.classList.contains('ob-opt') && c.id!=='obSummaryNotifBanner'); if(note){ note.id='ob2note'; note.style.marginTop='16px'; }
+  }
+  [h2,sub,ban,keep,document.getElementById('ob2h1'),document.getElementById('ob2h3'),document.getElementById('ob2note')].forEach(x=>x&&x.setAttribute('data-notranslate',''));
+  h2.textContent=FT('Rappels et santé','Reminders and health'); sub.textContent=FT('Facultatif. Tu pourras tout changer dans ton Profil.','Optional. You can change everything in your Profile.');
+  document.getElementById('ob2h1').textContent=FT('Rappels','Reminders'); document.getElementById('ob2h3').textContent=FT('Santé · facultatif','Health · optional');
+  if(!ban.classList.contains('on')) ban.innerHTML=ONB_SVG_CLOCHE+'<div>'+FT('On te fait signe après 2 jours sans séance','We nudge you after 2 days without a session')+'</div><button onclick="enableObSummaryNotifs()">'+FT('Activer','Turn on')+'</button>';
+  else { const o=ban.querySelector('.oui'); if(o) o.lastChild.textContent=FT('Activés','On'); const d=ban.querySelector('div'); if(d) d.textContent=FT('On te fait signe après 2 jours sans séance','We nudge you after 2 days without a session'); }
+  if(keep){ const lab=keep.querySelector('.ob-label'); if(lab){ lab.setAttribute('data-notranslate',''); lab.textContent=android?'Health Connect':'Apple Health'; const d=lab.nextElementSibling; if(d){ d.setAttribute('data-notranslate',''); d.textContent=FT('Fréquence cardiaque et séances','Heart rate and sessions'); } } }
+  const note=document.getElementById('ob2note'); if(note) note.innerHTML='<svg class="ki" style="display:inline-block;width:12px;height:12px;vertical-align:-1px"><use href="#ki-ob-lock"/></svg> '+FT('Données chiffrées, traitées dans le respect du RGPD. Révocables à tout moment dans Profil › Santé.','Encrypted data, handled in line with GDPR. Revocable any time in Profile › Health.');
+  const cta=document.getElementById('obConsentCta'); if(cta){ cta.dataset.base=cta.dataset.base||cta.textContent; cta.textContent=FT('Continuer →','Continue →'); }
+};
+const onb2CompteBase=onbCompteDecor;
+onbCompteDecor=function(){
+  onb2CompteBase();
+  const scr=document.getElementById('signup_decouverte'); if(!scr || !window._onbSuite) return;
+  const sc=scr.querySelector('.scroll'), b=feedPrefs.lastBilan||{};
+  const pct=b.sets ? feedScorePct(b.sets) : null, nom=b.nom || (b.sets && b.sets.length===1 && b.sets[0].nom) || '';
+  const ey=sc.querySelector('.eyebrow'); if(ey) ey.style.display='none';
+  let res=document.getElementById('onbRes');
+  if(!res){ res=document.createElement('div'); res.id='onbRes'; res.className='ob2-res'; res.setAttribute('data-notranslate',''); sc.querySelector('p.sub').after(res); }
+  res.style.display=nom?'':'none';
+  res.innerHTML='<span class="ck">'+ONB_SVG_CHECK+'</span><div><b>'+(nom?feedNom(nom):'')+'</b>'+(pct!=null?'<small>'+pct+FT(' % au-dessus du seuil','% above the threshold')+'</small>':'')+'</div>';
+  const pr=document.getElementById('signupPrenom'), em=document.getElementById('signupEmailNew'), pw=document.getElementById('signupPassword'), cta=document.getElementById('signupCta');
+  if(!sc.dataset.o2){
+    sc.dataset.o2='1';
+    const soc=sc.querySelector('.social-btn').parentElement, sep=[...sc.children].find(c=>c.querySelector && !c.querySelector('input') && c.children.length===3 && /^or$|^ou$/i.test((c.children[1].textContent||'').trim()));
+    if(sep) sep.remove();
+    const or=document.createElement('div'); or.className='ob2-or'; or.id='ob2or'; or.innerHTML='<i></i><span></span><i></i>';
+    res.after(soc); soc.after(or); soc.style.marginBottom='0';
+    or.after(pr); pr.after(em);
+    const w=document.createElement('div'); w.className='ob2-pw'; pw.before(w); w.appendChild(pw);
+    const eye=document.createElement('button'); eye.type='button'; eye.id='ob2eye';
+    eye.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    eye.onclick=()=>{ pw.type=pw.type==='password'?'text':'password'; };
+    w.appendChild(eye); pw.style.marginBottom='0';
+  }
+  document.querySelector('#ob2or span').textContent=FT('ou avec ton e-mail','or with your email'); document.getElementById('ob2or').setAttribute('data-notranslate','');
+  pr.placeholder=FT('Prénom','First name'); em.placeholder=FT('E-mail','Email'); pw.placeholder=FT('Mot de passe','Password');
+  document.getElementById('ob2eye').setAttribute('aria-label',FT('Afficher le mot de passe','Show password'));
+  cta.textContent=FT('Commencer mon essai gratuit →','Start my free trial →');
+};
 </script>
 
 <script id="feedDemoSeed">
@@ -31183,7 +31689,7 @@ renderRoleSwitcher=function(elId){
   function seedPerf(){
     const put=(id,rows)=>{ const L=feedPerfLog(id), e=feedExById(id); if(!e) return;
       for(let i=L.length-1;i>=0;i--) if(L[i].demo) L.splice(i,1);
-      const base=feedLevelNext(id); rows.forEach(r=>{ const ts=dayAt(-r[0],18,30), sec=feedFmt(e)==='s'; L.push({run:ts, ts, lv:Math.max(1,base+r[1]), pct:r[2], tenu:sec?r[3]:Math.round(r[3]/4), len:sec?45:feedRepsBase(e), sec, demo:1}); });
+      const base=feedLevelNext(id); rows.forEach(r=>{ const ts=dayAt(-r[0],18,30), sec=feedFmt(e)==='s'; L.push({run:ts, ts, lv:feedLvMove(e,base,r[1]), pct:r[2], tenu:sec?r[3]:Math.round(r[3]/4), len:sec?45:feedRepsBase(e), sec, demo:1}); });
       L.sort((a,b)=>a.ts-b.ts); };
     // [il y a N jours, cran par rapport au réglage actuel, %, secondes tenues]
     put('EX-S01',[[52,-2,70,90],[38,-1,66,45],[26,-1,68,45],[19,-1,84,90],[14,-1,93,90],[4,0,71,300],[2,0,82,45]]);   // les deux dernières tombent sur des jours de l’historique (Bilans)
@@ -31215,7 +31721,7 @@ renderRoleSwitcher=function(elId){
     const T=feedPrefs.trace=[], h2=userSessionHistory.find(h=>h.date>=dayAt(-2,0,0) && h.date<dayAt(-1,0,0));
     const e=h2 && (h2.exoIds||[]).map(feedExById).find(x=>x && !feedMob(x) && !feedLibre(x));
     T.push({ts:dayAt(-5,18,20), fr:'Allégé : tu étais à plat', en:'Eased off: you were tired', cle:'demo'});
-    if(e) T.push({ts:dayAt(-2,18,40), fr:feedNom(e.nom)+' monté au cran '+feedLevelNext(e.id), en:feedNom(e.nom)+' up to notch '+feedLevelNext(e.id), cle:'demo'});
+    if(e) T.push({ts:dayAt(-2,18,40), fr:feedNom(e.nom)+' monté à '+feedCranTxt(e,feedLevelNext(e.id)), en:feedNom(e.nom)+' up to '+feedCranTxt(e,feedLevelNext(e.id)), cle:'demo'});
   }
   function seedNotifs(){
     if(typeof NOTIFS==='undefined') return; const ic=NOTIFS[0]&&NOTIFS[0].ic;
