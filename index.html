@@ -1586,6 +1586,38 @@ button.pv-hsem{cursor:pointer}
 .pv-rec .th{width:48px;height:48px;border-radius:12px;background-size:cover;background-position:center;flex:none}
 .pv-jour .g small{flex-wrap:wrap;gap:2px 10px}
 .pv-jour .g small .tr{display:flex;align-items:center;gap:6px}
+/* Progrès : régularité en fenêtres, record en grand, historique à une ligne */
+.pv-cells{display:grid;gap:4px;width:124px}
+.pv-cells i{aspect-ratio:1;border-radius:5px;background:var(--border)}
+.pv-cells i.o{background:var(--brand-fixed)}
+.pv-cells i.n{background:none;box-shadow:inset 0 0 0 2px var(--brand-fixed)}
+.pv-cells.sm{gap:2px}.pv-cells.sm i{border-radius:2px}
+.pv-cells.big{width:100%;gap:5px}.pv-cells.big i{border-radius:6px}
+.pv-leg{display:flex;gap:16px;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--gray2)}
+.pv-leg span{display:flex;align-items:center;gap:6px}
+.pv-leg i{width:11px;height:11px;border-radius:3px;background:var(--border)}
+.pv-leg i.o{background:var(--brand-fixed)}.pv-leg i.n{background:none;box-shadow:inset 0 0 0 2px var(--brand-fixed)}
+.pv-fen{margin-top:12px}.pv-fen b{color:var(--white)}
+.pv-jrs{margin-top:14px;text-align:center}
+.pv-hero{position:relative;display:block;width:100%;height:178px;padding:0;margin:6px 0 2px;border:0;border-radius:20px;overflow:hidden;text-align:left;font-family:inherit;color:#fff;cursor:pointer;background:var(--bg2)}
+.pv-hero .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.pv-hero .bg svg{width:56px;height:56px}
+.pv-hero .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,15,0) 35%,rgba(10,10,15,.88) 100%)}
+.pv-hero .tx{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pv-hero .tx em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--bg);background:var(--brand-fixed);border-radius:8px;padding:2px 9px}
+.pv-hero .tx b{font-family:var(--font-head);font-size:24px;font-weight:800;letter-spacing:-.5px;color:#fff}
+.pv-hero .tx span{font-size:13.5px;font-weight:600;color:#E3E3EA}
+.pv-rec .th{width:56px;height:56px;border-radius:14px}
+.pv-jour .dj{flex:none;width:74px;font-size:16px;font-weight:800;white-space:nowrap}
+.pv-jour .g{flex:1;min-width:0}
+.pv-jour .fi{display:flex;align-items:center;gap:9px;color:var(--white)}
+.pv-jour .fi svg{opacity:.85}
+.pv-jour .g small{margin-top:6px}
+.pv-jour .m{text-align:right}.pv-jour .m small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--gray2)}
+.fp-hero{width:100%;height:170px;border-radius:20px;background-size:cover;background-position:center;margin:4px 0 14px}
+.fp-hero svg{width:56px;height:56px}
+.fp-rec{color:var(--white)}
+.fp-gap{height:6px}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -27703,7 +27735,6 @@ function feedBilanDetail(sets,X){
       +row(FT('Régularité','Regularity'), reg<.14?FT('Régulier','Steady'):FT('Un peu irrégulier','A bit uneven'))
       +row(FT('Amplitude','Range'), amp>=.88?FT('Complète','Full'):FT('Parfois partielle','Sometimes partial'));
   }
-  h+=H(FT('Charge','Load'))+row(FT('Cette séance','This session'), sm.charge);
   if(pr.calories) h+='<div class="bl-foot-n">'+FT('Calories estimées, à 20 à 30 % près.','Calories are an estimate, give or take 20 to 30%.')+'</div>';
   return h;
 }
@@ -27779,7 +27810,7 @@ function feedCoachAct(a){   /* écran de démonstration : en séance, la proposi
    PROGRÈS PAR EXERCICE (écran 15)
    ============================================================================================ */
 let feedPxId=null, feedPxWeeks=4;
-function feedProgExoOpen(id){ feedPxId=id; feedPxWeeks=4; feedProgExoRender(); go('feedProgExo'); }
+function feedProgExoOpen(id){ feedPxId=id; feedPxWeeks=12; feedProgExoRender(); go('feedProgExo'); }
 function feedPxSet(w){ feedPxWeeks=w; feedProgExoRender(); }
 function feedSeries(id,key,weeks){
   const lg=feedExoLog(id), out=[];
@@ -27802,11 +27833,11 @@ function feedProgExoRender(){
   const ex=feedExById(feedPxId); if(!ex) return;
   const lg=feedExoLog(ex.id), pr=feedProfil(), W=feedPxWeeks;
   document.getElementById('fpeTitle').textContent=FT('Progrès','Progress');
-  const lim=W>=24 ? 0 : feedMonday(W-1).getTime(), R=feedPerfLog(ex.id).filter(x=>x.ts>=lim);
-  let h='<div class="fp-h">'+feedNom(ex.nom)+'</div><div class="bl-sub">'+(feedMob(ex)?FT('Pas de score en mobilité','No score for mobility'):feedLibre(ex)?FT('Sans barre, pas de score','No bar, no score'):FT('Ta meilleure série, séance après séance','Your best set, session after session'))+'</div>'
-    +'<div class="fp-chips">'+[[4,FT('4 semaines','4 weeks')],[12,FT('12 semaines','12 weeks')],[24,FT('Tout','All')]].map(c=>'<button class="'+(c[0]===W?'on':'')+'" onclick="feedPxSet('+c[0]+')">'+c[1]+'</button>').join('')+'</div>';
+  const R=feedPerfLog(ex.id), rec=R.length>1 ? R.reduce((m,x)=>feedPerfBetter(x,m)?x:m) : null;
+  let h=feedExThumb(ex,'fp-hero')+'<div class="fp-h">'+feedNom(ex.nom)+'</div><div class="bl-sub">'+(rec ? '<b class="fp-rec">'+FT('Record du ','Record on ')+feedDateCourte(rec.ts)+'</b> · '+FT('cran ','notch ')+rec.lv+' · '+rec.pct+' % '+FT('à bon effort','at good effort') : feedMob(ex)?FT('Pas de score en mobilité','No score for mobility'):feedLibre(ex)?FT('Sans barre, pas de score','No bar, no score'):FT('Ta meilleure série, séance après séance','Your best set, session after session'))+'</div>'
+    +'<div class="fp-gap"></div>';
   if(R.length){
-    h+=feedPerfChart(R.slice(-8))+'<div class="bl-hist">'+R.slice(-5).reverse().map(x=>'<div><span>'+feedDateCourte(x.ts)+'</span><div>'+FT('Cran ','Notch ')+x.lv+'<small>'+(x.sec?feedDureeCourte(x.tenu)+FT(' au-dessus du seuil',' above the threshold'):x.tenu+FT(' répétitions au total',' reps in total'))+'</small></div><b>'+x.pct+' %</b></div>').join('')+'</div>';
+    h+=feedPerfChart(R.slice(-8))+'<div class="bl-hist">'+R.slice(-5).reverse().map(x=>'<div><span>'+feedDateCourte(x.ts)+'</span><div>'+FT('Cran ','Notch ')+x.lv+'<small>'+(x.sec?x.len+' s':x.len+FT(' rép.',' reps'))+'</small></div><b>'+x.pct+' %</b></div>').join('')+'</div>';
   } else if(!feedMob(ex) && !feedLibre(ex)) h+='<div class="fbl-card"><p style="margin:0">'+FT('Fais une série : elle sera ta référence.','Do one set: it will be your baseline.')+'</p></div>';
   let hr=feedSeries(ex.id,'hr',W), hdemo=false;
   if(pr.hr && lg.length){
@@ -30223,10 +30254,19 @@ function feedTranches(p){
   return out;
 }
 function feedEntre(a,b){ return userSessionHistory.filter(h=>h.date>=a && h.date<b); }
-/* Intensité d'une série : le cran, multiplié par la part au-dessus du seuil. Sur 100 ; pondérée par la durée. */
-function feedIntensite(L){
-  let a=0,b=0; L.forEach(h=>{ if(h.lv && h.pct!=null){ const w=h.sec||(h.duree||0)*60||1; a+=w*Math.min(1,(h.lvn||h.lv)/5)*h.pct; b+=w; } });
+/* L'effort : la part du temps passée au-dessus du seuil, la même que « à bon effort » dans le bilan. Pondérée par la durée. */
+function feedEffortPct(L){
+  let a=0,b=0; L.forEach(h=>{ if(h.pct!=null){ const w=h.sec||(h.duree||0)*60||1; a+=w*h.pct; b+=w; } });
   return b ? Math.round(a/b) : null;
+}
+/* Les fenêtres de 2 jours de la période, de la plus ancienne à la plus récente : tenue, en cours ou manquée. */
+function feedFenetres(p){
+  const t=feedMinParJour(), debut=feedDebut(), cour=Math.max(0,Math.floor((feedDayIdx(Date.now())-debut)/2)), out=[];
+  for(let k=cour;k>=0 && out.length<Math.ceil(p/2);k--){
+    const m=(t[debut+2*k]||0)+(t[debut+2*k+1]||0), but=feedPart(feedSemDe(k));
+    out.unshift({k, d0:debut+2*k, min:Math.round(m), but, held:m>=but, now:k===cour});
+  }
+  return out;
 }
 /* Ce qui a été mesuré sur chaque exercice, avec ce qui précède la fenêtre. */
 function feedPerfIds(){ return Object.keys(feedPrefs.perf||{}).filter(id=>{ const e=feedExById(id); return e && !feedMob(e) && !feedLibre(e) && feedPerfLog(id).length; }); }
@@ -30248,7 +30288,7 @@ function feedStatsPeriode(p){
   return {p, a, T, compare:compare && prev.length>0,
     jours:J.j, jours0:J0.j, min:J.m, min0:J0.m,
     barsReg:T.map(t=>{ const L=feedEntre(t[0],t[1]); return p===7 ? L.reduce((s,h)=>s+feedEntryMin(h),0) : new Set(L.map(h=>feedJourDe(h.date))).size; }),
-    int:feedIntensite(cur), int0:feedIntensite(prev), serieInt:T.map(t=>feedIntensite(feedEntre(t[0],t[1]))).filter(v=>v!=null),
+    eff:feedEffortPct(cur), eff0:feedEffortPct(prev), serieEff:T.map(t=>feedEffortPct(feedEntre(t[0],t[1]))).filter(v=>v!=null), fen:feedFenetres(p),
     kcal:kc(cur), kcal0:kc(prev), barsKcal:T.map(t=>kc(feedEntre(t[0],t[1]))), barsMin:T.map(t=>feedEntre(t[0],t[1]).reduce((s,h)=>s+feedEntryMin(h),0)),
     perf:P, crans:P.reduce((s,x)=>s+x.gain,0), battus:P.filter(x=>x.battu).length,
     serieCrans:T.map(t=>P.reduce((s,x)=>s+Math.max(0,Math.max(x.ref.lv,...x.dans.filter(y=>y.ts<t[1]).map(y=>y.lv))-x.ref.lv),0))};
@@ -30276,20 +30316,27 @@ function feedPvCarte(k,titre,val,ecart,haut,dessin){
 function feedPvCap(p,s,barres){
   return '<span class="cap">'+(barres ? (p===7 ? FT('par jour','per day') : FT((p===30?6:15)+' jours par barre',(p===30?6:15)+' days a bar')) : feedDateCourte(s.a)+' – '+feedDateCourte(Date.now()))+'</span>';
 }
+function feedSegHtml(p){
+  return '<div class="pv-seg">'+[7,30,90].map(x=>'<button class="'+(x===p?'on':'')+'" aria-pressed="'+(x===p)+'" onclick="feedPerSet('+x+')">'+feedPerNom(x)+'</button>').join('')+'</div>';
+}
+/* Les fenêtres de 2 jours : pleine = tenue, cerclée = en cours, grise = manquée. */
+function feedPvCells(F,cls){
+  const n=F.length, c=n<=8 ? n : n<=16 ? 8 : 15;
+  return '<span class="pv-cells '+(cls||'')+'" style="grid-template-columns:repeat('+c+',1fr)" aria-hidden="true">'+F.map(f=>'<i class="'+(f.held?'o':f.now?'n':'')+'"></i>').join('')+'</span>';
+}
 function feedEvoHtml(){
-  const p=feedPer(), s=feedStatsPeriode(p), W=124, H=60;
-  let h='<div class="pv-seg">'+[7,30,90].map(x=>'<button class="'+(x===p?'on':'')+'" aria-pressed="'+(x===p)+'" onclick="feedPerSet('+x+')">'+feedPerNom(x)+'</button>').join('')+'</div>';
-  const dj=s.jours-s.jours0;
-  h+=feedPvCarte('reg', FT('Jours d’entraînement','Training days'), s.jours+' <small>'+(p===7?FT('jours sur 7','days out of 7'):FT(s.jours>1?'jours':'jour',s.jours>1?'days':'day'))+'</small>',
-    (s.compare && dj ? feedSigne(dj)+' · ' : '')+s.min+' min', s.compare && dj>0, feedPvBars(s.barsReg,W,H)+feedPvCap(p,s,true));
-  const di=s.int!=null && s.int0!=null ? s.int-s.int0 : null;
-  h+=feedPvCarte('int', FT('Intensité','Intensity'), s.int!=null ? s.int+' <small>/ 100</small>' : '<small>'+FT('pas encore','not yet')+'</small>',
-    s.compare && di!=null ? feedSigne(di) : '', s.compare && di>0, feedPvLine(s.serieInt,W,H)+feedPvCap(p,s,false));
+  const p=feedPer(), s=feedStatsPeriode(p), W=124, H=60, f=feedFlamme();
+  let h=feedSegHtml(p);
+  h+=feedPvCarte('reg', FT('Régularité','Consistency'), f.n+' <small>'+(f.n>1?FT('fenêtres d’affilée','windows in a row'):FT('fenêtre d’affilée','window in a row'))+'</small>',
+    f.record ? FT('record ','best ')+f.record : '', f.n>0 && f.n>=f.record, feedPvCells(s.fen,'sm')+'<span class="cap">'+FT('fenêtres de 2 jours','2-day windows')+'</span>');
+  const de=s.compare && s.eff!=null && s.eff0!=null ? s.eff-s.eff0 : null;
+  h+=feedPvCarte('eff', FT('Effort','Effort'), s.eff!=null ? s.eff+' <small>% '+FT('à bon effort','at good effort')+'</small>' : '<small>'+FT('pas encore','not yet')+'</small>',
+    s.compare && de!=null ? feedSigne(de) : '', s.compare && de>0, feedPvLine(s.serieEff,W,H)+feedPvCap(p,s,false));
   if(feedProfil().calories!==false){
     const dk=s.kcal0 ? Math.round((s.kcal-s.kcal0)/s.kcal0*100) : null;
     h+=feedPvCarte('cal', 'Calories', '≈ '+feedMilliers(s.kcal)+' <small>kcal</small>', s.compare && dk!=null ? feedSigne(dk)+' %' : '', s.compare && dk>0, feedPvBars(s.barsKcal,W,H)+feedPvCap(p,s,true));
   } else h+=feedPvCarte('cal', 'Minutes', s.min+' <small>min</small>', '', false, feedPvBars(s.barsMin,W,H)+feedPvCap(p,s,true));
-  h+=feedPvCarte('ex', FT('Exercices','Exercises'), s.crans ? '+'+s.crans+' <small>'+FT(s.crans>1?'crans':'cran',s.crans>1?'notches':'notch')+'</small>' : (s.perf.length?FT('Stable','Steady'):'<small>'+FT('pas encore','not yet')+'</small>'),
+  h+=feedPvCarte('ex', FT('Progression','Progress'), s.crans ? '+'+s.crans+' <small>'+FT(s.crans>1?'crans':'cran',s.crans>1?'notches':'notch')+'</small>' : (s.perf.length?FT('Stable','Steady'):'<small>'+FT('pas encore','not yet')+'</small>'),
     s.battus ? s.battus+' '+FT(s.battus>1?'records battus':'record battu',s.battus>1?'records beaten':'record beaten') : '', s.battus>0, feedPvLine(s.serieCrans,W,H)+feedPvCap(p,s,false));
   return h;
 }
@@ -30298,19 +30345,22 @@ function feedEvoHtml(){
 function feedProgDetailOpen(k){ feedProgDetail=k; feedProgShow(); const sc=document.querySelector('#progression .scroll'); if(sc) sc.scrollTop=0; }
 function feedProgDetailClose(){ feedProgDetailOpen(null); }
 function feedPvTete(titre,gros){
-  return '<button class="pv-back" onclick="feedProgDetailClose()"><span aria-hidden="true">‹</span> '+FT('Évolution','Trends')+'</button><div class="pv-k">'+titre+'</div><div class="pv-gros">'+gros+'</div>';
+  return '<button class="pv-back" onclick="feedProgDetailClose()"><span aria-hidden="true">‹</span> '+FT('Évolution','Trends')+'</button>'+feedSegHtml(feedPer())+'<div class="pv-k">'+titre+'</div><div class="pv-gros">'+gros+'</div>';
 }
 function feedPvLigne(id,droite){
   return '<button class="pv-li" onclick="feedProgExoOpen(\''+id+'\')"><span class="n">'+feedNom(feedExById(id).nom)+'</span>'+droite+'<i aria-hidden="true">›</i></button>';
 }
 function feedDetailHtml(k){
-  const p=feedPer(), s=feedStatsPeriode(p), per=' · '+feedPerNom(p);
+  const p=feedPer(), s=feedStatsPeriode(p);
   if(k==='reg'){
-    const f=feedFlamme(), o=feedObjectif(), W=feedWeeksTotals(12).map(Math.round), mx=Math.max(o.semaine,...W)*1.08, HG=110;
-    return feedPvTete(FT('Jours d’entraînement','Training days')+per, s.jours+' <small>'+FT(s.jours>1?'jours':'jour',s.jours>1?'days':'day')+'</small>')
-      +'<div class="pv-sous pv-flm"><span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,20)+'</span>'+(f.n ? FT(f.n+(f.n>1?' fenêtres':' fenêtre')+' d’affilée · record '+f.record, f.n+(f.n>1?' windows':' window')+' in a row · best '+f.record) : f.record ? FT('Flamme éteinte · record '+f.record,'Flame out · best '+f.record) : FT('Ta flamme attend ta première fenêtre','Your flame is waiting for your first window'))+'</div>'
-      +'<div class="pv-bloc"><div class="pv-tot">'+FT('Cette semaine ','This week ')+'<b>'+o.total+' / '+o.semaine+' min</b></div><div class="pv-sem" style="height:'+HG+'px">'+W.map(v=>'<i style="height:'+Math.max(3,Math.round(v/mx*HG))+'px;background:'+(v>=o.semaine?'var(--brand-fixed)':'rgba(237,239,242,.18)')+'"></i>').join('')+'<u style="bottom:'+Math.round(o.semaine/mx*HG)+'px"></u></div>'
-      +'<div class="pv-axe"><span>'+FT('Sem. du ','Week of ')+feedDateCourte(feedMonday(11).getTime())+'</span><span>'+FT('Cette semaine','This week')+'</span></div><div class="pv-axe pv-rythme"><span>- - '+FT('ton rythme : ','your pace: ')+o.semaine+' min</span></div></div>'
+    const f=feedFlamme(), o=feedObjectif(), F=s.fen, tenues=F.filter(x=>x.held).length, jr=n=>feedDateCourte(n*86400000+43200000);
+    return feedPvTete(FT('Régularité','Consistency'), f.n+' <small>'+(f.n>1?FT('fenêtres d’affilée','windows in a row'):FT('fenêtre d’affilée','window in a row'))+'</small>')
+      +'<div class="pv-sous pv-flm"><span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,20)+'</span>'+(f.n ? FT('Record '+f.record,'Best '+f.record) : f.record ? FT('Flamme éteinte · record '+f.record,'Flame out · best '+f.record) : FT('Ta flamme attend ta première fenêtre','Your flame is waiting for your first window'))+'</div>'
+      +'<div class="pv-bloc"><div class="pv-tot"><b>'+tenues+' / '+F.length+'</b> '+FT('fenêtres de 2 jours tenues','2-day windows held')+'</div>'+feedPvCells(F,'big')
+      +'<div class="pv-axe"><span>'+(F.length ? jr(F[0].d0) : '')+'</span><span>'+FT('Aujourd’hui','Today')+'</span></div>'
+      +'<div class="pv-leg"><span><i class="o"></i>'+FT('tenue','held')+'</span><span><i class="n"></i>'+FT('en cours','current')+'</span><span><i></i>'+FT('manquée','missed')+'</span></div>'
+      +'<div class="pv-sous pv-fen">'+FT('Fenêtre en cours : ','Current window: ')+'<b>'+o.done+' / '+o.goal+' min</b></div></div>'
+      +'<div class="pv-sous pv-jrs">'+FT(s.jours+(s.jours>1?' jours actifs':' jour actif')+' · '+s.min+' min',s.jours+(s.jours>1?' active days':' active day')+' · '+s.min+' min')+'</div>'
       +'<button class="bln-plus pv-plus" onclick="feedProfilMinutes()">'+FT('Changer mon temps','Change my time')+'</button>'
       +'<details class="pv-aide"><summary>'+FT('Comment ça compte','How it counts')+'</summary><div class="pv-cc">'
       +'<p>'+FT('Ton palier : <b>'+feedPart(o.semaine)+' min tous les 2 jours</b>, environ '+feedSemTxt(o.semaine)+' par semaine.','Your target: <b>'+feedPart(o.semaine)+' min every 2 days</b>, about '+feedSemTxt(o.semaine)+' a week.')+'</p>'
@@ -30326,22 +30376,20 @@ function feedDetailHtml(k){
       +'<p>'+FT('Elle monte à chaque fenêtre de 2 jours faite. Une fenêtre ratée l’éteint, deux de suite la remettent à zéro.','It goes up with each 2-day window done. One missed window puts it out, two in a row reset it.')+'</p>'
       +'</div></details>';
   }
-  if(k==='int'){
-    const di=s.compare && s.int!=null && s.int0!=null ? s.int-s.int0 : null;
-    const L=s.perf.map(x=>{ const der=x.dans[x.dans.length-1], e0=feedExById(x.id), v=Math.round(feedLvN(e0,der.lv)/5*der.pct), v0=Math.round(feedLvN(e0,x.ref.lv)/5*x.ref.pct); return {id:x.id, v, d:v-v0}; }).sort((a,b)=>b.v-a.v);
-    return feedPvTete(FT('Intensité','Intensity')+per, s.int!=null ? s.int+' <small>/ 100</small>'+(di!=null?' <em class="'+(di>0?'up':'')+'">'+feedSigne(di)+'</em>':'') : '<small>'+FT('pas encore','not yet')+'</small>')
-      +(s.serieInt.length>1 ? '<div class="pv-graph">'+feedPvLine(s.serieInt,320,120)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div>' : '')
-      +'<div class="pv-note">'+FT('Plus tu tiens un cran élevé, et longtemps, plus ton score monte.','The higher the notch you hold, and the longer, the higher your score.')+'</div>'
-      +(L.length?'<div class="pv-sec">'+FT('Par exercice','By exercise')+'</div>'+L.map(x=>feedPvLigne(x.id,(x.d>0?'<em class="up">+'+x.d+'</em>':'')+'<b>'+x.v+'</b>')).join(''):'');
+  if(k==='eff'){
+    const di=s.compare && s.eff!=null && s.eff0!=null ? s.eff-s.eff0 : null;
+    return feedPvTete(FT('Effort','Effort'), s.eff!=null ? s.eff+' <small>% '+FT('à bon effort','at good effort')+'</small>'+(di!=null?' <em class="'+(di>0?'up':'')+'">'+feedSigne(di)+'</em>':'') : '<small>'+FT('pas encore','not yet')+'</small>')
+      +(s.serieEff.length>1 ? '<div class="pv-graph">'+feedPvLine(s.serieEff,320,120)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div>' : '')
+      +'<div class="pv-note">'+FT('La part de ton temps passée au-dessus du seuil, comme « à bon effort » dans le bilan de chaque série. Pas de score en mobilité.','The share of your time spent above the threshold, like “at good effort” in each set summary. No score for mobility.')+'</div>';
   }
   if(k==='cal'){
     const cal=feedProfil().calories!==false;
-    return feedPvTete((cal?'Calories':'Minutes')+per, cal ? '≈ '+feedMilliers(s.kcal)+' <small>kcal</small>' : s.min+' <small>min</small>')
+    return feedPvTete((cal?'Calories':'Minutes'), cal ? '≈ '+feedMilliers(s.kcal)+' <small>kcal</small>' : s.min+' <small>min</small>')
       +'<div class="pv-graph">'+feedPvBars(cal?s.barsKcal:s.barsMin,320,110)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div>'
-      +(cal?'<div class="pv-note">'+FT('Une estimation, à 20 à 30 % près.','An estimate, give or take 20 to 30%.')+'</div>':'')+'<div class="pv-bloc7">'+feedProg7Html()+'</div>';
+      +(cal?'<div class="pv-note">'+FT('Une estimation, à 20 à 30 % près.','An estimate, give or take 20 to 30%.')+'</div>':'')+'';
   }
   const L=s.perf.slice().sort((a,b)=>b.gain-a.gain || b.dans[b.dans.length-1].ts-a.dans[a.dans.length-1].ts);
-  return feedPvTete(FT('Exercices','Exercises')+per, s.crans ? '+'+s.crans+' <small>'+FT(s.crans>1?'crans':'cran',s.crans>1?'notches':'notch')+'</small>' : (L.length?FT('Stable','Steady'):'<small>'+FT('pas encore','not yet')+'</small>'))
+  return feedPvTete(FT('Progression','Progress'), s.crans ? '+'+s.crans+' <small>'+FT(s.crans>1?'crans':'cran',s.crans>1?'notches':'notch')+'</small>' : (L.length?FT('Stable','Steady'):'<small>'+FT('pas encore','not yet')+'</small>'))
     +L.map(x=>{ const ex=feedExById(x.id), P=n=>feedLvPos(ex,n)[0], NN=feedLvPos(ex,1)[1], a=P(x.ref.lv), b=P(x.top), der=P(x.dans[x.dans.length-1].lv);
       const txt=b>a ? feedCranTxt(ex,x.ref.lv,1)+' → '+feedCranTxt(ex,x.top) : der>=NN ? FT('Le plus haut : ','The top: ')+feedCranTxt(ex,x.dans[x.dans.length-1].lv) : feedCranTxt(ex,x.dans[x.dans.length-1].lv,1);
       return '<button class="pv-cran" onclick="feedProgExoOpen(\''+x.id+'\')"><span class="h"><b>'+feedNom(feedExById(x.id).nom)+'</b><span>'+txt+' <i aria-hidden="true">›</i></span></span><span class="c">'
@@ -30352,10 +30400,12 @@ function feedDetailHtml(k){
 function feedRecHtml(){
   const L=feedPerfIds().map(id=>({id, e:feedExById(id), L:feedPerfLog(id)})).map(r=>Object.assign(r,{best:r.L.reduce((m,x)=>feedPerfBetter(x,m)?x:m)}));
   if(!L.length) return '<div class="bln-vide"><p>'+FT('Ton premier record arrive après ta première série avec la barre.','Your first record arrives after your first set with the bar.')+'</p><button onclick="go(\'home\')">'+FT('Je commence','I start')+'</button></div>';
-  const neuf=feedDayStart(6);
-  return ['Renforcement','Endurance','Cardio','Coordination'].map(k=>[famNom(k), r=>feedFamille(r.e)===k, k]).map(g=>{
+  const neuf=feedDayStart(6), vrai=r=>r.L.length>1;   // un record a quelque chose à battre : une première série est une référence
+  const V=L.filter(vrai).sort((a,b)=>b.best.ts-a.best.ts), dern=V.find(r=>!(EXO_MEDIA[r.id]||{}).pretee) || V[0];   // en grand, de préférence un exercice qui a sa photo
+  const hero=dern ? '<button class="pv-hero" onclick="feedProgExoOpen(\''+dern.id+'\')">'+feedExThumb(dern.e,'bg')+'<span class="sh"></span><span class="tx"><em>'+(dern.best.ts>=neuf?FT('Nouveau record','New record'):FT('Dernier record','Latest record'))+'</em><b>'+feedNom(dern.e.nom)+'</b><span>'+feedDateCourte(dern.best.ts)+' · '+FT('cran ','notch ')+dern.best.lv+' · '+dern.best.pct+' % '+FT('à bon effort','at good effort')+'</span></span></button>' : '';
+  return hero+['Renforcement','Cardio','Endurance','Coordination'].map(k=>[famNom(k), r=>feedFamille(r.e)===k, k]).map(g=>{
     const R=L.filter(g[1]).sort((a,b)=>b.best.ts-a.best.ts); if(!R.length) return '';
-    return '<div class="pv-sec">'+famIc(g[2],15)+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')">'+feedExThumb(r.e,'th')+'<span class="n"><b>'+feedNom(r.e.nom)+(r.L.length>1 && r.best.ts>=neuf?' <em>'+FT('Nouveau','New')+'</em>':'')+'</b><small>'+FT('Record du ','Record on ')+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+FT('cran ','notch ')+r.best.lv+'<small>'+FT('tenu à ','held at ')+r.best.pct+' %</small></b><i>›</i></button>').join('');
+    return '<div class="pv-sec">'+famIc(g[2],15)+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')">'+feedExThumb(r.e,'th')+'<span class="n"><b>'+feedNom(r.e.nom)+(vrai(r) && r.best.ts>=neuf?' <em>'+FT('Nouveau','New')+'</em>':'')+'</b><small>'+(vrai(r)?FT('Record du ','Record on '):FT('Première référence · ','First reference · '))+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+FT('cran ','notch ')+r.best.lv+'<small>'+r.best.pct+' %</small></b><i>›</i></button>').join('');
   }).join('');
 }
 
@@ -30363,7 +30413,7 @@ function feedRecHtml(){
 function feedHistHtml(){
   const J=feedBilanJours();
   if(!J.length) return '<div class="bln-vide"><p>'+FT('Ta première séance apparaîtra ici.','Your first session will show up here.')+'</p><button onclick="go(\'home\')">'+FT('Je commence','I start')+'</button></div>';
-  const auj=feedJourDe(Date.now()), hier=feedPlusJours(auj,-1), T=feedPrefs.trace||[];
+  const T=feedPrefs.trace||[];
   let h='', k=0, vues=0;
   for(;k<200 && vues<feedHistSem;k++){
     const a=feedMonday(k).getTime(), b=feedPlusJours(a,7), S=J.filter(d=>d.j>=a && d.j<b);
@@ -30371,21 +30421,23 @@ function feedHistHtml(){
     if(!S.length) continue;
     vues++;
     const titre=k===0 ? FT('Cette semaine','This week') : feedDateBilan(a,{day:'numeric',month:new Date(a).getMonth()===new Date(b-1).getMonth()?undefined:'short'})+' – '+feedDateBilan(b-1,{day:'numeric',month:'short'});
-    h+=(k===0?'<div class="pv-hsem">':'<button class="pv-hsem" onclick="feedWeekRecap('+k+')">')+'<span>'+titre+'</span><span>'+S.length+' '+FT(S.length>1?'jours':'jour',S.length>1?'days':'day')+' · '+S.reduce((s,d)=>s+d.min,0)+' min'+(k===0?'':' ›')+'</span>'+(k===0?'</div>':'</button>');
+    h+='<div class="pv-hsem"><span>'+titre+'</span><span>'+S.length+' '+FT(S.length>1?'jours':'jour',S.length>1?'days':'day')+' · '+S.reduce((s,d)=>s+d.min,0)+' min</span></div>';
     h+=S.slice().reverse().map(d=>{
-      const nom=d.j===auj ? FT('Aujourd’hui','Today') : d.j===hier ? FT('Hier','Yesterday') : feedMajuscule(feedDateBilan(d.j,{weekday:'long',day:'numeric'}));
-      const t=T.filter(x=>feedJourDe(x.ts)===d.j);
-      return '<button class="pv-jour" onclick="feedHistOpen('+d.j+')"><span class="g"><b>'+nom+'</b>'+((feedFamsJour(d.ids)||t.length)?'<small>'+(feedFamsJour(d.ids)?'<span>'+feedFamsJour(d.ids)+'</span>':'')+(t.length?'<span class="tr">'+FEED_SPARK+FT(t[t.length-1].fr,t[t.length-1].en)+(t.length>1?' +'+(t.length-1):'')+'</span>':'')+'</small>':'')+'</span><span class="m">'+d.min+' min</span><i aria-hidden="true">›</i></button>';
+      const nom=feedMajuscule(feedDateBilan(d.j,{weekday:'short',day:'numeric'})), pe=feedEffortPct(d.L);
+      const t=T.filter(x=>feedJourDe(x.ts)===d.j), fs=feedFamsJour(d.ids);
+      return '<button class="pv-jour" onclick="feedHistOpen('+d.j+')"><b class="dj">'+nom+'</b><span class="g"><span class="fi" role="img" aria-label="'+fs.noms+'">'+fs.ico+'</span>'
+        +(t.length?'<small><span class="tr">'+FEED_SPARK+FT(t[t.length-1].fr,t[t.length-1].en)+(t.length>1?' +'+(t.length-1):'')+'</span></small>':'')+'</span>'
+        +'<span class="m">'+d.min+' min'+(pe!=null?'<small>'+pe+' %</small>':'')+'</span><i aria-hidden="true">›</i></button>';
     }).join('');
   }
   if(J[0].j<feedMonday(k-1).getTime()) h+='<button class="bln-plus pv-plus" onclick="feedHistSem+=4;feedProgShow()">'+FT('Plus anciens','Older')+'</button>';
   return h;
 }
-/* Les familles travaillées un jour : les deux plus présentes, puis « +1 ». */
+/* Les familles travaillées un jour : les trois plus présentes, en pictogrammes (et leurs noms pour la lecture à voix haute). */
 function feedFamsJour(ids){
   const c={}; ids.map(feedExById).filter(Boolean).forEach(e=>{ const k=feedFamille(e); c[k]=(c[k]||0)+1; });
-  const l=FAMS.map(f=>f.k).filter(k=>c[k]).sort((a,b)=>c[b]-c[a]);
-  return l.slice(0,2).map(famNom).join(', ')+(l.length>2 ? ' +'+(l.length-2) : '');
+  const l=FAMS.map(f=>f.k).filter(k=>c[k]).sort((a,b)=>c[b]-c[a]).slice(0,3);
+  return {ico:l.map(k=>famIc(k,18)).join(''), noms:l.map(famNom).join(', ')};
 }
 const FEED_SPARK='<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>';
 /* Un jour rouvert : son bilan complet si les séries sont gardées, sinon la liste des exercices. */
@@ -30401,11 +30453,16 @@ function feedArchive(set){
 }
 function feedBilanJourOpen(j){
   const d=feedBilanJours().find(x=>x.j===j); if(!d) return;
-  const eff=feedEffortDe(d.L);
+  const eff=feedEffortDe(d.L), pe=feedEffortPct(d.L);
   const rows=d.ids.map(id=>{ const s=feedSerieDuJour(id,d.j);
-    return '<button class="bln-ex" onclick="closeModal();feedProgExoOpen(\''+id+'\')"><span>'+feedNom(feedExById(id).nom)+'</span><b>'+(s?s.x.pct+' %':'')+'</b><i aria-hidden="true">›</i></button>'; }).join('');
-  showModal('<div style="font-size:19px;font-weight:800;color:var(--white)">'+feedMajuscule(feedDateBilan(d.j,{weekday:'long',day:'numeric',month:'long'}))+'</div>'
-    +'<div style="font-size:13px;color:var(--gray2);margin:2px 0 10px">'+d.min+' min'+(eff?' · '+FT('ressenti ','felt ')+feedEffortNom(eff):'')+'</div>'+rows);
+    return '<button class="bln-ex" onclick="feedProgExoOpen(\''+id+'\')"><span>'+feedNom(feedExById(id).nom)+'</span><b>'+(s?s.x.pct+' %':'')+'</b><i aria-hidden="true">›</i></button>'; }).join('');
+  window._fbArch=j; window._feedBilanLive=false; window._fbSets=null;
+  document.getElementById('fbBody').innerHTML='<div class="bl-l"><h2 class="bl-t">'+feedMajuscule(feedDateBilan(d.j,{weekday:'long',day:'numeric',month:'long'}))+'</h2><div class="bl-s">'+d.ids.length+FT(d.ids.length>1?' exercices':' exercice',d.ids.length>1?' exercises':' exercise')+' · '+d.min+' min'+(eff?' · '+FT('ressenti ','felt ')+feedEffortNom(eff):'')+'</div>'
+    +(pe!=null ? '<div class="bl-ring sm" style="--p:'+pe+'%"><div><b>'+pe+' %</b><span>'+FT('à bon<br>effort','at good<br>effort')+'</span></div></div>' : '<div class="bl-ring sm" style="--p:100%"><div class="ok">'+FEED_CHECK+'</div></div>')
+    +'</div><div class="bl-r"><div class="bl-list">'+rows+'</div></div>';
+  document.getElementById('fbFoot').innerHTML='<div class="b"><button class="go" onclick="feedBilanClose()">'+FT('Fermer','Close')+'</button></div>';
+  document.getElementById('fbBody').scrollTop=0;
+  go('feedBilan');
 }
 /* Le point sur l'icône : une semaine finie pas encore regardée. */
 function feedBilanNonLu(){
@@ -31105,16 +31162,13 @@ function famEquilibreHtml(){
     +fait.map((x,i)=>{ const q=pt(i,R*x/sc*.95); return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4" fill="var(--orange)"/>'; }).join('');
   g+='<polygon points="'+poly(cible)+'" fill="rgba(127,127,127,.07)" stroke="var(--white)" stroke-width="1.8" stroke-dasharray="5 5" stroke-linejoin="round"/>';
   g+=FAMS.map((f,i)=>{ const q=pt(i,R+26), anc=i===0?'middle':(i===1||i===2)?'start':'end', top=famHaut(prio[f.k]);
-    return '<g onclick="famAxeOuvre(\''+f.k+'\')" style="cursor:pointer"><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+(top?'var(--white)':'var(--gray)')+'" font-size="13" font-weight="'+(top?800:600)+'" font-family="Inter,sans-serif">'+famNom(f.k)+'</text></g>'; }).join('');
-  const ecart=f=>cible[FAMS.indexOf(f)]-fait[FAMS.indexOf(f)];   // toute famille voulue compte, pas seulement celles en priorité haute : « équilibrée » a aussi une cible
-  const manque=FAMS.filter(f=>famPoids(prio[f.k])>0 && tot && fait[FAMS.indexOf(f)]<cible[FAMS.indexOf(f)]*.6).sort((a,b)=>ecart(b)-ecart(a)).slice(0,2).map(f=>famNom(f.k));
-  const note=!tot ? FT('Le remplissage arrive avec tes premières séances.','The fill arrives with your first sessions.')
-    : manque.length ? '<b style="color:var(--white)">'+FT('À rattraper : ','To catch up: ')+manque.join(', ')+'.</b>' : FT('Tes priorités sont tenues.','Your priorities are on track.');
-  return '<div class="fam-card"><div class="h"><b>'+FT('Ton équilibre','Your balance')+'</b><span>'+feedPerNom(p)+'</span></div>'
+    return '<g onclick="famAxeOuvre(\''+f.k+'\')" style="cursor:pointer"><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+(top?'var(--white)':'var(--gray)')+'" font-size="13" font-weight="'+(top?800:600)+'" font-family="Inter,sans-serif">'+famLab(f.k,q[0].toFixed(1),(q[1]+4).toFixed(1))+'</text></g>'; }).join('');
+  const note=!tot ? FT('Le remplissage arrive avec tes premières séances.','The fill arrives with your first sessions.')+' ' : '';
+  return '<div class="fam-card"><div class="h"><b>'+FT('Équilibre','Balance')+'</b><span>'+feedPerNom(p)+'</span></div>'
     +'<svg width="380" height="320" viewBox="0 0 380 320" role="img" aria-label="'+FT('Équilibre entre les cinq familles','Balance across the five families')+'">'+g+'</svg>'
     +'<div class="lg">'+(tot?'<span><i style="width:14px;height:10px;border-radius:3px;background:rgba(var(--orange-rgb),.4);border:1.5px solid var(--orange)"></i>'+FT('Ce que tu as fait','What you did')+'</span>':'')
     +'<span><i style="width:16px;border-top:2px dashed var(--white);height:0"></i>'+FT('Tes priorités','Your priorities')+'</span></div>'
-    +'<div class="nt">'+note+' <span style="color:var(--gray)">'+FT('Touche une famille pour voir ses exercices.','Tap a family to see its exercises.')+'</span></div></div>';
+    +'<div class="nt">'+note+'<span style="color:var(--gray)">'+FT('Touche une famille pour voir ses exercices.','Tap a family to see its exercises.')+'</span></div></div>';
 }
 function famAxeOuvre(k){
   feedLibOpen(); feedLibSetTab('exercices'); feedFiltrePose(Object.assign(feedFiltreVierge(),{mat:feedMat(),nat:[k]})); feedFiltreFerme();
