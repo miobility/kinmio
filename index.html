@@ -2202,6 +2202,17 @@ button.pv-hsem{cursor:pointer}
 #feedLive .pr-t{position:absolute;left:60px;right:60px;top:85px;border-top:4px dashed #3A414A}
 #feedLive .pr-l{position:absolute;left:50%;top:50%;width:300px;height:16px;border-radius:8px;background:var(--brand-fixed);transform:translate(-50%,-50%);transition:transform .2s linear}
 #feedLive .pr-l.nt{transition:none}
+/* Pause : le cran et l'intensité se règlent ici, un cran à la fois (15 déc. 2026) */
+#feedLive .pz-sels{display:flex;flex-direction:column;gap:8px;align-items:center;margin:6px 0 12px}
+#feedLive .pz-sel{display:flex;align-items:flex-end;gap:14px}
+#feedLive .pz-sel .lb{font-size:15px;font-weight:600;color:#9A99AB;min-width:92px;text-align:right;padding-bottom:9px}
+#feedLive .pz-sel .cells{display:flex;gap:14px}
+#feedLive .pz-sel .g{display:flex;flex-direction:column;align-items:center;gap:3px}
+#feedLive .pz-sel .g b{font-size:12px;font-weight:600;color:#6E727A}
+#feedLive .pz-sel .g>div{display:flex;gap:6px}
+#feedLive .pz-sel .c{min-width:40px;height:38px;padding:0 6px;border:0;border-radius:10px;background:#14181D;color:#4F5864;font-family:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+#feedLive .pz-sel .c.near{color:#EDEFF2;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(237,239,242,.55)}
+#feedLive .pz-sel .c.on{background:var(--brand-fixed);color:#0A0A0F}
 </style>
 
 </head>
@@ -27302,7 +27313,7 @@ const FEED_MUSCLES={epaules:['Épaules','Deltoïdes','Deltoïdes avant'], bras:[
   dos:['Dos','Rhomboïdes','Grands dorsaux','Trapèzes','Lombaires'], abdos:['Abdos','Obliques'], jambes:['Jambes','Fessiers','Quadriceps','Ischio-jambiers','Adducteurs']};
 /* k = clé, m = plusieurs choix, o = [valeur, français, anglais, libellé du filtre actif s'il diffère] */
 const FEED_FILTRES=[
-  {k:'nat', t:['Famille','Family'], m:1, o:[['Renforcement','Renforcement','Strength'],['Cardio','Cardio','Cardio'],['Endurance','Endurance','Endurance'],['Coordination','Coordination','Coordination'],['Mobilité','Mobilité','Mobility']]},
+  {k:'nat', t:['Famille','Family'], m:1, o:[['Renforcement','Renforcement musculaire','Muscular strength'],['Cardio','Shadow Cardio','Shadow Cardio'],['Endurance','Endurance musculaire','Muscular endurance'],['Coordination','Coordination','Coordination'],['Mobilité','Mobilité active','Active mobility']]},
   {k:'dur', t:['Durée','Length'], m:1, o:[['5','5 min','5 min'],['10','10 min','10 min'],['15','15 min','15 min'],['30','30 min','30 min']]},
   {k:'type', t:['Séance','Session'], o:[['full','Full body','Full body'],['cible','Ciblée','Targeted']]},
   {k:'mu', t:['Muscles','Muscles'], m:1, o:[['epaules','Épaules','Shoulders'],['bras','Bras','Arms'],['pecs','Pectoraux','Chest'],['dos','Dos','Back'],['abdos','Abdos','Abs'],['jambes','Jambes','Legs']]},
@@ -28098,7 +28109,20 @@ function feedNature(ex){ return ex.type==='Cardio' ? 'Cardio' : ex.type==='Mobil
 function feedNbSeries(ex){ if(feedPlaylist && feedPlaylist.series && feedPlaylist.series[ex.id]) return feedPlaylist.series[ex.id]; return getParamsExercice(ex).series || 3; }
 /* Intensité 1 à 5 : proposée selon la personne, réglable, gardée pour la fois suivante. Un seul réglage
    pour les points de l'accueil, la jauge du live et la pause. */
-function feedLevel(ex){
+/* Deux réglages distincts (15 déc. 2026) : le CRAN (résistance de la bande : renforcement et endurance musculaire)
+   et l'INTENSITÉ (la jauge : endurance musculaire et Shadow Cardio, 0 à 5 ; mobilité active, 0 à 2 ; la difficulté du jeu en coordination, 0 à 5).
+   Le renforcement n'a pas d'intensité ; le cardio, la mobilité et les jeux n'ont pas de cran. */
+function feedIntenKind(ex){ if(!ex) return null; if(feedMob(ex)) return 'mob'; if(ex.jeu) return 'game'; if(feedCam(ex)) return 'cardio'; if(feedFamille(ex)==='Endurance') return 'endu'; return null; }
+function feedIntenMax(ex){ return feedIntenKind(ex)==='mob' ? 2 : 5; }
+function feedHasCran(ex){ const k=feedIntenKind(ex); return k==='endu' || (!k && feedFamille(ex)==='Renforcement'); }
+function feedInten(ex){
+  const k=feedIntenKind(ex); if(!k) return null; const s=(feedPrefs.inten||{})[ex.id]; if(s!=null) return Math.max(0,Math.min(feedIntenMax(ex),s));
+  const b=feedLevelBase(ex); return k==='mob' ? 1 : k==='endu' ? Math.max(0,Math.min(5,Math.round(feedLvN(ex,b)))) : Math.max(0,Math.min(5,Math.round(b)));
+}
+function feedSetInten(id,v){ feedPrefs.inten=feedPrefs.inten||{}; feedPrefs.inten[id]=v; feedSave(); }
+function feedLevel(ex){ const k=feedIntenKind(ex); if(k && k!=='endu') return Math.max(1,Math.min(5,feedInten(ex)));   // sans cran : l'intensité tient lieu de réglage (records, accueil)
+  return feedLevelBase(ex); }
+function feedLevelBase(ex){
   const p=getParamsExercice(ex), mine=(feedPrefs.level||{})[ex.id];
   if(feedLadder(ex)){   // bande + cran : on avance d'un cran à la fois sur les bandes qu'on a
     let n=feedLvSnap(ex, mine || (feedPrefs.auto||{})[ex.id] || feedStart(ex));
@@ -28894,7 +28918,13 @@ function feedOrient(){
 /* ---------- Pendant ---------- */
 const FEED_LIVE_CUES={ 'EX-S01':['Garde haute, reste léger','Keep your guard up, stay light'] };
 let feedAngle=0;   // rotation appliquée à la scène (0, 90, 180, 270)
-function feedBand(level){ const lo=30+10*(level-1); return [lo, lo+22]; }
+function feedBand(level){ const lo=level<=0 ? 22 : 30+10*(level-1); return [lo, lo+22]; }
+/* Le seuil (ou le couloir) vient de l'intensité pour les écrans à jauge ; de la bande pour le reste. */
+function feedBandSet(f){
+  if(f.ik==='mob'){ f.lo=34+6*f.inten; f.hi=54+8*f.inten; }
+  else if(f.ik==='endu' || f.ik==='cardio'){ const b=feedBand(f.inten); f.lo=b[0]; f.hi=b[1]; }
+  else if(f.ik!=='game'){ const b=feedBand(feedLvN(f.ex,f.level)); f.lo=b[0]; f.hi=b[1]; }
+}
 function feedLiveLayout(){
   const scr=document.getElementById('feedLive'), st=document.getElementById('flStage'); if(!scr||!st) return;
   const W=scr.clientWidth||innerWidth, H=scr.clientHeight||innerHeight, land=W>=H;
@@ -28984,7 +29014,7 @@ function feedLiveBegin(){
     dip: sec && Math.random()<.3 ? [14+Math.random()*8, 0] : null,
     cam: feedCam(ex), waitCam:false, cheer: run.sets.length%3, cheered:false };
   if(feedLive.dip) feedLive.dip[1]=feedLive.dip[0]+9;
-  if(feedLive.mob){ feedLive.lo=40; feedLive.hi=62; }   // mobilité : un couloir, deux seuils, cadence constante
+  feedLive.ik=feedIntenKind(ex); feedLive.inten=feedInten(ex); feedBandSet(feedLive);   // mobilité : un couloir, deux seuils
   if(feedLive.game){ feedLive.lo=0; feedLive.hi=100; feedGameInit(feedLive); }
   // Les compteurs de l'ancien moteur : ce qui alimente l'historique
   sessionGateSkipped=false; sessionExoFeedback={}; sessionExoReps={}; sessionStartTime=Date.now(); sessionTotalReps=0;
@@ -29048,22 +29078,9 @@ function feedLiveCenterBuild(f){
       +'<path id="fgTh" class="th"/><circle id="fgHandle" class="handle" r="11"/>'
       +'<circle id="fgGhost" class="ghost" r="10" style="display:none"/>'
       +'<circle id="fgDot" class="dot" r="16"/><text id="fgSec" class="sec" x="278" y="290"></text>'
-      +'<path class="hit" d="'+fgArc(0,1)+'"/></svg>';
+      +'</svg>';
     const g=document.getElementById('fg'); let drag=false;
-    const move=e=>{
-      const r=g.getBoundingClientRect(); if(!feedLive) return;
-      let u,v;   // position du doigt dans le dessin, quelle que soit la rotation de la scène
-      if(feedAngle===90){ u=(e.clientY-r.top)/r.height; v=(r.right-e.clientX)/r.width; }
-      else if(feedAngle===270){ u=(r.bottom-e.clientY)/r.height; v=(e.clientX-r.left)/r.width; }
-      else if(feedAngle===180){ u=(r.right-e.clientX)/r.width; v=(r.bottom-e.clientY)/r.height; }
-      else { u=(e.clientX-r.left)/r.width; v=(e.clientY-r.top)/r.height; }
-      const x=u*556, y=v*390, a=y>FG.cy ? (x<FG.cx?Math.PI:0) : Math.atan2(FG.cy-y, x-FG.cx);
-      feedLiveSetLevel(feedLvFromN(feedLive.ex,Math.round(((1-a/Math.PI)*100-30)/10)+1));
-    };
-    g.addEventListener('pointerdown',e=>{ drag=true; try{ g.setPointerCapture(e.pointerId); }catch(_){} move(e); });
-    g.addEventListener('pointermove',e=>{ if(drag) move(e); });
-    g.addEventListener('pointerup',()=>{ drag=false; });
-    g.addEventListener('pointercancel',()=>{ drag=false; });
+    // 15 déc. : le seuil ne se règle plus en live, seulement pendant la pause.
   }
 }
 function feedGaugeRender(f){
@@ -29084,13 +29101,42 @@ function feedGaugeRender(f){
   el('fg').setAttribute('role','img');
   el('fg').setAttribute('aria-label',n+(f.sec?FT(' secondes, ',' seconds, '):FT(' répétitions sur '+f.goalReps+', ',' reps out of '+f.goalReps+', '))+(under?(f.sec?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('sous ton seuil : la répétition ne compte pas','below your threshold: the rep does not count')):FT('au-dessus de ton seuil','above your threshold')));
 }
-function feedLiveSetLevel(n){
-  const f=feedLive; if(!f || f.mob || f.game) return; n=feedLvSnap(f.ex,n); if(n===f.level) return;
-  f.level=n; const b=feedBand(feedLvN(f.ex,n)); f.lo=b[0]; f.hi=b[1]; feedSetLevel(f.ex.id,n); feedLight=0; feedLiveRender(); feedPauseRender();
+function feedLiveSetLevel(n){   // le cran : seulement en pause
+  const f=feedLive; if(!f || !feedHasCran(f.ex)) return; n=feedLvSnap(f.ex,n); if(n===f.level) return;
+  if(f.ik==='endu') feedSetInten(f.ex.id,f.inten);   // l'intensité ne bouge pas quand on change de cran
+  f.level=n; feedBandSet(f); feedSetLevel(f.ex.id,n); feedLight=0; feedLiveRender(); feedPauseRender();
+}
+function feedLiveSetInten(v){   // l'intensité : seulement en pause
+  const f=feedLive; if(!f || !f.ik) return; v=Math.max(0,Math.min(feedIntenMax(f.ex),v)); if(v===f.inten) return;
+  f.inten=v; feedSetInten(f.ex.id,v); if(f.ik==='cardio'||f.ik==='game'||f.ik==='mob') f.level=Math.max(1,v);
+  if(f.game && f.g && f.g.per) f.g.per=Math.max(1.2,2.5-.22*v);
+  feedBandSet(f); feedLight=0; feedLiveRender(); feedPauseRender();
+}
+function feedPauseSet(k,v){ if(k==='cran') feedLiveSetLevel(v); else feedLiveSetInten(v); }
+function feedSelHtml(lab,cells,k,gr){
+  const cur=cells.findIndex(c=>c.on);
+  const b=(c,i)=>'<button class="c'+(c.on?' on':Math.abs(i-cur)===1?' near':'')+'" '+(Math.abs(i-cur)===1?'onclick="feedPauseSet(\''+k+'\','+c.v+')"':'tabindex="-1" aria-disabled="true"')+' aria-pressed="'+c.on+'">'+c.t+'</button>';
+  let h;
+  if(gr){ h=''; gr.forEach(g=>{ h+='<div class="g"><b>'+g.nom+'</b><div>'+g.idx.map(i=>b(cells[i],i)).join('')+'</div></div>'; }); }
+  else h='<div class="g"><div>'+cells.map(b).join('')+'</div></div>';
+  return '<div class="pz-sel" role="group" aria-label="'+lab+'"><span class="lb">'+lab+'</span><div class="cells">'+h+'</div></div>';
+}
+function feedPauseSels(f){
+  let h='';
+  if(f.ik){   // l'intensité : la jauge
+    const mx=feedIntenMax(f.ex), cells=Array.from({length:mx+1},(_,i)=>({v:i,t:i,on:i===f.inten}));
+    h+=feedSelHtml(f.ik==='game'?FT('Difficulté','Difficulty'):FT('Intensité','Intensity'),cells,'int');
+  }
+  if(feedHasCran(f.ex)){   // le cran : la résistance de la bande
+    const L=feedLadder(f.ex), vals=L||[1,2,3,4,5], cur=feedLvSnap(f.ex,f.level), cells=vals.map(v=>({v,t:L?((v-1)%2+1):v,on:v===cur}));
+    const gr=L ? [...new Set(L.map(v=>Math.floor((v-1)/2)))].map(bi=>({nom:FT(ONB_BANDES[bi][2].toLowerCase(),ONB_BANDES[bi][3].toLowerCase()), idx:L.map((v,i)=>Math.floor((v-1)/2)===bi?i:-1).filter(i=>i>=0)})) : null;
+    h+=feedSelHtml(FT('Cran','Notch'),cells,'cran',gr);
+  }
+  return h ? '<div class="pz-sels">'+h+'</div>' : '';
 }
 function feedLiveSimInt(f,t){
   if(f.game) return 45;
-  if(f.mob){ let m=51+6*Math.sin(t/3.3)+(Math.random()-.5)*3; if(f.dip && t>f.dip[0] && t<f.dip[1]) m = f.rnd<.5 ? f.hi+9 : f.lo-9; return m; }   // dans le couloir, sauf un faux pas
+  if(f.mob){ let m=(f.lo+f.hi)/2+5*Math.sin(t/3.3)+(Math.random()-.5)*3; if(f.dip && t>f.dip[0] && t<f.dip[1]) m = f.rnd<.5 ? f.hi+9 : f.lo-9; return m; }   // dans le couloir, sauf un faux pas
   const S=window.feedLiveSim||{}; if(S.force!=null) return S.force;
   const ramp=Math.min(1,t/6);
   let base=(f.lo+f.hi)/2 + 4*Math.sin(t/5) + (f.rnd*6-3) - (1-f.fat)*30;
@@ -29191,8 +29237,9 @@ function feedPauseRender(){
   const bd=feedLvBande(f.ex,f.level), lp=bd ? [(f.level-1)%2+1,2] : feedLvPos(f.ex,f.level), dots=(bd?'<b class="bd">'+FT(bd[2],bd[3])+'</b>':'')+Array.from({length:lp[1]},(_,k)=>'<i class="'+(k<lp[0]?'on':'')+'"></i>').join('');
   el.innerHTML='<div class="fl-ph">'+FT('En pause','Paused')+'</div><div class="fl-cl pz-nom">'+f.ex.nom+(f.sec ? ' · '+Math.round(f.wall)+' / '+f.dur0+' s' : ' · '+f.reps+' / '+f.goalReps+FT(' rép.',' reps'))+'</div>'
     +'<div class="pz-tips">'+[feedFiche(f.ex)[2],feedFiche(f.ex)[3]].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div>'
+    +feedPauseSels(f)
     +'<div class="pz-main"><button class="fl-pb" onclick="feedLiveResume()">'+FT('Je reprends','I resume')+'</button><button class="fl-pg" onclick="feedLiveStopNow()">'+FT('J’arrête','I stop')+'</button></div>'
-    +((!f.sans && !f.mob && !f.game)?'<div class="pz-opts"><span class="chip">'+(f.renfo?FT('Cran','Notch'):FT('Seuil','Threshold'))+'<button onclick="feedLiveSetLevel(feedLvMove(feedLive.ex,feedLive.level,-1))" aria-label="'+FT('Moins','Less')+'">−</button><span class="d">'+dots+'</span><button onclick="feedLiveSetLevel(feedLvMove(feedLive.ex,feedLive.level,1))" aria-label="'+FT('Plus','More')+'">+</button></span></div>':'');
+    ;
 }
 function feedLiveAskStop(){ const f=feedLive; if(!f) return; f.paused=true; document.getElementById('flCount').classList.remove('show'); feedPauseRender(); document.getElementById('flPause').classList.add('show'); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
 function feedLivePause(){ feedLiveAskStop(); }
@@ -29485,7 +29532,7 @@ function feedGameAngle(){ const s=Math.random()<.5?-1:1; return s*(22+Math.rando
 function feedGameInit(f){
   const k=f.game, v=feedGameVar(f.ex);
   f.g={k, v, t:0, T:0, res:null, resT:-9, key:''};
-  if(k==='refl'){ f.g.per=Math.max(1.2,2.4-0.22*f.level); feedGameNext(f); }
+  if(k==='refl'){ f.g.per=Math.max(1.2,2.5-0.22*f.inten); feedGameNext(f); }
   if(k==='equi'){ f.g.x=.2; f.g.v=0; f.g.th=0; f.g.fall=0; f.g.nextFall=8+Math.random()*14; f.gHeld=true; }
   if(k==='prec'){ f.g.a=feedGameAngle(); f.g.miss=Math.random()>.88; f.g.hold=0; f.g.fresh=true; }
 }
@@ -29497,7 +29544,7 @@ function feedGameNext(f){
   if(g.v==='couleur') g.sig.c = Math.random()<.6 ? 'v' : 'r';
   else if(g.v==='nombre') g.sig.n = 1+Math.floor(Math.random()*9);
 }
-function feedGameOk(f){ return Math.random() < feedClamp(.93-(1-f.fat)*1.3-f.level*.015,.5,.95); }
+function feedGameOk(f){ return Math.random() < feedClamp(.93-(1-f.fat)*1.3-f.inten*.015,.5,.95); }
 function feedGameStep(f,dt){
   const g=f.g; if(!g) return; g.t+=dt;
   if(g.k==='refl'){
@@ -29527,7 +29574,7 @@ feedLiveCenterBuild=function(f){
   const c=document.getElementById('flCenter'); c.classList.remove('renfo','game'); c.parentElement.classList.remove('game');
   if(f.renfo){
     c.classList.add('renfo'); c.classList.remove('gauge'); c.parentElement.classList.add('gz'); c.parentElement.classList.add('reps');
-    c.innerHTML='<div class="rn"><b id="rnN">0</b><span id="rnOf">/ '+f.goalReps+'</span></div><div class="rn-t" id="rnT">'+Array.from({length:f.goalReps},()=>'<i></i>').join('')+'</div><div class="rn-c" id="rnC"></div>';
+    c.innerHTML='<div class="rn"><b id="rnN">0</b><span id="rnOf">/ '+f.goalReps+'</span></div><div class="rn-t" id="rnT">'+Array.from({length:f.goalReps},()=>'<i></i>').join('')+'</div>';
     return;
   }
   if(f.game){
@@ -29546,7 +29593,7 @@ feedLiveCenterBuild=function(f){
     svg.querySelector('.tr').insertAdjacentHTML('afterend','<path id="fgBand" class="band"/>');
     svg.querySelector('#fgTh').insertAdjacentHTML('afterend','<path id="fgTh2" class="th"/>');
     const h=svg.querySelector('#fgHandle'); if(h) h.style.display='none';
-  } else svg.insertAdjacentHTML('beforeend','<text id="fgCran" class="cr" x="278" y="356"></text>');
+  }
 };
 const feedGR0=feedGaugeRender;
 feedGaugeRender=function(f){
@@ -29554,7 +29601,6 @@ feedGaugeRender=function(f){
   if(f.renfo){
     const n=Math.min(f.reps,f.goalReps), T=el('rnT'); if(!T) return;
     if(el('rnN').textContent!==String(n)){ el('rnN').textContent=n; [...T.children].forEach((i,k)=>i.classList.toggle('on',k<n)); }
-    const cr=el('rnC'); const tx=feedCranTxt(f.ex,f.level); if(cr && cr.textContent!==tx) cr.textContent=tx;
     return;
   }
   if(f.game) return feedGameRender(f);
@@ -29566,7 +29612,7 @@ feedGaugeRender=function(f){
     const a=fgPt(hi,FG.r-20), b=fgPt(hi,FG.r+22); el('fgTh2').setAttribute('d','M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]);
     const out=f.int<f.lo||f.int>f.hi; el('fg').classList.toggle('under',out);
     el('fg').setAttribute('aria-label',(f.sec?Math.max(0,Math.ceil(f.dur0-f.effort)):f.reps)+FT(' secondes, ',' seconds, ')+(out?FT('hors du couloir : le temps attend','outside the corridor: time waits'):FT('dans le couloir','inside the corridor')));
-  } else { const cr=el('fgCran'); if(cr){ const tx=feedCranTxt(f.ex,f.level); if(cr.textContent!==tx) cr.textContent=tx; } }
+  }
 };
 function feedGameRender(f){
   const g=f.g, el=id=>document.getElementById(id); if(!g) return;
@@ -31058,14 +31104,14 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
    - Le pentagone de Progrès montre l'équilibre : pointillé = priorités, rempli = minutes faites.
    ============================================================================================ */
 const FAMS=[
-  {k:'Renforcement', en:'Strength',     dur:true,  l:['Répétitions lentes, avec résistance','Slow reps with resistance'], ic:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>'},
-  {k:'Cardio',       en:'Cardio',       dur:true,  l:['Gestes vifs, sans élastique','Quick moves, no band'], ic:'<polyline points="2,12 7,12 10,5 14,19 17,12 22,12"/>'},
-  {k:'Endurance',    en:'Endurance',    dur:true,  l:['Avec la barre, au-dessus de la jauge','With the bar, above the gauge'], ic:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1"/>'},
+  {k:'Renforcement', en:'Strength', nom:['Renforcement musculaire','Muscular strength'], dur:true,  l:['Répétitions lentes, avec résistance','Slow reps with resistance'], ic:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>'},
+  {k:'Cardio',       en:'Cardio', nom:['Shadow Cardio','Shadow Cardio'], dur:true,  l:['Gestes vifs, sans élastique','Quick moves, no band'], ic:'<polyline points="2,12 7,12 10,5 14,19 17,12 22,12"/>'},
+  {k:'Endurance',    en:'Endurance', nom:['Endurance musculaire','Muscular endurance'], dur:true,  l:['Avec la barre, au-dessus de la jauge','With the bar, above the gauge'], ic:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1"/>'},
   {k:'Coordination', en:'Coordination', dur:false, l:['Réagir à la couleur, tirer du bon côté','React to the colour, pull the right way'], ic:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'},
-  {k:'Mobilité',     en:'Mobility',     dur:false, l:['Mouvements lents, très légers','Slow, very light moves'], ic:'<path d="M3 12c3-6 6-6 9 0s6 6 9 0"/>'}
+  {k:'Mobilité',     en:'Mobility', nom:['Mobilité active','Active mobility'], dur:false, l:['Mouvements lents, très légers','Slow, very light moves'], ic:'<path d="M3 12c3-6 6-6 9 0s6 6 9 0"/>'}
 ];
 const famDef=k=>FAMS.find(f=>f.k===k);
-const famNom=k=>{ const f=famDef(k); return f ? FT(f.k,f.en) : k; };
+const famNom=k=>{ const f=famDef(k); return f ? FT(f.nom?f.nom[0]:f.k, f.nom?f.nom[1]:f.en) : k; };   // 15 déc. : intitulés uniformes partout
 const famIc=(k,sz)=>'<svg width="'+(sz||22)+'" height="'+(sz||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+famDef(k).ic+'</svg>';
 function feedFamille(e){
   if(!e) return 'Renforcement';
@@ -31140,7 +31186,7 @@ function famPentaMini(vals){
   g+='<polygon points="'+vals.map((x,i)=>pt(i,R*x).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2.2" stroke-linejoin="round"/>';
   const anc=['middle','start','start','end','end'];
   g+=FAMS.map((f,i)=>{ const q=pt(i,R+14), dy=i===0?-2:(i===1||i===4)?4:6;
-    return '<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+dy).toFixed(1)+'" text-anchor="'+anc[i]+'" fill="var(--gray)" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">'+famNom(f.k)+'</text>'; }).join('');
+    return '<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+dy).toFixed(1)+'" text-anchor="'+anc[i]+'" fill="var(--gray)" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">'+(function(){ const n=famNom(f.k), s=n.indexOf(' '); return s<0 ? n : '<tspan x="'+q[0].toFixed(1)+'">'+n.slice(0,s)+'</tspan><tspan x="'+q[0].toFixed(1)+'" dy="12">'+n.slice(s+1)+'</tspan>'; })()+'</text>'; }).join('');
   return '<svg class="fam-penta" viewBox="0 0 300 178" role="img" aria-label="'+FT('Ta semaine','Your week')+'">'+g+'</svg>';
 }
 function famGateIcone(vals){
@@ -32384,11 +32430,11 @@ const FAM_MOT=[['Pas du tout','Not at all'],['Un peu','A little'],['Beaucoup','A
 const famIdx=n=>n<=1?0 : n===2?1 : n===3?2 : 3;
 const famMot=n=>{ const m=FAM_MOT[famIdx(n)]; return FT(m[0],m[1]); };
 const FAM_CARTE={
-  Renforcement:{nom:['Renforcement musculaire','Muscle strengthening'], d:['Des répétitions lentes et appuyées, comptées pour toi (15 à 20).','Slow, hard reps, counted for you (15 to 20).'], x:['Curl biceps','Press incliné','Tirage buste penché']},
-  Cardio:{nom:['Cardio','Cardio'], d:['Des gestes rapides, sans bande, qui font monter le rythme (1 min à 1 min 30).','Fast moves, no band, that get your heart rate up (1 to 1.5 min).'], x:['Shadow boxing','Scie alternée']},
+  Renforcement:{nom:['Renforcement musculaire','Muscular strength'], d:['Des répétitions lentes et appuyées, comptées pour toi (15 à 20).','Slow, hard reps, counted for you (15 to 20).'], x:['Curl biceps','Press incliné','Tirage buste penché']},
+  Cardio:{nom:['Shadow Cardio','Shadow Cardio'], d:['Des gestes rapides, sans bande, qui font monter le rythme (1 min à 1 min 30).','Fast moves, no band, that get your heart rate up (1 to 1.5 min).'], x:['Shadow boxing','Scie alternée']},
   Endurance:{nom:['Endurance musculaire','Muscular endurance'], d:['Les mêmes mouvements, en plus rapide et plus longtemps : 45 s à 1 min au-dessus du seuil.','The same moves, faster and for longer: 45 s to 1 min above the threshold.'], x:['Tirage horizontal','Développé militaire assis','Kayak simulé']},
-  Coordination:{nom:['Coordination','Coordination'], d:['Des jeux de réflexes, d’équilibre et de précision avec la barre.','Games of reflexes, balance and precision with the bar.'], x:['Rouge tire, vert lève']},
-  Mobilité:{nom:['Mobilité','Mobility'], d:['Des mouvements lents, fluides et amples, à cadence régulière. On te les propose quand tu fatigues.','Slow, smooth, wide moves at a steady pace. We suggest them when you tire.'], x:['Cercles d’épaules','Balancements de jambe']}
+  Coordination:{nom:['Coordination','Coordination'], d:['Des jeux de réflexes, d’équilibre et de précision avec la barre.','Games of reflexes, balance and precision with the bar.'], x:['Flèche, fais le geste','Bille sur le plateau']},
+  Mobilité:{nom:['Mobilité active','Active mobility'], d:['Des mouvements lents, fluides et amples, à cadence régulière. On te les propose quand tu fatigues.','Slow, smooth, wide moves at a steady pace. We suggest them when you tire.'], x:['Cercles d’épaules','Balancements de jambe']}
 };
 let famSel='Renforcement', famDrag=null;
 
@@ -32397,8 +32443,7 @@ function famPentaGeo(){ const cx=180, cy=134, R=98; return {cx,cy,R, pt:(i,r)=>{
 /* L'étiquette autour du pentagone porte le nom complet ; « Endurance musculaire » passe sur deux lignes (elle sortirait du dessin). */
 function famLab(k,x,y){
   const c=FAM_CARTE[k], n=FT(c.nom[0],c.nom[1]);
-  if(k!=='Endurance') return n;
-  const i=n.indexOf(' '); if(i<0) return n;
+  const i=n.indexOf(' '); if(i<0) return n;   // tout nom de deux mots passe sur deux lignes
   return '<tspan x="'+x+'">'+n.slice(0,i)+'</tspan><tspan x="'+x+'" dy="14">'+n.slice(i+1)+'</tspan>';
 }
 function famPentaHtml(ctx){
