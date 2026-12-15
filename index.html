@@ -31804,6 +31804,11 @@ const REF_DEMO={
 })();
 alertCfg.temps={on:true}; alertCfg.forme={on:true}; alertCfg.charge={on:true};
 function refPartage(p){ if(p.id==='p1' && feedPrefs.centre) return feedPrefs.centre.partage!==false; return (REF_DEMO[p.id]||{partage:true}).partage!==false; }
+/* Le check-in du matin de la personne suivie (le vrai, celui du fil) remonte au référent, tant que le partage est actif. */
+function refFatigue(p){
+  if(p.id==='p1' && feedPrefs.centre) return !!(checkInDone && todayCheckin==='fatigue' && feedPrefs.ckDay===feedDayKey());
+  return !!(REF_DEMO[p.id]||{}).fatigue;
+}
 function refCible(p){ const d=REF_DEMO[p.id]||{min2j:30}; return Math.round(d.min2j*7/2); }
 function refMin7(p){ const to=Date.now(); return Math.round(getPatientHistory(p).filter(h=>h.date>=to-7*HIST_DAY && h.date<=to).reduce((s,h)=>s+(h.duree||0),0)); }
 function refCharge(p){
@@ -31827,7 +31832,7 @@ function refSignaux(p){
   if(regBas) r.accomp.push(REF_ICO.cal+' '+FT('Régularité en baisse, '+faits+' jour'+(faits>1?'s':'')+' sur '+freq,'Consistency dropping, '+faits+' of '+freq+' days'));
   const m=refMin7(p), cible=refCible(p);
   if(!regBas && alertCfg.temps.on && m<cible/2) r.accomp.push(REF_ICO.sand+' '+FT(m+' min sur '+cible+' cette semaine',m+' of '+cible+' min this week'));
-  const f=(REF_DEMO[p.id]||{}).fatigue;
+  const f=refFatigue(p);
   if(alertCfg.forme.on && f) r.accomp.push(REF_ICO.bat+' '+FT('Fatigue déclarée ce matin','Tired this morning'));
   return r;
 }
@@ -31894,7 +31899,7 @@ function refFicheRender(){
   const hab=REF_HAB[d.hab]||REF_HAB.occasionnel;
   body+='<div class="fm-chips">'+tag+'<span class="fm-chip ok">'+REF_ICO.users.replace('<svg','<svg ')+FT('Partage activé','Sharing on')+'</span></div>'
     +'<div class="fm-chips"><span class="fm-chip">'+FT(hab[0],hab[1])+'</span><span class="fm-chip">'+FT(d.min2j+' min tous les 2 jours',d.min2j+' min every 2 days')+'</span></div>';
-  const fr=refFreq(p), faits=refDays(p), m=refMin7(p), cible=refCible(p), ch=refCharge(p), fat=d.fatigue;
+  const fr=refFreq(p), faits=refDays(p), m=refMin7(p), cible=refCible(p), ch=refCharge(p), fat=refFatigue(p);
   const hm=x=>x>=60?Math.floor(x/60)+' h'+(x%60?' '+String(x%60).padStart(2,'0'):''):x+' min';
   body+='<div class="fm-g">'
     +'<div class="fm-c"><div class="fm-k">'+FT('Régularité','Consistency')+'</div><div class="fm-v">'+faits+'/'+fr+'</div><div class="fm-t">'+FT('jours ces 7 derniers jours','days in the last 7')+'</div></div>'
@@ -32016,6 +32021,52 @@ function rf2AdminFamilles(){
 }
 const rf2AdmBase=renderAdmin;
 renderAdmin=function(){ rf2AdminFamilles(); return rf2AdmBase.apply(this,arguments); };
+
+/* ---------- La séance du référent, en tête du fil (15 déc. 2026) ----------
+   Le référent assigne (submitCsi pose une séance dans userSessions, origine « referent ») ; la personne rattachée à un centre la voit en premier,
+   après le check-in. Elle se lance comme « Ma séance » (feedPlaylist) et disparaît une fois faite, ou « Plus tard » pour aujourd'hui. */
+const RFS_CSS=document.createElement('style'); RFS_CSS.textContent=`
+#feed .frf-eye{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--brand-fixed)}
+#feed .frf-eye svg{width:18px;height:18px}
+#feed .frf-note{font-size:14px;line-height:1.45;color:#EDEFF2;border-left:2px solid var(--brand-fixed);padding-left:12px;margin-top:2px}
+#feed .frf-go{width:100%;padding:16px;border:0;border-radius:16px;background:var(--brand-fixed-btn);color:#fff;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer}
+#feed .frf-later{background:none;border:0;color:#A8A7B8;font-size:13px;font-weight:600;padding:8px;cursor:pointer;font-family:inherit;align-self:center}
+`; document.head.appendChild(RFS_CSS);
+function rfsList(){
+  if(!window.FEED_ON || !feedPrefs.centre) return [];
+  const dn=feedPrefs.refDone||{}, sk=feedPrefs.refSkip||{}, today=feedDayKey();
+  return (typeof userSessions!=='undefined' ? userSessions : []).filter(x=>x.referent && !dn[x.id] && sk[x.id]!==today && (x.exercices||[]).some(i=>feedExById(i)));
+}
+function rfsCard(x){
+  const ids=x.exercices.filter(i=>feedExById(i)), nom=(x.nom_marketing||x.nom||'').replace(/[<>]/g,''), ref=(feedPrefs.centre.ref||'').split(' ')[0];
+  const note=(x.coachNote||'').replace(/[<>]/g,'').trim();
+  return '<section class="fcard fhead" data-head="referent"><div class="fhead-in">'
+    +'<div class="frf-eye">'+CE_SVG.users+FT('De la part de '+ref,'From '+ref)+'</div>'
+    +'<div class="fhead-t">'+nom+'</div>'
+    +'<div class="fhead-s">'+ids.length+' '+FT(ids.length>1?'exercices':'exercice',ids.length>1?'exercises':'exercise')+' · '+FT('environ ','about ')+(x.duree||feedCoMin(ids.map(i=>({id:i,s:3}))))+' min</div>'
+    +(note?'<div class="frf-note">'+note+'</div>':'')
+    +'<button class="frf-go" onclick="rfsStart(\''+x.id+'\')">'+FT('Lancer ma séance →','Start my session →')+'</button>'
+    +'<button class="frf-later" onclick="rfsLater(\''+x.id+'\')">'+FT('Plus tard','Later')+'</button>'
+    +'</div></section>';
+}
+const rfsHeadBase=feedHeadSlides;
+feedHeadSlides=function(){
+  const base=rfsHeadBase.apply(this,arguments);
+  if(feedCheckinDue() || feedPlaylist) return base;
+  const l=rfsList(); return l.length ? rfsCard(l[0])+base : base;
+};
+function rfsStart(id){
+  const x=rfsList().find(y=>y.id===id); if(!x) return;
+  const ids=x.exercices.filter(i=>feedExById(i)), series={}; ids.forEach(i=>series[i]=getParamsExercice(feedExById(i)).series||3);
+  feedPlaylist={id:x.id, refId:x.id, nom:(x.nom_marketing||x.nom), ids:ids.slice(), series, duree:x.duree||feedCoMin(ids.map(i=>({id:i,s:series[i]}))), count:{}};
+  feedQueue=ids.slice(); feedLastEx=null; feedActiveIdx=0; go('home'); setTimeout(renderFeed,60);
+}
+function rfsLater(id){ feedPrefs.refSkip=feedPrefs.refSkip||{}; feedPrefs.refSkip[id]=feedDayKey(); feedSave(); renderFeed(); }
+const rfsRestBase=feedRestDone;
+feedRestDone=function(){
+  try{ const pl=feedPlaylist; if(pl && pl.refId && pl.ids.every(i=>feedSetsDone(i)>=feedNbSeries(feedExById(i)))){ feedPrefs.refDone=feedPrefs.refDone||{}; feedPrefs.refDone[pl.refId]=true; feedSave(); } }catch(e){}
+  return rfsRestBase.apply(this,arguments);
+};
 </script>
 
 <script id="feedDemoSeed">
