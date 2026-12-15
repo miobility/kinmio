@@ -2236,6 +2236,13 @@ button.pv-hsem{cursor:pointer}
 #feedLive .fl-stage.cam .fl-main:has(#flRest.show),#feedLive .fl-stage.game .fl-main:has(#flRest.show){left:28px}
 /* Installe-toi : l'onglet choisi parle le même teal que la durée choisie et le bouton. */
 :is(#feedSetup,#flSetup) .fs-seg button.on{background:rgba(var(--brand-fixed-rgb),.18);color:var(--brand-fixed)}
+/* Revue des captures (15 déc.) : plus de poignée blanche (rien ne se règle en live), le repère « dernière fois » est nommé, et l'arc descend d'un cran pour laisser la ligne du nom tranquille. */
+#feedLive .fg .handle{display:none}
+#feedLive .fg .ghostlb{fill:#8A8FA0;font-size:21px;font-weight:600;text-anchor:middle;font-family:Inter,system-ui,sans-serif}
+#feedLive:not(.camon) .fg{transform:scale(.9);transform-origin:50% 100%}
+/* Pause : deux états seulement. Toute case est touchable (gris clair), la valeur actuelle est en teal. */
+#feedLive .pz-sel .c{background:#262D35;color:#EDEFF2;box-shadow:none;cursor:pointer}
+#feedLive .pz-sel .c.on{background:var(--brand-fixed);color:#0A0A0F;cursor:default}
 </style>
 
 </head>
@@ -29101,6 +29108,7 @@ function feedLiveCenterBuild(f){
       +'<path class="tr" d="'+fgArc(0,1)+'"/><path id="fgFill" class="fill"/>'
       +'<path id="fgTh" class="th"/><circle id="fgHandle" class="handle" r="11"/>'
       +'<circle id="fgGhost" class="ghost" r="10" style="display:none"/>'
+      +'<text id="fgGhostLb" class="ghostlb" x="278" y="376" style="display:none">'+FT('○ ta dernière fois','○ your last time')+'</text>'
       +'<circle id="fgDot" class="dot" r="16"/><text id="fgSec" class="sec" x="278" y="290"></text>'
       +'</svg>';
     const g=document.getElementById('fg'); let drag=false;
@@ -29119,6 +29127,7 @@ function feedGaugeRender(f){
   el('fgHandle').setAttribute('cx',h[0]); el('fgHandle').setAttribute('cy',h[1]);
   el('fgDot').setAttribute('cx',p[0]); el('fgDot').setAttribute('cy',p[1]);
   const gh=feedGhost(f), gEl=el('fgGhost');   // où tu en étais la dernière fois, à ce cran
+  const gl=el('fgGhostLb'); if(gl) gl.style.display=gh==null?'none':'';
   if(gEl){ gEl.style.display=gh==null?'none':''; if(gh!=null){ const g=fgPt(feedClamp(gh/100,0,1),FG.r); gEl.setAttribute('cx',g[0]); gEl.setAttribute('cy',g[1]); } }
   const n=f.sec ? Math.max(0,Math.ceil(f.dur0-f.effort)) : f.reps;
   el('fgSec').innerHTML = f.sec ? n : n+'<tspan class="of"> / '+f.goalReps+'</tspan>';
@@ -29139,7 +29148,8 @@ function feedLiveSetInten(v){   // l'intensité : seulement en pause
 function feedPauseSet(k,v){ if(k==='cran') feedLiveSetLevel(v); else feedLiveSetInten(v); }
 function feedSelHtml(lab,cells,k,gr){
   const cur=cells.findIndex(c=>c.on);
-  const b=(c,i)=>'<button class="c'+(c.on?' on':Math.abs(i-cur)===1?' near':'')+'" '+(Math.abs(i-cur)===1?'onclick="feedPauseSet(\''+k+'\','+c.v+')"':'tabindex="-1" aria-disabled="true"')+' aria-pressed="'+c.on+'">'+c.t+'</button>';
+  // Toutes les cases se touchent : la valeur actuelle en teal, les autres en gris clair, deux états seulement.
+  const b=(c,i)=>'<button class="c'+(c.on?' on':'')+'" onclick="feedPauseSet(\''+k+'\','+c.v+')" aria-pressed="'+c.on+'">'+c.t+'</button>';
   let h;
   if(gr){ h=''; gr.forEach(g=>{ h+='<div class="g"><b>'+g.nom+'</b><div>'+g.idx.map(i=>b(cells[i],i)).join('')+'</div></div>'; }); }
   else h='<div class="g"><div>'+cells.map(b).join('')+'</div></div>';
