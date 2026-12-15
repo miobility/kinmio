@@ -30259,7 +30259,7 @@ function feedDetailHtml(k){
   if(k==='reg'){
     const f=feedFlamme(), o=feedObjectif(), W=feedWeeksTotals(12).map(Math.round), mx=Math.max(o.semaine,...W)*1.08, HG=110;
     return feedPvTete(FT('Régularité','Consistency'), '<span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,34)+'</span>'+f.n+' <small>'+FT('d’affilée','in a row')+'</small>')
-      +'<div class="pv-sous">'+(f.record ? FT('record ','best ')+f.record : FT('Ta flamme s’allume à ta première fenêtre faite','Your flame lights up with your first window'))+'</div>'
+      +'<div class="pv-sous">'+(f.record ? FT('record ','best ')+f.record : FT('Ta flamme attend ta première fenêtre','Your flame is waiting for your first window'))+'</div>'
       +'<div class="pv-bloc"><div class="pv-tot">'+FT('Cette semaine ','This week ')+'<b>'+o.total+' / '+o.semaine+' min</b></div><div class="pv-sem" style="height:'+HG+'px">'+W.map(v=>'<i style="height:'+Math.max(3,Math.round(v/mx*HG))+'px;background:'+(v>=o.semaine?'var(--brand-fixed)':'rgba(237,239,242,.18)')+'"></i>').join('')+'<u style="bottom:'+Math.round(o.semaine/mx*HG)+'px"></u></div>'
       +'<div class="pv-axe"><span>'+FT('12 semaines','12 weeks')+'</span><span>- - '+FT('ton rythme : ','your pace: ')+o.semaine+' min</span></div></div>'
       +'<button class="bln-plus pv-plus" onclick="feedProfilMinutes()">'+FT('Changer mon temps','Change my time')+'</button>'
