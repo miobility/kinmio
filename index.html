@@ -31702,7 +31702,7 @@ onbConsentDecor=function(scr){
   if(!keep || !window._onbSuite || !onbCentre()){ if(row) row.style.display='none'; return; }
   if(!row){ row=document.createElement('div'); row.id='ob2ref'; row.className='ob2-ref'; row.setAttribute('data-notranslate',''); keep.after(row); }
   row.style.display='';
-  row.innerHTML='<div class="ic">'+CE_SVG.users+'</div><div><b>'+FT('Mon référent','My coach')+'</b><small>'+feedPrefs.centre.ref+FT(' voit tes séances et ton effort',' sees your sessions and effort')+'</small></div><div class="km-switch'+(consentShareRef?' on':'')+'" id="ob2refsw" role="switch" aria-checked="'+consentShareRef+'" aria-label="'+FT('Partager avec mon référent','Share with my coach')+'" onclick="toggleConsentShare(this);this.setAttribute(\'aria-checked\',consentShareRef)"><div class="km-knob"></div></div>';
+  row.innerHTML='<div class="ic">'+CE_SVG.users+'</div><div><b>'+FT('Mon référent','My coach')+'</b><small>'+feedPrefs.centre.ref+FT(' voit tes séances, ton effort et ta forme du jour',' sees your sessions, effort and daily check-in')+'</small></div><div class="km-switch'+(consentShareRef?' on':'')+'" id="ob2refsw" role="switch" aria-checked="'+consentShareRef+'" aria-label="'+FT('Partager avec mon référent','Share with my coach')+'" onclick="toggleConsentShare(this);this.setAttribute(\'aria-checked\',consentShareRef)"><div class="km-knob"></div></div>';
 };
 const ceFinishBase=finishConsent;
 finishConsent=function(){
@@ -31729,10 +31729,257 @@ function centreProfilRender(){
   const k=feedPrefs.centre;
   c.innerHTML='<div class="h"><b>'+FT('Mon centre','My centre')+'</b></div>'
     +'<div class="r"><div class="ic">'+CE_SVG.bat+'</div><div><b>'+k.nom+'</b><small>'+FT('Accès offert par ton centre','Access offered by your centre')+'</small></div></div>'
-    +'<div class="r"><div class="ic">'+CE_SVG.users+'</div><div><b>'+FT('Partager avec mon référent','Share with my coach')+'</b><small>'+k.ref+FT(' voit tes séances et ton effort',' sees your sessions and effort')+'</small></div><div class="km-switch'+(k.partage?' on':'')+'" role="switch" aria-checked="'+!!k.partage+'" aria-label="'+FT('Partager avec mon référent','Share with my coach')+'" onclick="centrePartageBascule(this)"><div class="km-knob"></div></div></div>';
+    +'<div class="r"><div class="ic">'+CE_SVG.users+'</div><div><b>'+FT('Partager avec mon référent','Share with my coach')+'</b><small>'+k.ref+FT(' voit tes séances, ton effort et ta forme du jour',' sees your sessions, effort and daily check-in')+'</small></div><div class="km-switch'+(k.partage?' on':'')+'" role="switch" aria-checked="'+!!k.partage+'" aria-label="'+FT('Partager avec mon référent','Share with my coach')+'" onclick="centrePartageBascule(this)"><div class="km-knob"></div></div></div>';
 }
 const ceProfilBase=famProfilRender;
 famProfilRender=function(){ ceProfilBase.apply(this,arguments); centreProfilRender(); };
+</script>
+<style id="referentCss">
+/* Espace référent : signaux, fiche membre, seuils (15 déc. 2026). Thème clair : tout passe par les variables. */
+#fiche_membre .fm{padding:6px 20px 96px}
+#fiche_membre .fm-id{display:flex;align-items:center;gap:14px;margin:6px 0 10px}
+#fiche_membre .fm-id h2{margin:0;font-size:22px}
+#fiche_membre .fm-id small{display:block;color:var(--gray2);font-size:13px;margin-top:2px}
+#fiche_membre .fm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+#fiche_membre .fm-chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--border);color:var(--gray2);display:inline-flex;align-items:center;gap:5px}
+#fiche_membre .fm-chip svg{width:13px;height:13px}
+#fiche_membre .fm-chip.red{color:var(--red);border-color:var(--red)}
+#fiche_membre .fm-chip.amb{color:var(--vigilance);border-color:var(--vigilance)}
+#fiche_membre .fm-chip.ok{color:var(--brand-fixed);border-color:var(--brand-fixed)}
+#fiche_membre .fm-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+#fiche_membre .fm-c{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+#fiche_membre .fm-k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray)}
+#fiche_membre .fm-v{font-size:22px;font-weight:800;color:var(--white);margin:3px 0 1px;line-height:1.15}
+#fiche_membre .fm-v.s{font-size:17px}
+#fiche_membre .fm-t{font-size:12px;color:var(--gray2);line-height:1.35}
+#fiche_membre .fm-sec{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);margin:18px 2px 8px}
+#fiche_membre .fm-eq{padding:10px 14px 4px}
+#fiche_membre .fm-eq .l{display:flex;justify-content:space-between;font-size:14px;color:var(--white)}
+#fiche_membre .fm-eq .l span:last-child{font-size:12.5px;color:var(--gray2)}
+#fiche_membre .fm-bar{height:6px;border-radius:3px;background:var(--bg3);position:relative;margin:4px 0 10px}
+#fiche_membre .fm-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--brand-fixed)}
+#fiche_membre .fm-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--white)}
+#fiche_membre .fm-h{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--white)}
+#fiche_membre .fm-h:first-child{border-top:0}
+#fiche_membre .fm-h span:last-child{color:var(--gray2);font-size:13px;text-align:right}
+#fiche_membre .fm-off{text-align:center;padding:28px 18px}
+#fiche_membre .fm-off .ic{width:44px;height:44px;border-radius:50%;background:var(--bg3);color:var(--gray);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+#fiche_membre .fm-off .ic svg{width:22px;height:22px}
+#fiche_membre .fm-off b{display:block;font-size:16px;color:var(--white);margin-bottom:6px}
+#fiche_membre .fm-off p{margin:0;font-size:13.5px;color:var(--gray2);line-height:1.5}
+.rf-cfg{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:4px 14px}
+.rf-cfg .r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.rf-cfg .r:first-child{border-top:0}
+.rf-cfg .r>div:first-child{flex:1}
+.rf-cfg b{font-size:14.5px;font-weight:700;color:var(--white)}
+.rf-cfg small{display:block;font-size:12.5px;color:var(--gray2);margin-top:2px}
+.rf-cfg .tg{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:99px;margin-left:0;vertical-align:1px}
+.rf-cfg .tg.red{color:var(--red);background:rgba(255,41,79,.1)}
+.rf-cfg .tg.amb{color:var(--vigilance);background:rgba(249,156,26,.14)}
+.rf-cfg input[type=range]{width:100%;margin:2px 0 12px;accent-color:var(--brand-fixed)}
+:root[data-theme="light"] .km-knob{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+:root[data-theme="light"] .km-switch.on{background:var(--brand-fixed)}
+#alertes_config input[type=range]{width:100%;margin:2px 0 14px;accent-color:#17784B}
+.rf-cfg .tg{display:table;margin:3px 0 4px}
+</style>
+<script id="referentScript">
+['fiche_membre','alertes_config','fiche_referent_public'].forEach(x=>ESTABLISHMENTS_ENTRY_SCREENS.add(x));
+/* ---------- Les données de démonstration suivent le nouveau modèle ---------- */
+const REF_ICO={
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-.125em;flex-shrink:0"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-.125em;flex-shrink:0"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-.125em;flex-shrink:0"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  sand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-.125em;flex-shrink:0"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg>',
+  bat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-.125em;flex-shrink:0"><rect x="3" y="8" width="15" height="8" rx="2"/><path d="M21 11v2M6 12h3"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  pen:'<svg class="ki"><use href="#ki-ob-pulse"/></svg>'
+};
+/* Ce que choisit chaque membre (inscription) et ce qu'il partage. Valeurs de démonstration. */
+const REF_DEMO={
+  p1:{hab:'habitude',   min2j:30, partage:true,  fatigue:false, niveau:'Curl biceps · bande moyenne, cran 1'},
+  p2:{hab:'occasionnel',min2j:30, partage:true,  fatigue:true,  charge:0.4, niveau:'Curl biceps · bande faible, cran 2'},
+  p3:{hab:'occasionnel',min2j:30, partage:false, fatigue:false, niveau:'Rotation épaule · bande faible, cran 1'},
+  p4:{hab:'debute',     min2j:15, partage:true,  fatigue:false, charge:1.0, niveau:'Squat · bande faible, cran 1'},
+  p5:{hab:'intensif',   min2j:45, partage:true,  fatigue:true,  niveau:'Tirage · bande moyenne, cran 2'},
+  p6:{hab:'debute',     min2j:30, partage:true,  fatigue:false, charge:1.6, niveau:'Gainage · bande faible, cran 2'}
+};
+(function(){   // une démonstration cohérente : peu d'inactifs, des signaux variés
+  const set=(id,j,d)=>{ const p=PATIENTS.find(x=>x.id===id); if(p){ p.joursInactif=j; p.derniere=d; if(p.statut==='inactif' && j<(alertCfg.inactivite.val||7)) p.statut='actif'; } };
+  set('p4',3,'3 days ago'); set('p5',3,'3 days ago');
+})();
+alertCfg.temps={on:true}; alertCfg.forme={on:true}; alertCfg.charge={on:true};
+function refPartage(p){ if(p.id==='p1' && feedPrefs.centre) return feedPrefs.centre.partage!==false; return (REF_DEMO[p.id]||{partage:true}).partage!==false; }
+function refCible(p){ const d=REF_DEMO[p.id]||{min2j:30}; return Math.round(d.min2j*7/2); }
+function refMin7(p){ const to=Date.now(); return Math.round(getPatientHistory(p).filter(h=>h.date>=to-7*HIST_DAY && h.date<=to).reduce((s,h)=>s+(h.duree||0),0)); }
+function refCharge(p){
+  const o=(REF_DEMO[p.id]||{}).charge; if(o!=null) return o;
+  const to=Date.now(), h=getPatientHistory(p), ac=refMin7(p), ch=h.filter(x=>x.date>=to-35*HIST_DAY && x.date<to-7*HIST_DAY).reduce((s,x)=>s+(x.duree||0),0)/4;
+  return ch>0 ? Math.round(ac/ch*10)/10 : null;
+}
+function refDays(p){ const to=Date.now(); return new Set(getPatientHistory(p).filter(h=>h.date>=to-7*HIST_DAY && h.date<=to).map(h=>Math.floor(h.date/HIST_DAY))).size; }
+function refFreq(p){ return parseInt(p.onb&&p.onb.frequence)||3; }
+function refNum(x){ return currentLang==='fr' ? String(x).replace('.',',') : String(x); }
+function refSignaux(p){
+  const r={contact:[], accomp:[]};
+  if(p.statut==='attente'||p.statut==='sorti'||!refPartage(p)) return r;
+  const inact=(p.joursInactif||0)>=alertCfg.inactivite.val;
+  if(alertCfg.inactivite.on && inact) r.contact.push(REF_ICO.clock+' '+FT('Aucune séance depuis '+p.joursInactif+' jours','No session for '+p.joursInactif+' days'));
+  const ch=refCharge(p);
+  if(alertCfg.charge.on && ch!=null && ch>=1.5) r.contact.push(REF_ICO.trend+' '+FT('Charge en hausse rapide, ×'+refNum(ch)+' son rythme','Load rising fast, ×'+ch+' their usual'));
+  if(inact) return r;
+  const reg=getPatientRegularity(p), freq=refFreq(p), faits=refDays(p);
+  const regBas=alertCfg.observance.on && reg<alertCfg.observance.val;
+  if(regBas) r.accomp.push(REF_ICO.cal+' '+FT('Régularité en baisse, '+faits+' jour'+(faits>1?'s':'')+' sur '+freq,'Consistency dropping, '+faits+' of '+freq+' days'));
+  const m=refMin7(p), cible=refCible(p);
+  if(!regBas && alertCfg.temps.on && m<cible/2) r.accomp.push(REF_ICO.sand+' '+FT(m+' min sur '+cible+' cette semaine',m+' of '+cible+' min this week'));
+  const f=(REF_DEMO[p.id]||{}).fatigue;
+  if(alertCfg.forme.on && f) r.accomp.push(REF_ICO.bat+' '+FT('Fatigue déclarée ce matin','Tired this morning'));
+  return r;
+}
+computeReferentAttention=function(){
+  const alertes=[], aChecker=[];
+  PATIENTS.forEach(p=>{ const s=refSignaux(p); s.contact.forEach(t=>alertes.push({patient:p,reason:t})); s.accomp.forEach(t=>aChecker.push({patient:p,reason:t})); });
+  if(centreAccess==='pending'){ const marc=PATIENTS.find(x=>x.id==='p1'); aChecker.push({patient:marc, reason:FT('Demande d’accès en attente','Access request pending')}); }
+  const ids=new Set(alertes.map(a=>a.patient.id));
+  return {alertes, aChecker:aChecker.filter(a=>!ids.has(a.patient.id))};
+};
+getPatientTags=function(p){
+  const s=refSignaux(p), t=[];
+  if(s.contact.length) t.push('alerte'); else if(s.accomp.length) t.push('checker');
+  return t;
+};
+/* Les rangées portent leur propre pictogramme : on retire le pictogramme générique. */
+function refUnIcone(){
+  document.querySelectorAll('#refAlertesSection .pat-m, #refCheckerSection .pat-m, #dirAlertesList .pat-m, #dirCheckerList .pat-m').forEach(m=>{ const s=m.querySelectorAll(':scope > svg'); if(s.length>=1 && m.querySelectorAll('svg').length>1) s[0].remove(); });
+}
+function refTitres(){
+  const ti=(sel,txt)=>{ const e=document.querySelector(sel); if(!e) return; const n=(e.textContent.match(/\(\d+\)/)||[''])[0]; e.innerHTML=txt+(n?' <span style="opacity:.7;">'+n+'</span>':''); };
+  ti('#refAlertesSection .ex-sec-t',FT('À contacter','To contact')); ti('#refCheckerSection .ex-sec-t',FT('À accompagner','To support'));
+  ti('#dirAlertesTitle',FT('À contacter','To contact')); ti('#dirCheckerTitle',FT('À accompagner','To support'));
+  const a=document.getElementById('tagChipAlerte'), c=document.getElementById('tagChipCheckerCount'), k=document.getElementById('tagChipChecker');
+  if(a && a.firstChild) a.firstChild.textContent=FT('À contacter ','To contact ');
+  if(k && k.firstChild) k.firstChild.textContent=FT('À accompagner ','To support ');
+}
+const rfAccBase=renderRefAccueil;
+renderRefAccueil=function(){ rfAccBase.apply(this,arguments); refUnIcone(); refTitres(); };
+const rfDirBase=renderDirAlertes;
+renderDirAlertes=function(){ rfDirBase.apply(this,arguments); refUnIcone(); refTitres(); };
+const rfKineBase=renderKineDash;
+renderKineDash=function(){ rfKineBase.apply(this,arguments); refTitres(); };
+
+const rfTagColBase=getPatientTagColor;
+getPatientTagColor=function(p){ if(p.statut!=='attente' && p.statut!=='sorti' && !refPartage(p)) return 'var(--border)'; return rfTagColBase(p); };
+const rfListBase=renderKinePatients;
+renderKinePatients=function(){
+  rfListBase.apply(this,arguments);
+  PATIENTS.forEach(p=>{ if(refPartage(p)) return; const it=document.querySelector('#kinePatients .pat-item[onclick*="\''+p.id+'\'"]'); if(it && !it.querySelector('.rf-off')){ const col=it.querySelector('.pat-m'); if(col) col.insertAdjacentHTML('afterend','<div class="rf-off" style="font-size:12px;color:var(--gray);margin-top:2px;display:flex;align-items:center;gap:5px;"><span style="width:1em;height:1em;display:inline-flex">'+REF_ICO.lock+'</span>'+FT('Partage coupé','Sharing off')+'</div>'); } });
+};
+/* ---------- La fiche membre ---------- */
+const REF_HAB={debute:['Débute','Just starting'], occasionnel:['De temps en temps','Now and then'], habitude:['A l’habitude','Used to training'], intensif:['Plusieurs fois par semaine','Several times a week']};
+const REF_EFF={tres_facile:['Très léger','Very light'], facile:['Léger','Light'], modere:['Modéré','Moderate'], intense:['Intense','Intense'], maximum:['Maximal','Maximal']};
+function refFicheEcran(){
+  let s=document.getElementById('fiche_membre'); if(s) return s;
+  s=document.createElement('div'); s.className='screen'; s.id='fiche_membre'; s.setAttribute('data-notranslate','');
+  document.getElementById('dashboard_referent').parentElement.appendChild(s); return s;
+}
+function refAv(p,t){ const a=avatarRender(p.nom,p.ini,avatarColorFor(p),avatarTextColorFor(p),avatarChoice['pat_'+p.id]); return '<div class="pat-av" style="width:'+t+'px;height:'+t+'px;overflow:hidden;padding:0;flex-shrink:0;'+a.style+';border:2.5px solid '+getPatientTagColor(p)+';">'+a.inner+'</div>'; }
+function refFicheRender(){
+  const p=curPatient, s=refFicheEcran(); if(!p) return;
+  const d=REF_DEMO[p.id]||{hab:'occasionnel',min2j:30}, lg=currentLang==='fr'?'fr-FR':'en-US', depuis=new Date(p.dateDebut||Date.now()).toLocaleDateString(lg,{day:'numeric',month:'long'});
+  const sig=refSignaux(p), tag=sig.contact.length?'<span class="fm-chip red">'+FT('À contacter','To contact')+'</span>':sig.accomp.length?'<span class="fm-chip amb">'+FT('À accompagner','To support')+'</span>':'';
+  const partage=refPartage(p);
+  const head='<div class="topnav"><button class="btn-back" onclick="back()"><svg class="ki"><use href="#ki-back"/></svg></button><div class="topnav-title"></div><div class="topnav-r" style="width:auto;display:flex;gap:14px;align-items:center;padding-right:16px"><span onclick="assignToPatient()" style="cursor:pointer;font-size:18px" title="'+FT('Assigner','Assign')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span></div></div>';
+  let body='<div class="fm"><div class="fm-id">'+refAv(p,52)+'<div><h2>'+p.nom+'</h2><small>'+FT('Membre depuis le '+depuis,'Member since '+depuis)+'</small></div></div>';
+  if(!partage){
+    body+='<div class="fm-chips"><span class="fm-chip">'+FT('Partage coupé','Sharing off')+'</span></div>'
+      +'<div class="fm-c fm-off" style="margin-top:14px"><div class="ic">'+REF_ICO.lock+'</div><b>'+p.nom.split(' ')[0]+FT(' a coupé le partage',' has turned sharing off')+'</b><p>'+FT('Tu ne vois plus ses séances ni son effort. La personne peut le réactiver quand elle veut depuis son Profil.','You no longer see their sessions or effort. They can turn it back on any time from their Profile.')+'</p></div>'
+      +'<div class="fm-sec">'+FT('Dans ton accueil','On your home')+'</div><div class="fm-c fm-t" style="font-size:13px">'+FT('Aucun signal n’est calculé tant que le partage est coupé : '+p.nom.split(' ')[0]+' sort des listes « À contacter » et « À accompagner ».','No signal is computed while sharing is off: '+p.nom.split(' ')[0]+' leaves the “To contact” and “To support” lists.')+'</div></div>';
+    s.innerHTML=head+'<div class="scroll">'+body+'</div>'; return;
+  }
+  const hab=REF_HAB[d.hab]||REF_HAB.occasionnel;
+  body+='<div class="fm-chips">'+tag+'<span class="fm-chip ok">'+REF_ICO.users.replace('<svg','<svg ')+FT('Partage activé','Sharing on')+'</span></div>'
+    +'<div class="fm-chips"><span class="fm-chip">'+FT(hab[0],hab[1])+'</span><span class="fm-chip">'+FT(d.min2j+' min tous les 2 jours',d.min2j+' min every 2 days')+'</span></div>';
+  const fr=refFreq(p), faits=refDays(p), m=refMin7(p), cible=refCible(p), ch=refCharge(p), fat=d.fatigue;
+  const hm=x=>x>=60?Math.floor(x/60)+' h'+(x%60?' '+String(x%60).padStart(2,'0'):''):x+' min';
+  body+='<div class="fm-g">'
+    +'<div class="fm-c"><div class="fm-k">'+FT('Régularité','Consistency')+'</div><div class="fm-v">'+faits+'/'+fr+'</div><div class="fm-t">'+FT('jours ces 7 derniers jours','days in the last 7')+'</div></div>'
+    +'<div class="fm-c"><div class="fm-k">'+FT('Temps','Time')+'</div><div class="fm-v">'+m+' min</div><div class="fm-t">'+FT('sur '+hm(cible)+' visées','of '+hm(cible)+' aimed')+'</div></div>'
+    +'<div class="fm-c"><div class="fm-k">'+FT('Charge','Load')+'</div><div class="fm-v">'+(ch!=null?'×'+refNum(ch):'—')+'</div><div class="fm-t">'+(ch==null?FT('pas assez de séances','not enough sessions'):ch>=1.5?FT('monte vite','rising fast'):ch<0.8?FT('sous son rythme habituel','below their usual'):FT('dans son rythme habituel','in their usual range'))+'</div></div>'
+    +'<div class="fm-c"><div class="fm-k">'+FT('Forme du jour','Today')+'</div><div class="fm-v s">'+(fat?FT('Fatigue déclarée','Tired'):FT('Rien à signaler','Nothing to flag'))+'</div><div class="fm-t">'+FT('check-in du matin','morning check-in')+'</div></div></div>';
+  // Équilibre : visé = ses priorités ; réel = part du temps de la semaine (démonstration : dérivée d'un tirage fixe).
+  const rp=seededRand(hashStr(p.id+'prio')), pw=FAMS.map(()=>famPoids(2+Math.floor(rp()*4))), ps=pw.reduce((a,b)=>a+b,0)||1, cibles=pw.map(x=>Math.round(x/ps*100)), rn=seededRand(hashStr(p.id+'eq'));
+  let reel=FAMS.map((f,i)=>m>0 ? cibles[i]*(0.4+rn()*1.2) : 0), somme=reel.reduce((a,b)=>a+b,0)||1; reel=reel.map(x=>Math.round(x/somme*100));
+  body+='<div class="fm-sec">'+FT('Équilibre de la semaine','Balance this week')+'</div><div class="fm-c fm-eq">'
+    +FAMS.map((f,i)=>'<div class="l"><span>'+famNom(f.k)+'</span><span>'+reel[i]+' % · '+FT('visé ','aimed ')+cibles[i]+' %</span></div><div class="fm-bar"><i style="width:'+Math.min(100,reel[i])+'%"></i><u style="left:'+Math.min(98,cibles[i])+'%"></u></div>').join('')+'</div>';
+  body+='<div class="fm-sec">'+FT('Niveau','Level')+'</div><div class="fm-c"><div class="fm-h" style="border:0;padding:0"><span>'+(d.niveau||'—').split(' · ')[0]+'</span><span style="color:var(--brand-fixed);font-weight:700">'+(x=>x.charAt(0).toUpperCase()+x.slice(1))((d.niveau||'').split(' · ')[1]||'')+'</span></div></div>';
+  const hist=getPatientHistory(p).slice(0,5);
+  body+='<div class="fm-sec">'+FT('Dernières séances','Latest sessions')+'</div><div class="fm-c" style="padding:4px 14px">'+(hist.length?hist.map(h=>{ const e=REF_EFF[h.effort]||REF_EFF.modere; return '<div class="fm-h"><span>'+feedDateCourte(h.date)+'</span><span>'+(h.duree||0)+' min · '+FT(e[0],e[1])+'</span></div>'; }).join(''):'<div class="fm-h"><span>'+FT('Aucune séance pour l’instant','No session yet')+'</span></div>')+'</div></div>';
+  s.innerHTML=head+'<div class="scroll">'+body+'</div>';
+}
+openPatientProgress=function(id){
+  const p=PATIENTS.find(x=>x.id===id); if(!p) return; curPatient=p;
+  refFicheRender(); go('fiche_membre');
+};
+openPatientAttention=function(id){ openPatientProgress(id); };
+
+/* ---------- Les seuils d'alerte ---------- */
+function refCfgRender(){
+  const sc=document.querySelector('#alertes_config .scroll'); if(!sc) return;
+  const t=document.querySelector('#alertes_config .topnav-title'); if(t) t.textContent=FT('Seuils d’alerte','Alert thresholds');
+  sc.setAttribute('data-notranslate','');
+  const sw=(k,on)=>'<div class="km-switch'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" onclick="refCfgBascule(\''+k+'\',this)"><div class="km-knob"></div></div>';
+  const rg=(k,min,max,pas,v)=>'<input type="range" min="'+min+'" max="'+max+'" step="'+pas+'" value="'+v+'" oninput="refCfgVal(\''+k+'\',this.value)">';
+  const red='<span class="tg red">'+FT('À contacter','To contact')+'</span>', amb='<span class="tg amb">'+FT('À accompagner','To support')+'</span>';
+  sc.innerHTML='<p class="sub gap20">'+FT('Ce qui te signale un membre sur ton accueil.','What flags a member on your home.')+'</p>'
+    +'<div class="rf-cfg">'
+    +'<div class="r"><div><b>'+FT('Inactivité','Inactivity')+'</b><small>'+red+'<span id="rfV_inactivite">'+FT('Aucune séance depuis '+alertCfg.inactivite.val+' jours','No session for '+alertCfg.inactivite.val+' days')+'</span></small></div>'+sw('inactivite',alertCfg.inactivite.on)+'</div>'
+    +'<div class="r"><div><b>'+FT('Charge qui monte vite','Load rising fast')+'</b><small>'+red+''+FT('Seuil défini par l’application','Threshold set by the app')+'</small></div>'+sw('charge',alertCfg.charge.on)+'</div>'
+    +'<div class="r"><div><b>'+FT('Régularité en baisse','Consistency dropping')+'</b><small>'+amb+'<span id="rfV_observance">'+FT('Moins de '+alertCfg.observance.val+' % des jours prévus','Under '+alertCfg.observance.val+' % of planned days')+'</span></small></div>'+sw('observance',alertCfg.observance.on)+'</div>'
+    +'<div class="r"><div><b>'+FT('Temps de la semaine','Time this week')+'</b><small>'+amb+''+FT('Sous la moitié du temps visé','Under half of the time aimed')+'</small></div>'+sw('temps',alertCfg.temps.on)+'</div>'
+    +'<div class="r"><div><b>'+FT('Forme du jour','Today')+'</b><small>'+amb+''+FT('Fatigue déclarée au check-in','Tiredness reported at check-in')+'</small></div>'+sw('forme',alertCfg.forme.on)+'</div></div>'
+    +'<div class="sub" style="font-size:12.5px;margin:14px 2px 6px">'+FT('Inactivité : jours sans séance','Inactivity: days without a session')+'</div>'+rg('inactivite',3,21,1,alertCfg.inactivite.val)
+    +'<div class="sub" style="font-size:12.5px;margin:6px 2px 6px">'+FT('Régularité : part des jours prévus','Consistency: share of planned days')+'</div>'+rg('observance',30,90,5,alertCfg.observance.val)
+    +'<p style="font-size:12.5px;color:var(--gray2);margin:6px 2px 20px">'+FT('Les seuils s’appliquent à tous tes membres. Aucun ne repose sur une question posée à la personne.','Thresholds apply to all your members. None relies on a question asked to the person.')+'</p>'
+    +'<button class="btn btn-orange" onclick="toast(FT(\'Seuils enregistrés\',\'Thresholds saved\'))">'+FT('Enregistrer','Save')+'</button><div style="height:24px"></div>';
+}
+function refCfgBascule(k,el){ alertCfg[k].on=!alertCfg[k].on; el.classList.toggle('on',alertCfg[k].on); el.setAttribute('aria-checked',alertCfg[k].on); }
+function refCfgVal(k,v){
+  alertCfg[k].val=parseInt(v);
+  const e=document.getElementById('rfV_'+k); if(!e) return;
+  e.textContent=k==='inactivite' ? FT('Aucune séance depuis '+v+' jours','No session for '+v+' days') : FT('Moins de '+v+' % des jours prévus','Under '+v+' % of planned days');
+}
+
+/* ---------- Stats : ni douleur ni classement ; fiche publique du référent : ni douleur ---------- */
+function refNettoieInutilise(racine,re){
+  if(!racine) return;
+  [...racine.querySelectorAll('*')].reverse().forEach(e=>{
+    if(!e.isConnected) return;
+    const t=(e.children.length===0 ? e.textContent : '').trim();
+    if(t && re.test(t)){ let b=e; while(b.parentElement && b.parentElement!==racine && b.parentElement.children.length===1) b=b.parentElement; const cible=b.parentElement && b.parentElement!==racine ? b.parentElement : b; if(cible && cible!==racine) cible.remove(); }
+  });
+}
+const rfStatsBase=renderRefStats;
+renderRefStats=function(){
+  rfStatsBase.apply(this,arguments);
+  const r=document.getElementById('refStatsPeriodView'); if(!r) return;
+  r.querySelectorAll('.zone-lbl').forEach(z=>{
+    const t=z.textContent.trim();
+    if(/^(Pain|Douleur|Members ranking|Classement)/i.test(t)){ const c=z.nextElementSibling; if(c && c.classList.contains('card-sm')) c.remove(); z.remove(); }
+  });
+};
+const rfPubBase=renderFicheReferentPublic;
+renderFicheReferentPublic=function(){
+  rfPubBase.apply(this,arguments);
+  const st=document.getElementById('frefStats'); if(st){ const c=st.querySelectorAll('.scard'); if(c.length>2) c[c.length-1].remove(); st.style.gridTemplateColumns='1fr 1fr'; }
+  const n=document.getElementById('frefNextSession'); if(n){ const e=[...n.querySelectorAll('span')].find(x=>x.textContent.trim()==='📅'); if(e){ e.innerHTML=REF_ICO.cal; e.style.color='var(--brand-fixed)'; } }
+};
+const rfGoBase=go;
+go=function(id){
+  const r=rfGoBase.apply(this,arguments);
+  if(id==='alertes_config') setTimeout(refCfgRender,0);
+  return r;
+};
 </script>
 
 <script id="feedDemoSeed">
