@@ -2213,6 +2213,10 @@ button.pv-hsem{cursor:pointer}
 #feedLive .pz-sel .c{min-width:40px;height:38px;padding:0 6px;border:0;border-radius:10px;background:#14181D;color:#4F5864;font-family:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 #feedLive .pz-sel .c.near{color:#EDEFF2;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(237,239,242,.55)}
 #feedLive .pz-sel .c.on{background:var(--brand-fixed);color:#0A0A0F}
+#feedLive .fl-score .rec{display:flex;align-items:center;gap:6px}
+#feedLive .fl-score .rec svg{width:16px;height:16px}
+#feedLive .rs-rec{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;font-weight:600;color:#9A99AB}
+#feedLive .rs-rec svg{width:16px;height:16px;flex:none}
 </style>
 
 </head>
@@ -28768,6 +28772,7 @@ function feedSetupLignes(ex){
     l.push({t:FT('Bande','Band'), s: /Sans accroche$/.test(ac)||!ac ? FT('Rien à fixer','Nothing to attach') : ac});
     l.push({t:feedCranTxt(ex,feedLevel(ex),1), s:feedCap!=null ? FT('Allégé aujourd’hui','Eased today') : FT('Réglé pour toi','Set for you')});
   }
+  if(feedIntenKind(ex)){ const g=feedIntenKind(ex)==='game'; l.push({t:(g?FT('Difficulté ','Difficulty '):FT('Intensité ','Intensity '))+feedInten(ex), s:(feedPrefs.inten||{})[ex.id]!=null ? FT('Ton réglage','Your setting') : FT('Réglée pour toi','Set for you')}); }
   l.push(ex.equipement!=='Aucun'
     ? {t:FT('Téléphone sur la barre','Phone on the bar'), s:FT('En paysage, écran vers toi','Sideways, screen facing you')}
     : {t:FT('Téléphone en face','Phone in front'), s:FT('En paysage, à deux mètres','Sideways, two metres away')});
@@ -29057,7 +29062,7 @@ function feedScoreLive(f){
   const dit = (assez ? FT('Score en direct '+cur+' %. ','Live score '+cur+'%. ') : '')+FT('Ton record à ce cran : '+best+' %.','Your record at this notch: '+best+'%.');
   return '<div class="fl-score'+(devant?' up':'')+'" role="img" aria-label="'+dit+'">'
     +(assez ? '<b>'+(devant?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>':'')+cur+'<small>%</small></b>' : '')
-    +'<span>'+FT('record','record')+' '+best+' %</span></div>';
+    +'<span class="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4M12 14v4M8 21h8"/></svg>'+best+' %</span></div>';
 }
 function feedLiveSegs(ex,n,total,serieTxt){
   const el=document.getElementById('flSegs'); if(!el) return;
@@ -29346,7 +29351,15 @@ function feedRestRing(r){
 function feedRestResultat(r){
   const s=r.set, p=(!s.mob && !s.libre) ? feedScorePct([s]) : null, w=Math.round(s.wall);
   const faits=[ s.timedEx ? w+' s' : (Math.round(s.reps)>0 ? Math.round(s.reps)+FT(' rép.',' reps') : ''), p!=null ? Math.round(p)+(s.game||s.renfo ? FT(' % réussi',' % right') : FT(' % au-dessus du seuil',' % above threshold')) : '' ].filter(Boolean);
-  return '<b>'+feedRestTitle(r)+'</b>'+(faits.length ? ' · '+faits.join(' · ') : '');
+  return '<b>'+feedRestTitle(r)+'</b>'+(faits.length ? ' · '+faits.join(' · ') : '')+feedRecLigne(s);
+}
+/* Le record de l'exercice : le meilleur cran (ou la meilleure intensité), puis le meilleur score à ce niveau. */
+function feedRecLigne(s){
+  const ex=feedExById(s.id); if(!ex || s.mob || s.libre) return '';
+  const L=feedPerfLog(ex.id); if(!L.length) return '';
+  let b=L[0]; L.forEach(e=>{ if(feedPerfBetter(e,b)) b=e; });
+  const k=feedIntenKind(ex), lab=feedHasCran(ex) ? feedCranTxt(ex,b.lv) : (k==='game' ? FT('difficulté ','difficulty ') : FT('intensité ','intensity '))+b.lv;
+  return '<span class="rs-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4M12 14v4M8 21h8"/></svg>'+FT('Record : ','Record: ')+lab+' · '+b.pct+' %</span>';
 }
 function feedRestRender(){
   const r=feedRest; if(!r) return;
