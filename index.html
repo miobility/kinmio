@@ -1621,6 +1621,24 @@ button.pv-hsem{cursor:pointer}
 .pv-pts{display:inline-flex;gap:4px;margin-left:4px}.pv-pts i{width:9px;height:9px;border-radius:50%;background:var(--border)}.pv-pts i.o{background:var(--brand-fixed)}
 .pv-gros{flex-wrap:wrap}
 .pv-yax{position:relative}.pv-yax .t,.pv-yax .b{position:absolute;left:2px;font-size:11px;font-weight:600;color:var(--gray)}.pv-yax .t{top:0}.pv-yax .b{bottom:26px}
+.pv-rbar{display:flex;gap:3px;height:14px;width:100%;margin-top:6px}.pv-rbar i{display:block;min-width:0;border-radius:7px;background:var(--brand-fixed);opacity:.45}.pv-rbar i.t{opacity:1}
+.pv-rax{display:flex;justify-content:space-between;width:100%;margin-top:6px;font-size:11px;font-weight:600;color:var(--gray)}
+.pv-res .pv-rbar{height:18px;margin-top:0}
+.pv-rl{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:16px}.pv-rl:last-child{border:0}.pv-rl b{font-weight:600}.pv-rl span{color:var(--gray);font-weight:700}.pv-rl.t b,.pv-rl.t span{color:var(--white);font-weight:800}
+.pv-card.w{flex-wrap:wrap}.pv-card.w .g{flex:1 1 100%}.pv-card.w .d{flex:1 1 100%;align-items:stretch}
+.pv-chart{position:relative;height:150px;margin-top:4px}
+.pv-bars{position:absolute;left:0;right:46px;top:0;bottom:0;display:flex;align-items:flex-end;gap:4px}
+.pv-bars i{flex:1;min-width:0;max-width:34px;border-radius:4px 4px 2px 2px;background:var(--brand-fixed);cursor:pointer;position:relative}
+.pv-bars i::after{content:'';position:absolute;left:-2px;right:-2px;top:-30px;bottom:-12px}
+.pv-bars i.m{background:var(--brand-fixed);opacity:.38}
+.pv-bars i.n{background:none;box-shadow:inset 0 0 0 2px var(--brand-fixed)}
+.pv-bars i.sel{outline:2px solid var(--white);outline-offset:2px}
+.pv-goal{position:absolute;left:0;right:0;border-top:2px dashed var(--white);opacity:.8;pointer-events:none}
+.pv-goal span{position:absolute;right:0;top:-10px;padding-left:4px;background:var(--bg2);font-size:11px;font-weight:700;color:var(--white)}
+.pv-axg{padding-right:46px}
+.pv-leg i.m{background:var(--brand-fixed);opacity:.38}
+.pv-tip{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:12px;font-size:14px;min-height:40px}.pv-tip b{display:block;font-weight:800}.pv-tip span{display:block;margin-top:2px;color:var(--gray2);font-size:13px}
+.pv-rows{padding:6px 16px}.pv-rc{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:14px}.pv-rc:last-child{border:0}.pv-rc span{color:var(--gray2)}.pv-rc b{font-weight:800;text-align:right}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -29775,6 +29793,7 @@ goAfterSummary=function(){
   if(onbNew()){
     feedPrefs.semaine=onbSem(); delete feedPrefs.jour; feedPrefs.onbDone=true;
     feedPrefs.debut=feedDayIdx(Date.now()); feedPrefs.cibles=[[0,feedPrefs.semaine]]; delete feedPrefs.flammeVue;   // la première fenêtre commence aujourd'hui
+    if(window.feedDemoFlamme) feedDemoFlamme(3);   // l'exemple arrive avec 3 fenêtres déjà tenues
     feedPrefs.level={}; feedPrefs.auto={}; feedPrefs.tuned={};   // nouveau profil : les réglages repartent de lui
     const pr=Object.assign({},feedPrefs.profil||{});
     if(+profile.poids>=30 && +profile.poids<=250) pr.poids=+profile.poids; else delete pr.poids;
@@ -30257,10 +30276,17 @@ function feedTranches(p){
   return out;
 }
 function feedEntre(a,b){ return userSessionHistory.filter(h=>h.date>=a && h.date<b); }
-/* Le ressenti : la réponse à « C'était comment ? » (0 très facile … 4 maximum), en moyenne. */
+/* Le ressenti : la réponse à « C'était comment ? », comptée (0 très facile … 4 maximum). */
 function feedRessenti(L){
-  const v=L.map(h=>FEED_EFF.findIndex(e=>e[0]===h.effort)).filter(i=>i>=0);
-  return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null;
+  const c=[0,0,0,0,0]; L.forEach(h=>{ const i=FEED_EFF.findIndex(e=>e[0]===h.effort); if(i>=0) c[i]++; });
+  const n=c.reduce((a,b)=>a+b,0); if(!n) return null;
+  let top=0; c.forEach((v,i)=>{ if(v>=c[top]) top=i; });   // à égalité, le plus dur
+  return {c,n,top};
+}
+function feedResMot(r){ const e=FEED_EFF[r.top]; return FT('Surtout '+e[1].toLowerCase(),'Mostly '+e[2].toLowerCase()); }
+function feedResBarre(r){
+  return '<span class="pv-rbar" aria-hidden="true">'+r.c.map((v,i)=>'<i class="'+(i===r.top?'t':'')+'" style="flex:'+v+' 0 0"></i>').join('')+'</span>'
+    +'<span class="pv-rax"><span>'+FT(FEED_EFF[0][1],FEED_EFF[0][2])+'</span><span>'+FT(FEED_EFF[4][1],FEED_EFF[4][2])+'</span></span>';
 }
 /* La part du temps (ou des répétitions) au-dessus du seuil : le chiffre de l'anneau du bilan. Pondérée par la durée. */
 function feedEffortPct(L){
@@ -30275,6 +30301,44 @@ function feedFenetres(p){
     out.unshift({k, d0:debut+2*k, min:Math.round(m), but, held:m>=but, now:k===cour});
   }
   return out;
+}
+/* Les barres du détail Régularité : une par fenêtre de 2 jours (7 j, 30 j) ou par semaine calendaire (3 mois).
+   Hauteur = minutes ; le trait = le palier ; pct = part au-dessus du seuil de la période (comme l'anneau du bilan). */
+function feedRegBarres(p){
+  const t=feedMinParJour(), today=feedDayIdx(Date.now()), pctDe=(i0,n)=>feedEffortPct(userSessionHistory.filter(h=>{ const i=feedDayIdx(h.date); return i>=i0 && i<i0+n; }));
+  if(p<90) return {sem:false, goal:feedPart(feedSemCible()), B:feedFenetres(p).map(f=>({d0:f.d0,n:2,min:f.min,held:f.held,now:f.now,pct:pctDe(f.d0,2)}))};
+  const wd=(new Date().getDay()+6)%7, debut=feedDebut(), goal=feedSemCible(), B=[];
+  for(let w=12;w>=0;w--){ const d0=today-wd-7*w; if(d0+6<debut) continue;
+    let m=0; for(let i=0;i<7;i++) m+=t[d0+i]||0;
+    B.push({d0,n:7,min:Math.round(m),held:m>=goal,now:w===0,pct:pctDe(d0,7)}); }
+  return {sem:true, goal, B};
+}
+function feedRegDates(b){
+  const a=new Date(b.d0*86400000+43200000), z=new Date((b.d0+b.n-1)*86400000+43200000);
+  return a.getMonth()===z.getMonth() ? a.getDate()+' – '+feedDateCourte(z.getTime()) : feedDateCourte(a.getTime())+' – '+feedDateCourte(z.getTime());
+}
+function feedRegSel(i){
+  const R=window._feedReg; if(!R) return; const b=R.B[i], el=document.getElementById('pvRegTip'); if(!b||!el) return;
+  const d=b.min-R.goal, w=R.sem ? FT('Semaine ','Week ') : '';
+  el.innerHTML='<b>'+w+feedRegDates(b)+' · '+b.min+' min</b><span>'+(b.now ? FT('en cours · palier '+R.goal+' min','in progress · target '+R.goal+' min') : (d>=0 ? FT(d+' min de plus que le palier','+'+d+' min over the target') : FT(-d+' min sous le palier',-d+' min under the target')))+(b.pct!=null ? ' · '+FT(b.pct+' % au-dessus du seuil',b.pct+' % above threshold') : '')+'</span>';
+  document.querySelectorAll('#pvRegBars i').forEach((e,j)=>e.classList.toggle('sel',j===i));
+}
+function feedRegBarresHtml(p){
+  const R=feedRegBarres(p); window._feedReg=R; const B=R.B, mx=Math.max(R.goal,...B.map(b=>b.min),1)*1.12;
+  const fin=B.map((b,i)=>b.now?-1:i).filter(i=>i>=0), last=fin.length ? fin[fin.length-1] : B.length-1;
+  const rec=B.reduce((m,b)=>b.min>=m.min?b:m,B[0]||{min:0}), tenues=B.filter(b=>b.held && !b.now), moy=tenues.length ? Math.round(tenues.reduce((x,b)=>x+b.min,0)/tenues.length) : null;
+  const cur=B.find(b=>b.now);
+  const h='<div class="pv-bloc"><div class="pv-tot">'+(R.sem ? FT('Minutes par semaine','Minutes per week') : FT('Minutes par fenêtre de 2 jours','Minutes per 2-day window'))+'</div>'
+    +'<div class="pv-chart"><div class="pv-goal" style="bottom:'+(R.goal/mx*100).toFixed(1)+'%"><span>'+R.goal+' min</span></div>'
+    +'<div class="pv-bars" id="pvRegBars">'+B.map((b,i)=>'<i class="'+(b.now?'n':b.held?'':'m')+'" style="height:'+Math.max(4,b.min/mx*100).toFixed(1)+'%" onclick="feedRegSel('+i+')" role="button" aria-label="'+feedRegDates(b)+', '+b.min+' min"></i>').join('')+'</div></div>'
+    +'<div class="pv-axe pv-axg"><span>'+(B.length ? feedDateCourte(B[0].d0*86400000+43200000) : '')+'</span><span>'+FT('Aujourd’hui','Today')+'</span></div>'
+    +'<div class="pv-leg"><span><i class="o"></i>'+FT('tenue','held')+'</span><span><i class="n"></i>'+FT('en cours','current')+'</span><span><i class="m"></i>'+FT('sous le palier','under target')+'</span></div>'
+    +'<div class="pv-tip" id="pvRegTip"></div></div>'
+    +'<div class="pv-bloc pv-rows"><div class="pv-rc"><span>'+FT('Ton record','Your best')+'</span><b>'+rec.min+' min · '+(R.sem ? FT('semaine du ','week of ') : FT('fenêtre du ','window of '))+feedDateCourte(rec.d0*86400000+43200000)+'</b></div>'
+    +(cur ? '<div class="pv-rc"><span>'+(R.sem ? FT('Semaine en cours','This week') : FT('Fenêtre en cours','Current window'))+'</span><b>'+cur.min+' / '+R.goal+' min</b></div>' : '')
+    +(moy!=null ? '<div class="pv-rc"><span>'+(R.sem ? FT('Moyenne des semaines tenues','Average of held weeks') : FT('Moyenne des fenêtres tenues','Average of held windows'))+'</span><b>'+moy+' min</b></div>' : '')+'</div>';
+  setTimeout(()=>feedRegSel(last),0);
+  return h;
 }
 /* Ce qui a été mesuré sur chaque exercice, avec ce qui précède la fenêtre. */
 function feedPerfIds(){ return Object.keys(feedPrefs.perf||{}).filter(id=>{ const e=feedExById(id); return e && !feedMob(e) && !feedLibre(e) && feedPerfLog(id).length; }); }
@@ -30296,7 +30360,7 @@ function feedStatsPeriode(p){
   return {p, a, T, compare:compare && prev.length>0,
     jours:J.j, jours0:J0.j, min:J.m, min0:J0.m,
     barsReg:T.map(t=>{ const L=feedEntre(t[0],t[1]); return p===7 ? L.reduce((s,h)=>s+feedEntryMin(h),0) : new Set(L.map(h=>feedJourDe(h.date))).size; }),
-    res:feedRessenti(cur), res0:feedRessenti(prev), serieRes:T.map(t=>feedRessenti(feedEntre(t[0],t[1]))).filter(v=>v!=null), fen:feedFenetres(p), fenAv:feedFenetres(4*Math.ceil(p/2)).slice(0,-Math.ceil(p/2)),
+    res:feedRessenti(cur), fen:feedFenetres(p), fenAv:feedFenetres(4*Math.ceil(p/2)).slice(0,-Math.ceil(p/2)),
     kcal:kc(cur), kcal0:kc(prev), barsKcal:T.map(t=>kc(feedEntre(t[0],t[1]))), barsMin:T.map(t=>feedEntre(t[0],t[1]).reduce((s,h)=>s+feedEntryMin(h),0)),
     perf:P, crans:P.reduce((s,x)=>s+x.gain,0), battus:P.filter(x=>x.battu).length,
     serieCrans:T.map(t=>P.filter(x=>Math.max(x.ref.lv,...x.dans.filter(y=>y.ts<t[1]).map(y=>y.lv))>x.ref.lv).length), montes:P.filter(x=>x.gain>0).length};
@@ -30318,11 +30382,11 @@ const feedMilliers=n=>n.toLocaleString(FT('fr-FR','en-GB'));
 
 /* ---------- Évolution ---------- */
 function feedPvCarte(k,titre,val,ecart,haut,dessin){
-  return '<button class="pv-card" onclick="feedProgDetailOpen(\''+k+'\')"><span class="g"><span class="k">'+titre+'</span><span class="v">'+val+'</span><span class="e'+(haut?' up':'')+'">'+(ecart||'&nbsp;')+'</span></span><span class="d">'+dessin+'</span></button>';
+  return '<button class="pv-card'+(k==='res'?' w':'')+'" onclick="feedProgDetailOpen(\''+k+'\')"><span class="g"><span class="k">'+titre+'</span><span class="v">'+val+'</span><span class="e'+(haut?' up':'')+'">'+(ecart||'&nbsp;')+'</span></span><span class="d">'+dessin+'</span></button>';
 }
 /* Sous chaque petit dessin, ce qu'il montre : l'unité d'une barre, ou les dates d'une courbe. */
 function feedPvCap(p,s,barres){
-  return '<span class="cap">'+(barres ? (p===7 ? FT('par jour','per day') : FT((p===30?6:15)+' jours par barre',(p===30?6:15)+' days a bar')) : feedDateCourte(s.a)+' – '+feedDateCourte(Date.now()))+'</span>';
+  return barres ? '<span class="cap">'+(p===7 ? FT('par jour','per day') : FT((p===30?6:15)+' jours par barre',(p===30?6:15)+' days a bar'))+'</span>' : '';
 }
 function feedSegHtml(p){
   return '<div class="pv-seg">'+[7,30,90].map(x=>'<button class="'+(x===p?'on':'')+'" aria-pressed="'+(x===p)+'" onclick="feedPerSet('+x+')">'+feedPerNom(x)+'</button>').join('')+'</div>';
@@ -30339,9 +30403,8 @@ function feedEvoHtml(){
   const neuf=!tenues && !f.record && s.fen.length<=3;
   h+=feedPvCarte('reg', FT('Régularité','Consistency'), tenues+' / '+s.fen.length+' <small>'+FT('fenêtres','windows')+'</small>',
     neuf ? FT('ta flamme t’attend','your flame is waiting') : (dt ? feedSigne(dt)+' · ' : '')+(f.n ? FT('flamme ','flame ')+f.n : FT('tenues','held')), dt>0, feedPvCells(s.fen,'sm')+'<span class="cap">'+FT('fenêtres de 2 jours','2-day windows')+'</span>');
-  const dr=s.compare && s.res!=null && s.res0!=null ? s.res-s.res0 : null, rn=s.res!=null ? FEED_EFF[Math.round(s.res)] : null;
-  h+=feedPvCarte('res', FT('Ressenti','Feeling'), rn ? FT(rn[1],rn[2]) : '<small>'+FT('pas encore','not yet')+'</small>',
-    dr!=null ? (dr>=.3 ? FT('plus dur qu’avant','harder than before') : dr<=-.3 ? FT('plus facile qu’avant','easier than before') : FT('comme avant','as before')) : '', false, feedPvLine(s.serieRes,W,H,0,4)+feedPvCap(p,s,false));
+  h+=feedPvCarte('res', FT('Ressenti des séries','How sets felt'), s.res ? feedResMot(s.res) : '<small>'+FT('pas encore','not yet')+'</small>',
+    s.res ? s.res.c[s.res.top]+' '+FT('séries sur ','sets of ')+s.res.n : '', false, s.res ? feedResBarre(s.res) : '');
   if(feedProfil().calories!==false){
     const dk=s.kcal0 ? Math.round((s.kcal-s.kcal0)/s.kcal0*100) : null;
     h+=feedPvCarte('cal', 'Calories', '≈ '+feedMilliers(s.kcal)+' <small>kcal</small>', s.compare && dk!=null ? feedSigne(dk)+' %' : '', s.compare && dk>0, feedPvBars(s.barsKcal,W,H)+feedPvCap(p,s,true));
@@ -30366,10 +30429,7 @@ function feedDetailHtml(k){
     const f=feedFlamme(), o=feedObjectif(), F=s.fen, tenues=F.filter(x=>x.held).length, jr=n=>feedDateCourte(n*86400000+43200000);
     return feedPvTete(FT('Régularité','Consistency'), tenues+' / '+F.length+' <small>'+FT('fenêtres tenues','windows held')+'</small>')
       +'<div class="pv-sous pv-flm"><span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,20)+'</span>'+(f.n ? FT('Flamme '+f.n+' · record '+f.record,'Flame '+f.n+' · best '+f.record) : f.record ? FT('Flamme éteinte · record '+f.record,'Flame out · best '+f.record) : FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window'))+'</div>'
-      +'<div class="pv-bloc"><div class="pv-tot">'+FT('Fenêtres de 2 jours','2-day windows')+'</div>'+feedPvCells(F,'big')
-      +'<div class="pv-axe"><span>'+(F.length ? jr(F[0].d0) : '')+'</span><span>'+FT('Aujourd’hui','Today')+'</span></div>'
-      +'<div class="pv-leg"><span><i class="o"></i>'+FT('tenue','held')+'</span><span><i class="n"></i>'+FT('en cours','current')+'</span><span><i></i>'+FT('manquée','missed')+'</span></div>'
-      +'<div class="pv-sous pv-fen">'+FT('Fenêtre en cours : ','Current window: ')+'<b>'+o.done+' / '+o.goal+' min</b></div></div>'
+      +feedRegBarresHtml(p)
       +'<div class="pv-sous pv-jrs">'+FT(s.jours+(s.jours>1?' jours actifs':' jour actif')+' · '+s.min+' min',s.jours+(s.jours>1?' active days':' active day')+' · '+s.min+' min')+'</div>'
       +'<button class="bln-plus pv-plus" onclick="feedProfilMinutes()">'+FT('Changer mon temps','Change my time')+'</button>'
       +'<details class="pv-aide"><summary>'+FT('Comment ça compte','How it counts')+'</summary><div class="pv-cc">'
@@ -30387,10 +30447,10 @@ function feedDetailHtml(k){
       +'</div></details>';
   }
   if(k==='res'){
-    const dr=s.compare && s.res!=null && s.res0!=null ? s.res-s.res0 : null, rn=s.res!=null ? FEED_EFF[Math.round(s.res)] : null;
-    return feedPvTete(FT('Ressenti','Feeling'), rn ? FT(rn[1],rn[2])+' <span class="pv-pts">'+[0,1,2,3,4].map(i=>'<i class="'+(i<=Math.round(s.res)?'o':'')+'"></i>').join('')+'</span>'+(dr!=null?' <em>'+(dr>=.3?FT('plus dur qu’avant','harder than before'):dr<=-.3?FT('plus facile qu’avant','easier than before'):FT('comme avant','as before'))+'</em>':'') : '<small>'+FT('pas encore','not yet')+'</small>')
-      +(s.serieRes.length>1 ? '<div class="pv-graph pv-yax"><span class="t">'+FT('Maximum','Maximum')+'</span><span class="b">'+FT('Très facile','Very easy')+'</span>'+feedPvLine(s.serieRes,320,120,0,4)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div>' : '')
-      +'<div class="pv-note">'+FT('Ta réponse à « C’était comment ? » après chaque série, en moyenne. Elle vaut pour tous les exercices, mobilité comprise.','Your answer to “How was it?” after each set, on average. It applies to every exercise, mobility included.')+'</div>';
+    const r=s.res;
+    return feedPvTete(FT('Ressenti des séries','How sets felt'), r ? feedResMot(r)+' <small>'+r.c[r.top]+' '+FT('séries sur ','sets of ')+r.n+'</small>' : '<small>'+FT('pas encore','not yet')+'</small>')
+      +(r ? '<div class="pv-bloc pv-res">'+feedResBarre(r)+FEED_EFF.map((e,i)=>'<div class="pv-rl'+(i===r.top?' t':'')+'"><b>'+FT(e[1],e[2])+'</b><span>'+r.c[i]+'</span></div>').join('')+'</div>' : '')
+      +'<div class="pv-note">'+FT('Ta réponse à « C’était comment ? » après chaque série. Elle vaut pour tous les exercices, mobilité comprise.','Your answer to “How was it?” after each set. It applies to every exercise, mobility included.')+'</div>';
   }
   if(k==='cal'){
     const cal=feedProfil().calories!==false;
@@ -31180,7 +31240,7 @@ function famEquilibreHtml(){
   g+=FAMS.map((f,i)=>{ const q=pt(i,R+26), anc=i===0?'middle':(i===1||i===2)?'start':'end', top=famHaut(prio[f.k]);
     return '<g><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+(top?'var(--white)':'var(--gray)')+'" font-size="13" font-weight="'+(top?800:600)+'" font-family="Inter,sans-serif">'+famLab(f.k,q[0].toFixed(1),(q[1]+4).toFixed(1))+'</text></g>'; }).join('');
   const note=!tot ? FT('Le remplissage arrive avec tes premières séances.','The fill arrives with your first sessions.')+' ' : '';
-  return '<div class="fam-card"><div class="h"><b>'+FT('Équilibre','Balance')+'</b><span>'+feedPerNom(p)+'</span></div>'
+  return '<div class="fam-card"><div class="h"><b>'+FT('Équilibre','Balance')+'</b></div>'
     +'<svg width="380" height="320" viewBox="0 0 380 320" role="img" aria-label="'+FT('Équilibre entre les cinq familles','Balance across the five families')+'">'+g+'</svg>'
     +'<div class="lg">'+(tot?'<span><i style="width:14px;height:10px;border-radius:3px;background:rgba(var(--orange-rgb),.4);border:1.5px solid var(--orange)"></i>'+FT('Ce que tu as fait','What you did')+'</span>':'')
     +'<span><i style="width:16px;border-top:2px dashed var(--white);height:0"></i>'+FT('Tes priorités','Your priorities')+'</span></div>'
@@ -32700,6 +32760,13 @@ finishConsent=function(){
   function seedAll(){
     delete feedPrefs.ckDay; delete feedPrefs.jour; feedPrefs.semaine=52; feedPrefs.paliersV=2; delete feedPrefs.cibles;   /* démo : palier de 15 min (l'historique semé tient la flamme à ce palier) */ delete feedPrefs.flammeVue; feedPrefs.debut=feedDayIdx(Date.now())-91; applyHistory(buildHistory()); seedProfile(); seedFriends(); seedLogs(); seedPerf(); seedBilan(); seedHist(); seedNotifs(); feedSave();
   }
+  /* Un compte neuf de l'exemple : n fenêtres déjà tenues avant aujourd'hui, au palier choisi (flamme n). Un vrai compte démarre à zéro. */
+  window.feedDemoFlamme=function(n){
+    const today=feedDayIdx(Date.now()); feedPrefs.debut=today-2*n; feedPrefs.cibles=[[0,feedPrefs.semaine]];
+    const dem=dayAt(-2*n,0,0), h=userSessionHistory.filter(x=>x.date<dem);
+    for(let k=0;k<n;k++){ const m=Math.max(8,Math.ceil(feedPart(feedPrefs.semaine)/2)+2); h.push(entry(-2*(n-k),m,k,null)); h.push(entry(-2*(n-k)+1,m,k+1,null)); }
+    applyHistory(h.sort((a,b)=>b.date-a.date));
+  };
   window.feedDemoSeedAll=seedAll;
   seedAll();
 
