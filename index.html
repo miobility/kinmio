@@ -2359,6 +2359,31 @@ button.pv-hsem{cursor:pointer}
 #feedLive.paused .fl-cue{visibility:hidden}
 #feedLive .rs-cq p{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 #feedLive .rs-cq p .cn{height:auto;padding:2px 0;border:0;border-radius:0;background:none;font-size:12px;font-weight:600;color:var(--gray);text-decoration:underline;font-family:inherit;cursor:pointer}
+
+/* ---------- Profil remis en ordre (18 déc. 2026) ---------- */
+#profil .scroll.pq2>:not(:first-child):not(#profCard):not(#profV2):not(.pqbig){display:none!important}
+#profil .pqbig>*:not(.pq-keep){display:none!important}
+#profil .pqbig{display:flex;flex-direction:column}
+#profil .pqbig>.btn-danger{order:-1;margin:24px 0 16px}
+#profil .pqh{cursor:pointer}
+#profil .pqh button{display:none!important}
+#profil .pqh .pq-chev{margin-left:auto;color:var(--gray);display:flex;flex:none}
+.fprof-card.s{display:flex;align-items:center;gap:12px;margin:12px 20px 0;padding:0 16px;min-height:48px;border-radius:14px;cursor:pointer;font-size:14px;color:var(--white)}
+.fprof-card.s .l{flex:none;font-weight:700;color:var(--white)}
+.fprof-card.s .v{flex:1;min-width:0;text-align:right;font-size:13px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fprof-card.s svg{flex:none;color:var(--gray)}
+#profV2{padding:0 20px 8px}
+#profV2 .pq-sec{font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.6px;margin:20px 0 8px}
+#profV2 .pq-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+#profV2 .pqr{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-top:1px solid var(--border);font-size:15px;color:var(--white)}
+#profV2 .pqr:first-child{border-top:0}
+#profV2 .pqr[role=button]{cursor:pointer}
+#profV2 .pqr .l{flex:none;color:var(--white)}
+#profV2 .pqr .v{flex:1;min-width:0;text-align:right;font-size:13.5px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#profV2 .pqr svg{flex:none;color:var(--gray)}
+#profV2 .pqr.sw{justify-content:space-between}
+#profV2 .pqr.acc{border-bottom:0;min-height:44px;padding-top:6px}
+#profV2 .pq-card .accent-row{padding:0 16px 14px}
 </style>
 
 </head>
@@ -16206,7 +16231,7 @@ const EN_FR = {
   "✓ Training sessions": "✓ Séances d'entraînement",
   "✓ Energy expenditure": "✓ Dépense énergétique",
   "Available with Apple Health (iOS) or Google Health Connect (Android)": "Disponible avec Apple Santé (iOS) ou Google Health Connect (Android)",
-  "Live heart rate during your sessions": "Fréquence cardiaque en direct pendant tes séances",
+  "Live heart rate during your sessions": "Fréquence cardiaque dans ton bilan de séance",
   "Adapts your session intensity to your recovery": "Adapte l'intensité de ta séance à ta récupération",
   // ob_consent
   "Almost done": "Presque terminé",
@@ -27781,16 +27806,18 @@ function feedProfManque(){
   if(p.hr && !feedAgeDonne()) return 'age';
   return null;
 }
+const FEED_CHEV_P='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+/* Une ligne, plus une carte (18 déc.) : « Ajoute ton poids · 72 kg par défaut › », tant qu'il manque. */
 function feedProfCard(){
-  const rs=document.getElementById('roleSwitcherProfil'); if(!rs) return;
+  const sc=document.querySelector('#profil .scroll'); if(!sc) return;
   let el=document.getElementById('profCard');
   const k=(feedSolo() && !(Date.now()-(feedPrefs.profTard||0)<30*864e5)) ? feedProfManque() : null;
   if(!k){ if(el) el.remove(); return; }
-  if(!el){ el=document.createElement('div'); el.id='profCard'; el.className='fprof-card'; rs.parentNode.firstElementChild.after(el); }
-  el.innerHTML='<b>'+(k==='poids'?FT('Ajoute ton poids','Add your weight'):FT('Ajoute ton âge','Add your age'))+'</b>'
-    +'<p>'+(k==='poids'?FT('En attendant, tes calories sont calculées avec '+feedProfil().poids+'&nbsp;kg.','Until then, your calories are worked out with '+feedProfil().poids+'&nbsp;kg.')
-                      :FT('En attendant, ta fréquence cardiaque max est calculée avec '+feedAge()+'&nbsp;ans.','Until then, your max heart rate is worked out with age '+feedAge()+'.'))+'</p>'
-    +'<div><button class="go" onclick="feedMesureEdit(\''+k+'\')">'+FT('Je l’ajoute','Add it')+'</button><button class="tard" onclick="feedProfTard()">'+FT('Plus tard','Later')+'</button></div>';
+  if(!el){ el=document.createElement('div'); el.id='profCard'; el.className='fprof-card s'; el.setAttribute('role','button'); el.tabIndex=0; el.setAttribute('data-notranslate',''); sc.firstElementChild.after(el); }
+  el.onclick=()=>feedMesureEdit(k);
+  el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); feedMesureEdit(k); } };
+  el.innerHTML='<span class="l">'+(k==='poids'?FT('Ajoute ton poids','Add your weight'):FT('Ajoute ton âge','Add your age'))+'</span>'
+    +'<span class="v">'+(k==='poids'?feedProfil().poids+'&nbsp;kg '+FT('par défaut','default'):feedAge()+FT('&nbsp;ans par défaut','&nbsp;yrs default'))+'</span>'+FEED_CHEV_P;
 }
 function feedProfTard(){ feedPrefs.profTard=Date.now(); feedSave(); feedProfCard(); }
 function feedAge(){
@@ -28141,9 +28168,7 @@ function feedMesureRender(){
     +row(FT('Fréquence cardiaque max','Max heart rate'),FT('Estimée : 208 − 0,7 × ton âge. Tu peux la corriger si tu la connais.','Estimated: 208 − 0.7 × your age. Correct it if you know it.'),'<span class="val">'+(p.fcMax||est)+' bpm</span>',"feedMesureEdit('fcMax')")
     +'</div>'
     +'<div class="fm-grp">'+FT('Capteurs','Sensors')+'</div><div class="fm-card">'
-    +row(FT('Ta barre kinmio','Your kinmio bar'),FT('Répétitions, rythme, amplitude, intensité.','Reps, pace, range, intensity.'),'<span class="fm-tag on">'+FT('Connectée','Connected')+'</span>')
     +row(FT('Capteur de fréquence cardiaque','Heart-rate sensor'),FT('Bluetooth : ceinture, montre Garmin, Amazfit…','Bluetooth: chest strap, Garmin or Amazfit watch…'),'<span class="fm-tag'+(p.hr?' on':'')+'">'+(p.hr?'64 bpm':FT('Connecter','Connect'))+'</span>',"feedMesureToggle('hr')")
-    +row('Apple Watch',FT('Lecture depuis Santé, pas de fréquence cardiaque en direct.','Read from Health, no live heart rate.'),'<span class="fm-tag'+(p.watch?' on':'')+'">'+(p.watch?FT('Activée','On'):FT('Après la séance','After the session'))+'</span>',"feedMesureToggle('watch')")
     +'</div>'
     +'<div class="fm-grp">'+FT('Ce que tu vois','What you see')+'</div><div class="fm-card">'
     +row(FT('Afficher les calories','Show calories'),FT('Désactive si tu préfères ne pas les voir.','Turn off if you prefer not to see them.'),sw(p.calories),"feedMesureToggle('calories')")
@@ -29113,7 +29138,7 @@ function feedVoiceRender(){
   const off=!!feedPrefs.voiceOff;
   ['fsVoice','flSon'].forEach(i=>{ const b=document.getElementById(i); if(!b) return; b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(off?'<path d="m17 9.5 5 5M22 9.5l-5 5"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 6a9 9 0 0 1 0 12"/>')+'</svg>';
     b.setAttribute('aria-label', off?FT('Voix du coach coupée','Coach voice off'):FT('Voix du coach activée','Coach voice on')); b.setAttribute('aria-pressed',String(!off)); });
-  const sw=document.getElementById('feedVoiceSw'); if(sw) sw.classList.toggle('on',!off);
+  document.querySelectorAll('#feedVoiceSw,.pq-vsw').forEach(sw=>sw.classList.toggle('on',!off));
 }
 function feedToggleVoice(){ feedPrefs.voiceOff=!feedPrefs.voiceOff; feedSave(); try{ if(feedPrefs.voiceOff&&window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} feedVoiceRender(); }
 /* Un glissement vers la gauche sur la vidéo la masque ; le choix est retenu. */
@@ -33013,6 +33038,76 @@ finishConsent=function(){
   if(onbCentre()){ feedPrefs.centre.partage=!!consentShareRef; }
   feedPrefs.aFaire.sante=false; feedSave(); go('home');
 };
+
+/* ============================================================================================
+   LE PROFIL, REMIS EN ORDRE (18 déc. 2026) — pour la personne seule seulement ; les autres rôles gardent l'écran d'origine.
+   Un en-tête qui ouvre « Informations personnelles » ; un bandeau d'une ligne pour le poids ; puis des groupes :
+   Mon entraînement (les réponses d'inscription, chacune avec sa valeur), Mesures, Séance, Apparence, Plus.
+   Toutes les lignes ont le même format : libellé à gauche, valeur grise et flèche à droite. Les interrupteurs et les
+   teintes sont refaits ici ; les anciens restent cachés (mêmes classes, donc mêmes mises à jour).
+   ============================================================================================ */
+const PV_CHEV=FEED_CHEV_P;
+function pvNav(k,label,fn,cls){ return '<div class="pqr" role="button" tabindex="0" onclick="'+fn+'" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();'+fn+'}"><span class="l">'+label+'</span><span class="v'+(cls?' '+cls:'')+'"'+(k?' data-pq="'+k+'"':'')+'></span>'+PV_CHEV+'</div>'; }
+function pvSw(label,sw){ return '<div class="pqr sw"><span class="l">'+label+'</span>'+sw+'</div>'; }
+const pvSec=t=>'<div class="pq-sec">'+t+'</div>';
+function feedProfilV2Vals(){
+  const n=document.getElementById('profV2'); if(!n) return;
+  const set=(k,t)=>{ const e=n.querySelector('[data-pq="'+k+'"]'); if(e) e.textContent=t; };
+  const POS={Standing:['Debout','Standing'],Seated:['Assis','Seated'],'Lying down':['Allongé','Lying down'],Debout:['Debout','Standing'],Assis:['Assis','Seated'],'Allongé':['Allongé','Lying down']};
+  try{ set('prio', famPrioResume()); }catch(e){}
+  try{ set('temps', feedPart(feedSemCible())+' min'); }catch(e){}
+  try{ const l=(profile.pos||[]).map(x=>POS[x]?FT(POS[x][0],POS[x][1]):x); set('pos', l.length?l.join(' · '):FT('Pas précisé','Not set')); }catch(e){}
+  try{ const h=FEED_HAB.find(x=>x[0]===userProfileData.habitude); set('hab', h?FT(h[1],h[2]):FT('Pas précisé','Not set')); }catch(e){}
+  try{ const eq=userProfileData.equipement||{bar:true}, b=ONB_BANDES.filter(x=>(profile.bandes||[]).includes(x[0])).map(x=>FT(x[2],x[3])); set('barre', !eq.bar?FT('Sans barre','No bar'):b.length?b.join(' · '):FT('Active','Active')); }catch(e){}
+  try{ const vs=('speechSynthesis' in window)?window.speechSynthesis.getVoices():[], m=vs.find(v=>v.voiceURI===selectedVoiceURI); set('voix', m?m.name:FT('Système','System')); }catch(e){}
+  try{ set('mes', feedProfil().poids+' kg · '+feedAge()+FT(' ans',' yrs')); }catch(e){}
+  try{ set('sante', document.querySelectorAll('#sante .km-switch.on').length?FT('Connecté','Connected'):FT('Non connecté','Not connected')); }catch(e){}
+}
+function feedProfilV2(){
+  const p=document.getElementById('profil'); if(!p) return;
+  const sc=p.querySelector('.scroll'); if(!sc) return;
+  const h=sc.firstElementChild, lo=sc.querySelector('button[onclick*="resetDemoState"]'), big=lo&&lo.parentElement;
+  let n=document.getElementById('profV2');
+  if(!feedSolo()){
+    sc.classList.remove('pq2'); if(big) big.classList.remove('pqbig'); if(n) n.remove();
+    if(h){ h.onclick=null; h.onkeydown=null; h.classList.remove('pqh'); h.removeAttribute('role'); h.removeAttribute('tabindex'); const c=h.querySelector('.pq-chev'); if(c) c.remove(); }
+    return;
+  }
+  sc.classList.add('pq2');
+  if(big){ big.classList.add('pqbig'); const d=big.querySelector('[onclick="go(\'demo_hub\')"]'); if(d) d.parentElement.classList.add('pq-keep'); lo.classList.add('pq-keep'); const rs=document.getElementById('roleSwitcherProfil'); if(rs) rs.classList.add('pq-keep'); }
+  if(h){
+    h.classList.add('pqh'); h.setAttribute('role','button'); h.tabIndex=0; h.setAttribute('aria-label',FT('Informations personnelles','Personal information'));
+    h.onclick=()=>go('infos_perso'); h.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go('infos_perso'); } };
+    if(!h.querySelector('.pq-chev')) h.insertAdjacentHTML('beforeend','<span class="pq-chev">'+PV_CHEV+'</span>');
+  }
+  if(!n){
+    n=document.createElement('div'); n.id='profV2';
+    const ar=sc.querySelector('.accent-row'), lg=sc.querySelector('.lang-row-label');
+    const vsw='<div class="km-switch pq-vsw'+(feedPrefs.voiceOff?'':' on')+'" onclick="feedToggleVoice()"><div class="km-knob"></div></div>';
+    n.innerHTML=pvSec(FT('Mon entraînement','My training'))+'<div class="pq-card">'
+        +pvNav('prio',FT('Priorités','Priorities'),'famPrioOuvre()')+pvNav('temps',FT('Temps tous les 2 jours','Time every 2 days'),'feedProfilMinutes()')
+        +pvNav('pos',FT('Positions','Positions'),"editTrainingField('pos')")+pvNav('hab',FT('Habitude','Habit'),'feedProfilHabitude()')+pvNav('barre',FT('Ma barre','My bar'),"go('mon_equipement')")+'</div>'
+      +pvSec(FT('Mesures','Measures'))+'<div class="pq-card">'+pvNav('mes',FT('Pour mesurer juste','To measure accurately'),'feedMesureOpen()')+pvNav('sante',FT('Connexions santé','Health connections'),"go('sante')")+'</div>'
+      +pvSec(FT('Séance','Session'))+'<div class="pq-card">'+pvSw(FT('Voix du coach','Coach voice'),vsw)+pvNav('voix',FT('Voix','Voice'),'showVoicePicker()')
+        +pvSw(FT('Rappels de séance','Session reminders'),'<div class="km-switch on" onclick="this.classList.toggle(\'on\')"><div class="km-knob"></div></div>')+'</div>'
+      +pvSec(FT('Apparence','Appearance'))+'<div class="pq-card">'+pvSw(FT('Mode sombre','Dark mode'),'<div class="km-switch theme-switch'+(getTheme()==='dark'?' on':'')+'" onclick="toggleTheme()"><div class="km-knob"></div></div>')
+        +'<div class="pqr acc"><span class="l">'+FT('Couleur d’accent','Accent colour')+'</span></div>'+(ar?ar.outerHTML:'')
+        +pvNav('',FT('Langue','Language'),'showLang()','lang-row-label')+'</div>'
+      +pvSec(FT('Plus','More'))+'<div class="pq-card">'+pvNav('',FT('Mes amis','My friends'),"go('mes_amis')")+pvNav('',FT('Guide','Guide'),"go('guide');setTimeout(renderLibGuide,20)")+'</div>';
+    const ref=document.getElementById('profCard')||h; ref.after(n);
+    const l=n.querySelector('.lang-row-label'); if(l) l.textContent=lg?lg.textContent:FT('Français','French');
+    try{ setAccent(localStorage.getItem('kinmio-accent')||'emeraude'); }catch(e){}
+  }
+  feedProfilV2Vals();
+}
+(function(){
+  const nav=feedProfilNav; feedProfilNav=function(){ const r=nav.apply(this,arguments); feedProfilV2(); return r; };
+  const tp=renderTrainingProfile; renderTrainingProfile=function(){ const r=tp.apply(this,arguments); feedProfilV2Vals(); return r; };
+  const fp=famProfilRender; famProfilRender=function(){ const r=fp.apply(this,arguments); feedProfilV2Vals(); return r; };
+  const mr=feedMesureRender; feedMesureRender=function(){ const r=mr.apply(this,arguments); feedProfilV2Vals(); return r; };
+  const vl=updateVoiceRowLabel; updateVoiceRowLabel=function(){ const r=vl.apply(this,arguments); feedProfilV2Vals(); return r; };
+  window.addEventListener('load',()=>setTimeout(()=>{ try{ feedProfilV2(); }catch(e){} },1000));
+})();
 </script>
 
 <script id="feedDemoSeed">
