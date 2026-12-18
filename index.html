@@ -2357,6 +2357,8 @@ button.pv-hsem{cursor:pointer}
 #feedLive.paused .fg .sec .of{fill:rgba(237,239,242,.7)}
 #feedLive.paused .fg .dot{fill:#EDEFF2;stroke:#087A77}
 #feedLive.paused .fl-cue{visibility:hidden}
+#feedLive .rs-cq p{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#feedLive .rs-cq p .cn{height:auto;padding:2px 0;border:0;border-radius:0;background:none;font-size:12px;font-weight:600;color:var(--gray);text-decoration:underline;font-family:inherit;cursor:pointer}
 </style>
 
 </head>
@@ -29532,13 +29534,13 @@ function feedRestPlan(r){
 }
 function feedRestCoachHtml(r){
   const ex=r.ex;
-  if(r.coachChoix) return '<div class="rs-q rs-cq"><p>'+FT('La prochaine fois : ','Next time: ')+feedCranTxt(ex,r.coachChoix.n)+'</p><div><button onclick="feedRestCoachUndo()">'+FT('Annuler','Undo')+'</button></div></div>';
+  if(r.coachChoix) return '<div class="rs-q rs-cq"><p>'+FT('La prochaine fois : ','Next time: ')+feedCranTxt(ex,r.coachChoix.n)+'<button class="cn" onclick="feedRestEffChange()">'+FT('Changer ma note','Change my rating')+'</button>'+'</p><div><button onclick="feedRestCoachUndo()">'+FT('Annuler','Undo')+'</button></div></div>';
   const x=feedRestPlan(r); if(!x) return '';
   const d=feedBilanSugg(x); if(!d) return '';
   const vers=feedLvMove(ex,x.lv,d), next=feedLevelNext(ex.id);
   if(d>0 ? next>x.lv : next<x.lv) return '';
   const txt=d>0 ? FT('Tu tiens ce '+(feedHasCran(ex)?'cran':'niveau')+'. Passer '+feedVers(ex,vers)+' ?','You hold this '+(feedHasCran(ex)?'notch':'level')+'. Move to '+feedCranTxt(ex,vers)+'?') : FT('Dur aujourd’hui. Passer '+feedVers(ex,vers)+' ?','Hard today. Move to '+feedCranTxt(ex,vers)+'?');
-  return '<div class="rs-q rs-cq"><p>'+txt+'</p><div><button onclick="feedRestCoachSet('+x.lv+','+d+')">'+FT('Je garde','I keep')+'</button><button class="a" onclick="feedRestCoachSet('+vers+')">'+FT('Je passe','I move')+'</button></div></div>';
+  return '<div class="rs-q rs-cq"><p>'+txt+'<button class="cn" onclick="feedRestEffChange()">'+FT('Changer ma note','Change my rating')+'</button>'+'</p><div><button onclick="feedRestCoachSet('+x.lv+','+d+')">'+FT('Je garde','I keep')+'</button><button class="a" onclick="feedRestCoachSet('+vers+')">'+FT('Je passe','I move')+'</button></div></div>';
 }
 function feedRestCoachSet(n,keepDir){
   const r=feedRest; if(!r) return; const id=r.ex.id, avant=feedLevelNext(id);
@@ -29551,6 +29553,8 @@ function feedRestCoachUndo(){
   if((feedPrefs.garde||{})[id] && feedPrefs.garde[id].ts>=r.started) delete feedPrefs.garde[id];
   r.coachChoix=null; feedTrace(null,null,'cran-'+id); feedSave(); feedRestRender();
 }
+/* Corriger la note après coup : la carte du coach repose sur elle. Un choix déjà fait est défait, la question revient. */
+function feedRestEffChange(){ const r=feedRest; if(!r) return; if(r.coachChoix) feedRestCoachUndo(); r.eff=null; feedRestRender(); }
 function feedRestQuestion(r){ return '<div class="rs-q"><div class="h"><b>'+FT('C’était comment ?','How was it?')+'</b></div>'+feedEffHtml(r)+'</div>'; }
 function feedRestBtn(cls,onclick,t,s){ return '<button class="'+cls+'" onclick="'+onclick+'"><b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</button>'; }
 function feedRestWhere(r,to){ return feedNom(to.nom)+' · '+(feedSameSetup(r.ex,to)?FT('même installation','same set-up'):FT('à installer','new set-up')); }
