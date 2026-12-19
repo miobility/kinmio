@@ -1612,6 +1612,27 @@ button.pv-hsem{cursor:pointer}
 .pv-cells i.n{background:none;box-shadow:inset 0 0 0 2px var(--brand-fixed)}
 .pv-cells.sm{gap:2px}.pv-cells.sm i{border-radius:2px}
 .pv-cells.big{width:100%;gap:5px}.pv-cells.big i{border-radius:6px}
+.pv-tete{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.pv-tl{position:relative;display:block;min-width:0;box-sizing:border-box;text-align:left;font-family:inherit;color:var(--white);background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:14px 14px 12px;cursor:pointer}
+.pv-tl span{display:block}
+.pv-tl .k{font-size:13px;font-weight:500;color:var(--gray2);padding-right:18px}
+.pv-tl .v{margin-top:4px;font-family:var(--font-head);font-size:30px;font-weight:700;letter-spacing:-.8px;line-height:1.15;white-space:nowrap}
+.pv-tl .v small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--gray2)}
+.pv-tl .e{margin-top:2px;font-size:13px;font-weight:500;color:var(--gray);white-space:nowrap}
+.pv-tl .e.up{color:var(--brand-fixed)}
+.pv-tl .d{height:44px;margin-top:10px;display:flex;flex-direction:column;justify-content:flex-end}
+.pv-tl .d svg{width:100%;height:30px;display:block}
+.pv-tl .pv-ch{position:absolute;top:12px;right:12px;font-style:normal;font-size:20px;line-height:1;font-weight:700;color:var(--gray2)}
+.pv-nv{position:relative;display:block;height:10px;border-radius:5px;background:var(--border)}
+.pv-nv i{display:block;height:100%;border-radius:5px;background:var(--brand-fixed)}
+.pv-nv u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--gray2);text-decoration:none}
+.pv-tl .cap{margin-top:6px;font-size:13px;font-weight:500;color:var(--gray)}
+.pv-leg2{display:flex;gap:16px;margin-top:12px;font-size:13px;font-weight:500;color:var(--gray2)}
+.pv-leg2 span{display:flex;align-items:center;gap:6px}
+.pv-leg2 i{width:11px;height:11px;border-radius:3px}
+.pv-leg2 i.s{background:rgba(var(--brand-fixed-rgb),.45)}.pv-leg2 i.f{background:var(--brand-fixed)}
+.pv-src{font-size:13px;color:var(--gray)}
+.pv-mot{font-size:15px}
 .pv-leg{display:flex;gap:16px;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--gray2)}
 .pv-leg span{display:flex;align-items:center;gap:6px}
 .pv-leg i{width:11px;height:11px;border-radius:3px;background:var(--border)}
@@ -28433,6 +28454,16 @@ function feedDayEntries(off){ const a=feedDayStart(off), b=feedDayStart(off-1); 
 function feedEntryMin(h){ return h.sec!=null ? h.sec/60 : (h.duree||0); }
 function feedDayMin(off){ const s=feedDayEntries(off).reduce((a,h)=>a+feedEntryMin(h),0); return s>0 ? Math.max(1,Math.round(s)) : 0; }
 function feedEntryKcal(h){ return h.kcal!=null ? h.kcal : 5.5*(feedProfil().poids||70)*feedEntryMin(h)/60; }
+/* Effort soutenu (20 déc. 2026) : minutes hors mobilité, dont « intense ». Enregistré à la série (soutenu, fond) ; pour les entrées plus anciennes, déduit de ce qui existe. */
+function feedEntryIntens(h){
+  if(h.fond!=null || h.soutenu!=null) return {s:h.soutenu||0, f:h.fond||0};
+  if(h.mob) return {s:0,f:0};
+  const c=h.dureeCardio||0, r=h.dureeRenfo||0;
+  if(c+r>0 && h.kcal==null) return {s:c+r, f:c};        // séance entière : le cardio compte « intense »
+  const min=feedEntryMin(h); if(!(min>0)) return {s:0,f:0};
+  const met=h.kcal!=null ? h.kcal/((feedProfil().poids||70)*min/60) : 0;
+  return {s:met>=3?min:0, f:met>=6?min:0};
+}
 function feedDayKcal(off){ return Math.round(feedDayEntries(off).reduce((a,h)=>a+feedEntryKcal(h),0)); }
 function feedMix7(){
   let c=0, r=0;
@@ -29625,6 +29656,13 @@ function feedLiveCue(f){
     if(c && f.wall-f.alertT>7){ f.alertT=f.wall; if(f.wall-(f.sideT===undefined?-9:f.sideT)>3) feedBuzz([70,40,70]); feedSay(c); }   // pas de double vibration juste après un franchissement de seuil
   }
 }
+/* Minutes d'effort soutenu et « intense » d'une série : zones 3 à 5 / 4 et 5 avec capteur, sinon le MET de l'intensité tenue (soutenu dès 3, à fond dès 6). */
+function feedSetIntens(set,cardio){
+  if(set.mob) return {s:0,f:0};
+  if(feedProfil().hr && set.hz && set.hz.length===5 && set.hz.some(x=>x>0)) return {s:(set.hz[2]+set.hz[3]+set.hz[4])/60, f:(set.hz[3]+set.hz[4])/60};
+  const met=cardio ? 3+6*set.intAvg/100 : 3.5+2.5*set.intAvg/100, min=set.wall/60;
+  return {s:met>=3?min:0, f:met>=6?min:0};
+}
 function feedSetKcal(cardio,intAvg,wall,mob){ const met=mob ? 2.5 : cardio ? 3+6*intAvg/100 : 3.5+2.5*intAvg/100; return met*(feedProfil().poids||70)*wall/3600; }
 /* Trois pastilles (18 déc. 2026, d'après l'écran de Nicolas) : record, calories, exercice n sur N. Construites une fois : on ne remplace pas le DOM à chaque image, sinon un toucher se perd. */
 const FEED_PL_ICO={
@@ -29880,7 +29918,7 @@ function feedCommitSet(attente){
   if(userSessionHistory.length>before){
     const h=userSessionHistory[0];
     Object.assign(h,{date:r.set.ts, sec:Math.round(sec), cardio, mob:!!r.set.mob, duree:Math.max(1,Math.round(sec/60)), dureeCardio:cardio?Math.max(1,Math.round(sec/60)):0, dureeRenfo:cardio||r.set.mob?0:Math.max(1,Math.round(sec/60)),
-      kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall,r.set.mob)), effort:r.eff||null, douleur:0, reps:r.set.reps, arret:!!r.set.stopped});
+      kcal:Math.round(feedSetKcal(cardio,r.set.intAvg,r.set.wall,r.set.mob)), fond:Math.round(feedSetIntens(r.set,cardio).f*10)/10, effort:r.eff||null, douleur:0, reps:r.set.reps, arret:!!r.set.stopped});
     // Ce qu'il faut pour l'intensité : le cran tenu et la part au-dessus du seuil.
     const part=feedScorePct([r.set]); if(part!=null && r.set.level!=null){ h.lv=r.set.level; h.lvn=feedLvN(r.ex,r.set.level); h.pct=part; }
     // Dernière série de la dernière ligne : la séance est terminée.
@@ -31119,19 +31157,28 @@ function feedPerfFenetre(id,a){
   const record=feedRecOf(id);
   return {id, L, dans, ref, best, top, gain:Math.max(0,feedLvPos(feedExById(id),top)[0]-feedLvPos(feedExById(id),ref.lv)[0]), battu:!!record && L.filter(x=>x.pct>=FEED_REC_MIN).length>1 && record.ts>=a};
 }
+/* Niveau sur l'échelle : pour chaque exercice mesuré, le cran le plus haut atteint sur le cran maximum de l'exercice, moyenné. « Avant » = le meilleur cran d'avant la fenêtre, ou le premier connu. */
+function feedNiveau(a){
+  const ids=feedPerfIds(); if(!ids.length) return null;
+  let now=0, ref=0;
+  ids.forEach(id=>{ const ex=feedExById(id), L=feedPerfLog(id), P=n=>feedLvPos(ex,n), best=L.reduce((m,x)=>feedPerfBetter(x,m)?x:m), av=L.filter(x=>x.ts<a), r=av.length ? av.reduce((m,x)=>feedPerfBetter(x,m)?x:m) : L[0];
+    now+=P(best.lv)[0]/P(best.lv)[1]; ref+=P(r.lv)[0]/P(r.lv)[1]; });
+  return {now:Math.round(now/ids.length*100), ref:Math.round(ref/ids.length*100), n:ids.length};
+}
 function feedStatsPeriode(p){
   const T=feedTranches(p), a=T[0][0], fin=feedDayStart(-1), a0=feedDayStart(2*p-1);
   const cur=feedEntre(a,fin), prev=feedEntre(a0,a), compare=userSessionHistory.some(h=>h.date<a0+4*86400000);   // la fenêtre d'avant n'est comparée que si elle est couverte
   const jours=(de,n)=>{ let j=0,m=0; for(let o=de;o<de+n;o++){ const x=feedDayMin(o); if(x){ j++; m+=x; } } return {j,m}; };
-  const kc=L=>Math.round(L.reduce((s,h)=>s+feedEntryKcal(h),0));
+  const kc=L=>Math.round(L.reduce((s,h)=>s+feedEntryKcal(h),0)), sm=(L,k)=>Math.round(L.reduce((a,h)=>a+feedEntryIntens(h)[k],0));
   const J=jours(0,p), J0=jours(p,p);
   const P=feedPerfIds().map(id=>feedPerfFenetre(id,a)).filter(Boolean);
   return {p, a, T, compare:compare && prev.length>0,
     jours:J.j, jours0:J0.j, min:J.m, min0:J0.m,
     barsReg:T.map(t=>{ const L=feedEntre(t[0],t[1]); return p===7 ? L.reduce((s,h)=>s+feedEntryMin(h),0) : new Set(L.map(h=>feedJourDe(h.date))).size; }),
     res:feedRessenti(cur), fen:feedFenetres(p), fenAv:feedFenetres(4*Math.ceil(p/2)).slice(0,-Math.ceil(p/2)),
+    fond:sm(cur,'f'), barsFond:T.map(t=>sm(feedEntre(t[0],t[1]),'f')),
     kcal:kc(cur), kcal0:kc(prev), barsKcal:T.map(t=>kc(feedEntre(t[0],t[1]))), barsMin:T.map(t=>feedEntre(t[0],t[1]).reduce((s,h)=>s+feedEntryMin(h),0)),
-    perf:P, crans:P.reduce((s,x)=>s+x.gain,0), battus:P.filter(x=>x.battu).length,
+    niv:feedNiveau(a), perf:P, crans:P.reduce((s,x)=>s+x.gain,0), battus:P.filter(x=>x.battu).length,
     serieCrans:T.map(t=>P.filter(x=>Math.max(x.ref.lv,...x.dans.filter(y=>y.ts<t[1]).map(y=>y.lv))>x.ref.lv).length), montes:P.filter(x=>x.gain>0).length};
 }
 
@@ -31145,6 +31192,13 @@ function feedPvLine(v,w,h,lo,hi){
   if(v.length<2) return '';
   const mn=lo!=null?lo:Math.min(...v), mx=hi!=null?hi:Math.max(...v), P=v.map((x,i)=>[5+i*(w-10)/(v.length-1), 7+(1-(mx===mn?.5:(x-mn)/(mx-mn)))*(h-14)]), l=P[P.length-1];
   return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><path d="'+P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+'" fill="none" style="stroke:var(--brand-fixed)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+l[0].toFixed(1)+'" cy="'+l[1].toFixed(1)+'" r="5" style="fill:var(--brand-fixed)"/></svg>';
+}
+/* Deux tons par barre : le soutenu (total) et, dedans, ce qui était intense. */
+function feedPvBars2(v,f,w,h){
+  const n=v.length, mx=Math.max(1,...v), g=n>8?3:5, bw=(w-g*(n-1))/n;
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+v.map((x,i)=>{ const H=Math.max(3,x/mx*h), F=x?Math.min(H,f[i]/mx*h):0, X=(i*(bw+g)).toFixed(1);
+    return '<rect x="'+X+'" y="'+(h-H).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+H.toFixed(1)+'" rx="3" style="fill:'+(!x?'var(--border)':'rgba(var(--brand-fixed-rgb),.45)')+'"/>'
+      +(F>=2 ? '<rect x="'+X+'" y="'+(h-F).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+F.toFixed(1)+'" rx="3" style="fill:var(--brand-fixed)"/>' : ''); }).join('')+'</svg>';
 }
 const feedSigne=n=>n>0?'+'+n:n<0?'−'+(-n):'=';
 const feedMilliers=n=>n.toLocaleString(FT('fr-FR','en-GB'));
@@ -31167,7 +31221,7 @@ function feedPvCells(F,cls){
 }
 function feedEvoHtml(){
   const p=feedPer(), s=feedStatsPeriode(p), W=124, H=60, f=feedFlamme();
-  let h=feedSegHtml(p);
+  const segH=feedSegHtml(p); let h='';
   const fm=feedFlammeMax(p), un=fm.now===1 ? FT('fenêtre d’affilée','window in a row') : FT('fenêtres d’affilée','windows in a row');
   h+=feedPvCarte('reg', FT('Régularité','Consistency'), f.n || f.record ? '<span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,24)+'</span>'+f.n+' <small>'+un+'</small>' : '<small>'+FT('pas encore','not yet')+'</small>',
     fm.max ? (fm.now>=fm.max ? FT('Ton max, atteint','Your best, reached') : FT('Ton max : ','Your best: ')+fm.max) : FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window'), fm.max>0 && fm.now>=fm.max,
@@ -31182,10 +31236,14 @@ function feedEvoHtml(){
   if(feedProfil().calories!==false){
     const dk=s.kcal0 ? Math.round((s.kcal-s.kcal0)/s.kcal0*100) : null;
     h+=ligne('cal', FT('Énergie dépensée','Energy spent'), '<b>≈ '+feedMilliers(s.kcal)+'</b> <small>kcal</small>', s.compare && dk!=null ? feedSigne(dk)+' % '+FT('vs avant','vs before') : '', s.compare && dk>0);
-  } else h+=ligne('cal', 'Minutes', '<b>'+s.min+'</b> <small>min</small>', '', false);
+  }
   h='<div class="pv-rows">'+h+'</div>';
   /* Ordre (23 déc. 2026) : Régularité, Répartition (insérée par familles_js), Ce qui a monté, Ressenti, Énergie. */
-  return pReg+'<!--FAM-->'+h;
+  /* La tête (20 déc. 2026) : minutes d'activité, tous exercices confondus, et niveau sur l'échelle. */
+  const dm=s.min0 ? Math.round((s.min-s.min0)/s.min0*100) : null, nv=s.niv, dn=nv ? nv.now-nv.ref : 0;
+  const tete='<div class="pv-tete"><button class="pv-tl" onclick="feedProgDetailOpen(\'act\')"><span class="k">'+FT('Minutes d’activité','Active minutes')+'</span><span class="v">'+(s.min ? s.min+' <small>min</small>' : '<small>'+FT('pas encore','not yet')+'</small>')+'</span><span class="e'+(s.compare && dm>0?' up':'')+'">'+(s.min && s.compare && dm!=null ? feedSigne(dm)+' % '+FT('vs avant','vs before') : '&nbsp;')+'</span><span class="d">'+(s.min ? feedPvBars(s.barsMin,120,30) : '')+'</span><i class="pv-ch" aria-hidden="true">›</i></button>'
+    +'<button class="pv-tl" onclick="feedProgDetailOpen(\'ex\')"><span class="k">'+FT('Ton niveau','Your level')+'</span><span class="v">'+(nv ? nv.now+' <small>%</small>' : '<small>'+FT('pas encore','not yet')+'</small>')+'</span><span class="e'+(dn>0?' up':'')+'">'+(nv ? (dn>0 ? '+'+dn+' '+FT('pts sur la période','pts over the period') : FT('Stable','Steady')) : '&nbsp;')+'</span><span class="d">'+(nv ? '<span class="pv-nv"><i style="width:'+nv.now+'%"></i>'+(nv.ref<nv.now ? '<u style="left:'+nv.ref+'%"></u>' : '')+'</span><span class="cap">'+(nv.ref<nv.now ? FT('avant : ','before: ')+nv.ref+' %' : '&nbsp;')+'</span>' : '')+'</span><i class="pv-ch" aria-hidden="true">›</i></button></div>';
+  return segH+tete+pReg+'<!--FAM-->'+h;
 }
 
 /* ---------- Le détail d'une carte ---------- */
@@ -31225,6 +31283,16 @@ function feedDetailHtml(k){
     return feedPvTete(FT('Ressenti des séries','How sets felt'), r ? feedResMot(r)+' <small>'+r.c[r.top]+' '+FT('séries sur ','sets of ')+r.n+'</small>' : '<small>'+FT('pas encore','not yet')+'</small>')
       +(r ? '<div class="pv-lect">'+feedResLecture(r)+'.</div><div class="pv-bloc pv-res">'+feedResBarre(r)+FEED_EFF.map((e,i)=>'<div class="pv-rl'+(i===r.top?' t':'')+'"><b>'+FT(e[1],e[2])+'</b><span>'+r.c[i]+'</span></div>').join('')+'</div>' : '')
       +'<div class="pv-note">'+FT('Ta réponse à « C’était comment ? » après chaque série.','Your answer to “How was it?” after each set.')+'</div>';
+  }
+  if(k==='act'){
+    const w=computeACWR(), pr=feedProfil();
+    const mot=w==null ? '' : w<.8 ? FT('plus calme que d’habitude','calmer than usual') : w<1.15 ? FT('comme d’habitude','as usual') : w<1.3 ? FT('un peu plus soutenue que d’habitude','a bit more sustained than usual') : FT('plus soutenue que d’habitude','more sustained than usual');
+    return feedPvTete(FT('Minutes d’activité','Active minutes'), s.min ? s.min+' <small>min</small>' : '<small>'+FT('pas encore','not yet')+'</small>')
+      +(s.min ? '<div class="pv-lect">'+FT('Dont '+s.fond+' min '+(s.fond>1?'intenses':'intense')+'.','Including '+s.fond+' min of high effort.')+'</div>' : '')
+      +'<div class="pv-graph">'+feedPvBars2(s.barsMin,s.barsFond,320,110)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div>'
+      +'<div class="pv-leg2"><span><i class="s"></i>'+FT('Activité','Activity')+'</span><span><i class="f"></i>'+FT('Dont intense','Of which high effort')+'</span></div>'
+      +(mot ? '<div class="pv-note pv-mot">'+FT('Cette semaine : ','This week: ')+mot+'.</div>' : '')
+      +'<div class="pv-note pv-src">'+(pr.hr ? FT('Toutes tes séries comptent, mobilité comprise. L’intense est mesuré avec ton capteur de fréquence cardiaque.','Every set counts, mobility included. High effort is measured with your heart-rate sensor.') : FT('Toutes tes séries comptent, mobilité comprise. L’intense est estimé d’après l’intensité que tu as tenue.','Every set counts, mobility included. High effort is estimated from the intensity you held.'))+'</div>';
   }
   if(k==='cal'){
     const cal=feedProfil().calories!==false;
