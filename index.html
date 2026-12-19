@@ -1658,6 +1658,19 @@ button.pv-hsem{cursor:pointer}
 .pv-card .v .pv-fl{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--brand-fixed)}.pv-card .v .pv-fl.off,.pv-gros .pv-fl.off{color:var(--gray)}
 .pv-gros .pv-fl{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--brand-fixed)}
 .pv-vs{display:block;height:12px;width:100%;margin-top:8px;border-radius:6px;background:var(--border);overflow:hidden}.pv-vs i{display:block;height:100%;border-radius:6px;background:var(--brand-fixed)}
+/* Progrès / Évolution : trois lignes dans une carte (24 déc. 2026) */
+.pv-rows{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2px 16px;margin-bottom:10px}
+.pv-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;box-sizing:border-box;padding:10px 0;background:none;border:0;border-top:1px solid var(--border);color:var(--white);text-align:left;cursor:pointer;font-family:inherit}
+.pv-row:first-child{border-top:0}
+.pv-row .g{flex:1;min-width:0;display:block}
+.pv-row .g span{display:block}
+.pv-row .n{font-size:15px;font-weight:500;color:var(--white)}
+.pv-row .s{margin-top:2px;font-size:13px;font-weight:500;color:var(--gray)}
+.pv-row .s.up{color:var(--brand-fixed)}
+.pv-row .r{flex:none;font-size:15px;color:var(--white);white-space:nowrap}
+.pv-row .r b{font-weight:700}
+.pv-row .r small{font-size:13px;font-weight:500;color:var(--gray2)}
+.pv-row .pv-ch2{flex:none;font-style:normal;font-size:20px;line-height:1;font-weight:700;color:var(--gray2)}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -28905,17 +28918,17 @@ function feedComposeRender(){
 }
 function feedCoClear(){ const c=feedCo; c.sel=null; c.items=[]; c.nom=''; c.named=false; c.filled=false; feedComposeRender(); }
 /* Sélectionner plusieurs exercices : les répéter d'un coup (un circuit) ou les retirer. Les copies se posent juste sous le dernier exercice choisi, dans l'ordre. */
-function feedCoSelMode(on){ const c=feedCo; c.sel=on ? new Set() : null; c.open=null; feedComposeRender(); }
-function feedCoPick(i){ const s=feedCo.sel; if(!s) return; if(s.has(i)) s.delete(i); else s.add(i); feedComposeRender(); }
-function feedCoSelAll(){ const c=feedCo; if(c.sel.size===c.items.length) c.sel.clear(); else c.items.forEach((_,i)=>c.sel.add(i)); feedComposeRender(); }
+function feedCoSelMode(on){ const c=feedCo; if(!c) return; c.sel=on ? new Set() : null; c.open=null; feedComposeRender(); }
+function feedCoPick(i){ const s=feedCo && feedCo.sel; if(!s) return; if(s.has(i)) s.delete(i); else s.add(i); feedComposeRender(); }
+function feedCoSelAll(){ const c=feedCo; if(!c || !c.sel) return; if(c.sel.size===c.items.length) c.sel.clear(); else c.items.forEach((_,i)=>c.sel.add(i)); feedComposeRender(); }
 function feedCoSelDup(){
-  const c=feedCo, idx=[...c.sel].sort((a,b)=>a-b); if(!idx.length) return;
+  const c=feedCo; if(!c || !c.sel) return; const idx=[...c.sel].sort((a,b)=>a-b); if(!idx.length) return;
   const copies=idx.map(i=>({id:c.items[i].id, s:c.items[i].s}));
   c.items.splice(idx[idx.length-1]+1,0,...copies); c.sel=null; c.open=null; c.filled=false; feedComposeRender();
   const n=copies.length; toast(n>1 ? n+' '+FT('exercices dupliqués.','exercises duplicated.') : FT('Exercice dupliqué.','Exercise duplicated.'));
 }
 function feedCoSelRemove(){
-  const c=feedCo, idx=c.sel; if(!idx.size) return;
+  const c=feedCo, idx=c && c.sel; if(!idx || !idx.size) return;
   c.items=c.items.filter((_,i)=>!idx.has(i)); c.sel=null; c.open=null; feedComposeRender();
 }
 function feedCoMove(i,d){ const a=feedCo.items, j=i+d; if(j<0||j>=a.length) return; const t=a[i]; a[i]=a[j]; a[j]=t; if(feedCo.open===i) feedCo.open=j; feedComposeRender(); }
@@ -31103,18 +31116,19 @@ function feedEvoHtml(){
     fm.max ? (fm.now>=fm.max ? FT('Ton max, atteint','Your best, reached') : FT('Ton max : ','Your best: ')+fm.max) : FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window'), fm.max>0 && fm.now>=fm.max,
     fm.max ? '<span class="pv-vs"><i style="width:'+Math.min(100,Math.round(fm.now/fm.max*100))+'%"></i></span>' : '');
   const pReg=h; h='';
-  h+=feedPvCarte('res', FT('Ressenti des séries','How sets felt'), s.res ? feedResMot(s.res) : '<small>'+FT('pas encore','not yet')+'</small>',
-    s.res ? feedResLecture(s.res) : '', false, s.res ? feedResBarre(s.res) : '');
-  const pRes=h; h='';
+  /* Ce qui a monté, Ressenti, Énergie : une seule carte, une ligne chacune (24 déc. 2026). Le dessin vit dans la page de détail. */
+  const ligne=(k,nom,val,sous,haut)=>'<button class="pv-row" onclick="feedProgDetailOpen(\''+k+'\')"><span class="g"><span class="n">'+nom+'</span>'+(sous?'<span class="s'+(haut?' up':'')+'">'+sous+'</span>':'')+'</span><span class="r">'+val+'</span><i class="pv-ch2" aria-hidden="true">›</i></button>';
+  const none='<small>'+FT('pas encore','not yet')+'</small>';
+  h+=ligne('ex', FT('Ce qui a monté','What went up'), s.montes ? '<b>'+s.montes+'</b> <small>'+FT(s.montes>1?'exercices':'exercice',s.montes>1?'exercises':'exercise')+'</small>' : (s.perf.length ? '<b>'+FT('Stable','Steady')+'</b>' : none),
+    s.battus ? s.battus+' '+FT(s.battus>1?'records battus':'record battu',s.battus>1?'records beaten':'record beaten') : '', s.battus>0);
+  h+=ligne('res', FT('Ressenti des séries','How sets felt'), s.res ? '<b>'+feedResMot(s.res)+'</b>' : none, s.res ? feedResLecture(s.res) : '', false);
   if(feedProfil().calories!==false){
     const dk=s.kcal0 ? Math.round((s.kcal-s.kcal0)/s.kcal0*100) : null;
-    h+=feedPvCarte('cal', FT('Énergie dépensée','Energy spent'), '≈ '+feedMilliers(s.kcal)+' <small>kcal</small>', s.compare && dk!=null ? feedSigne(dk)+' % '+FT('vs avant','vs before') : '', s.compare && dk>0, feedPvBars(s.barsKcal,W,H)+feedPvCap(p,s,true));
-  } else h+=feedPvCarte('cal', 'Minutes', s.min+' <small>min</small>', '', false, feedPvBars(s.barsMin,W,H)+feedPvCap(p,s,true));
-  const pCal=h; h='';
-  h+=feedPvCarte('ex', FT('Ce qui a monté','What went up'), s.montes ? s.montes+' <small>'+FT(s.montes>1?'exercices montés':'exercice monté',s.montes>1?'exercises up':'exercise up')+'</small>' : (s.perf.length?FT('Stable','Steady'):'<small>'+FT('pas encore','not yet')+'</small>'),
-    s.battus ? s.battus+' '+FT(s.battus>1?'records battus':'record battu',s.battus>1?'records beaten':'record beaten') : '', s.battus>0, feedPvLine(s.serieCrans,W,H)+feedPvCap(p,s,false));
+    h+=ligne('cal', FT('Énergie dépensée','Energy spent'), '<b>≈ '+feedMilliers(s.kcal)+'</b> <small>kcal</small>', s.compare && dk!=null ? feedSigne(dk)+' % '+FT('vs avant','vs before') : '', s.compare && dk>0);
+  } else h+=ligne('cal', 'Minutes', '<b>'+s.min+'</b> <small>min</small>', '', false);
+  h='<div class="pv-rows">'+h+'</div>';
   /* Ordre (23 déc. 2026) : Régularité, Répartition (insérée par familles_js), Ce qui a monté, Ressenti, Énergie. */
-  return pReg+'<!--FAM-->'+h+pRes+pCal;
+  return pReg+'<!--FAM-->'+h;
 }
 
 /* ---------- Le détail d'une carte ---------- */
@@ -31488,14 +31502,14 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #feedLib .flib-chips button.off{opacity:.38}
 #feedLib .flib-chips button.fbar{border-style:dashed;color:var(--gray);padding:0 11px}
 #feedLib .flib-tri.fbarre{padding:18px 20px 24px;line-height:1.45}
-.fam-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px 10px 12px;margin:0 0 12px}
-.fam-card .h{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}
-.fam-card .h b{font-size:16px;font-weight:800;color:var(--white)}
+.fam-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:14px 16px 14px;margin:0 0 10px}
+.fam-card .h{display:flex;justify-content:space-between;align-items:baseline;padding:0}
+.fam-card .h b{font-size:14px;font-weight:700;color:var(--gray2)}
 .fam-card .h span{font-size:12px;color:var(--gray)}
 .fam-card svg{display:block;margin:0 auto;max-width:100%;height:auto}
 .fam-card .lg{display:flex;gap:18px;justify-content:center;font-size:12px;color:var(--gray);flex-wrap:wrap}
 .fam-card .lg i{display:inline-block;vertical-align:middle;margin-right:5px}
-.fam-card .nt{margin:10px 6px 0;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--gray);line-height:1.4}
+.fam-card .nt{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--gray);line-height:1.4}
 #profPrio{margin:0 20px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
 #profPrio .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 #profPrio .h b{font-size:16px;font-weight:800;color:var(--white)}
@@ -31526,7 +31540,7 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 .pv-cc .li span{display:block;font-size:12.5px;color:var(--gray);margin-top:2px;line-height:1.35}
 
 .fam-card.tap{cursor:pointer}
-.fam-card .h span{display:flex;align-items:center;gap:3px}
+.fam-card{position:relative}.fam-card .h{padding-right:22px}.fam-card .pv-ch{position:absolute;top:12px;right:14px;font-style:normal;font-size:20px;line-height:1;font-weight:700;color:var(--gray2)}
 #progression .pv-fam{padding:4px 16px 12px}
 #progression .pv-fam .fmr{display:grid;grid-template-columns:32px 1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
 #progression .pv-fam .fmr:first-child{border-top:0}
@@ -31540,7 +31554,7 @@ function feedProfilReprise(){ profile.reprise=userProfileData.reprise=!userProfi
 #progression .pv-fam .fmf{display:flex;gap:14px;margin:6px 0 2px;font-size:12px;color:var(--gray)}
 #progression .pv-fam .fmf i{display:inline-block;width:14px;border-top:2px dashed var(--white);vertical-align:middle;margin-right:5px}
 .pv-lect{margin-top:4px;font-size:15px;font-weight:700;color:var(--brand-fixed)}
-.fam-card .vd{margin:6px 6px 0;font-size:15px;font-weight:800;color:var(--white)}
+.fam-card .vd{margin:4px 0 0;font-size:15px;font-weight:500;line-height:1.35;color:var(--white)}
 #famSheet .fmh{display:flex;justify-content:space-between;align-items:baseline}
 #famSheet .fmh em{font-style:normal;font-size:13px;font-weight:600;color:var(--gray)}
 #famSheet .fmr{display:grid;grid-template-columns:32px 1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
@@ -31653,7 +31667,7 @@ function famPentaMini(vals){
   g+='<polygon points="'+vals.map((x,i)=>pt(i,R*x).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2.2" stroke-linejoin="round"/>';
   const anc=['middle','start','start','end','end'];
   g+=FAMS.map((f,i)=>{ const q=pt(i,R+14), dy=i===0?-2:(i===1||i===4)?4:6;
-    return '<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+dy).toFixed(1)+'" text-anchor="'+anc[i]+'" fill="var(--gray)" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">'+(function(){ const n=famNom(f.k), s=n.indexOf(' '); return s<0 ? n : '<tspan x="'+q[0].toFixed(1)+'">'+n.slice(0,s)+'</tspan><tspan x="'+q[0].toFixed(1)+'" dy="12">'+n.slice(s+1)+'</tspan>'; })()+'</text>'; }).join('');
+    return '<text data-notranslate="1" x="'+q[0].toFixed(1)+'" y="'+(q[1]+dy).toFixed(1)+'" text-anchor="'+anc[i]+'" fill="var(--gray)" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">'+(function(){ const n=famNom(f.k), s=n.indexOf(' '); return s<0 ? n : '<tspan x="'+q[0].toFixed(1)+'">'+n.slice(0,s)+'</tspan><tspan x="'+q[0].toFixed(1)+'" dy="12">'+n.slice(s+1)+'</tspan>'; })()+'</text>'; }).join('');
   return '<svg class="fam-penta" viewBox="0 0 300 178" role="img" aria-label="'+FT('Ta semaine','Your week')+'">'+g+'</svg>';
 }
 function famGateIcone(vals){
@@ -31801,11 +31815,11 @@ function famEquilibreHtml(){
   if(tot) g+='<polygon points="'+poly(fait)+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2.5" stroke-linejoin="round"/>'
     +fait.map((x,i)=>{ const q=pt(i,R*x/sc*.95); return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4" fill="var(--orange)"/>'; }).join('');
   g+='<polygon points="'+poly(cible)+'" fill="rgba(127,127,127,.07)" stroke="var(--white)" stroke-width="1.8" stroke-dasharray="5 5" stroke-linejoin="round"/>';
-  g+=FAMS.map((f,i)=>{ const q=pt(i,R+26), anc=i===0?'middle':(i===1||i===2)?'start':'end', top=famHaut(prio[f.k]);
-    return '<g><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+(top?'var(--white)':'var(--gray)')+'" font-size="13" font-weight="'+(top?800:600)+'" font-family="Inter,sans-serif">'+famLab(f.k,q[0].toFixed(1),(q[1]+4).toFixed(1))+'</text></g>'; }).join('');
+  g+=FAMS.map((f,i)=>{ const q=pt(i,R+26), anc=i===0?'middle':(i===1||i===2)?'start':'end';
+    return '<g data-notranslate="1"><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="var(--gray2)" font-size="13" font-weight="600" font-family="Inter,sans-serif">'+famLab(f.k,q[0].toFixed(1),(q[1]+4).toFixed(1))+'</text></g>'; }).join('');
   const note=!tot ? FT('Le remplissage arrive avec tes premières séances.','The fill arrives with your first sessions.')+' ' : '';
   const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  return '<div class="fam-card tap" role="button" tabindex="0" onclick="famMinOuvre()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();famMinOuvre();}" aria-label="'+FT('Répartition : voir les minutes par famille','Split: see minutes per family')+'"><div class="h"><b>'+FT('Répartition','Split')+'</b><span>'+(tot>0 ? Math.round(tot)+' min' : '')+chev+'</span></div>'
+  return '<div class="fam-card tap" role="button" tabindex="0" onclick="famMinOuvre()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();famMinOuvre();}" aria-label="'+FT('Répartition : voir les minutes par famille','Split: see minutes per family')+'"><div class="h"><b>'+FT('Répartition','Split')+'</b><i class="pv-ch" aria-hidden="true">›</i></div>'
     +(famLecture() ? '<div class="vd">'+famLecture()+'</div>' : '')
     +'<svg width="380" height="300" viewBox="0 0 380 300" role="img" aria-label="'+FT('Répartition entre les cinq familles','Split across the five families')+'">'+g+'</svg>'
     +'<div class="lg">'+(tot?'<span><i style="width:14px;height:10px;border-radius:3px;background:rgba(var(--orange-rgb),.4);border:1.5px solid var(--orange)"></i>'+FT('Ce que tu as fait','What you did')+'</span>':'')
