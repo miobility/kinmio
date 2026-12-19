@@ -1932,9 +1932,9 @@ button.pv-hsem{cursor:pointer}
 /* Vidéo masquable d'un glissement vers la gauche ; la languette la fait revenir */
 #feedLive .fl-video{touch-action:none}
 #feedLive .fl-tab{display:none;position:absolute;left:0;top:50%;margin-top:-34px;width:24px;height:68px;border:0;padding:0;border-radius:0 14px 14px 0;background:rgba(237,239,242,.14);color:#EDEFF2;align-items:center;justify-content:center;cursor:pointer;z-index:6}
-#feedLive .fl-stage.novid .fl-video{display:none}
-#feedLive .fl-stage.novid .fl-main{left:34px}
-#feedLive .fl-stage.novid .fl-tab{display:flex}
+/* La vidéo de démonstration n'est là que quand on ne fait pas l'effort : décompte, pause, fin de série. Mobilité, caméra et jeux gardent la leur. */
+#feedLive .fl-stage.vauto:not(:has(#flCount.show)):not(:has(#flPause.show)):not(:has(#flRest.show)) > .fl-video{display:none}
+#feedLive .fl-stage.vauto:not(:has(#flCount.show)):not(:has(#flPause.show)):not(:has(#flRest.show)) > .fl-main{left:0}
 /* Caméra frontale (shadow boxing) : aucune vidéo de référence. L'image est derrière la scène, jamais tournée avec elle. */
 #feedLive #flCam{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #feedLive.camon #flCam{display:block}
@@ -2313,7 +2313,11 @@ button.pv-hsem{cursor:pointer}
    « #feedLive#feedLive » : on passe devant toutes les mises en page par famille (vidéo, caméra, jeu, mobilité). */
 #feedLive#feedLive .fl-segs{display:none}
 #feedLive#feedLive .fl-id{left:0;right:0;top:12px;max-width:none;justify-content:center;font-size:21px;line-height:26px;pointer-events:none}
-#feedLive#feedLive .fl-kcal{left:0;right:0;top:46px;justify-content:center;gap:10px;font-size:16px;line-height:20px}
+/* 23 déc. 2026 : les pastilles (record, calories, n sur N) en colonne à gauche, comme la capture de Nicolas, à la même place avec ou sans vidéo (elles passent sur la vidéo en pause). #flKcal est un enfant de la scène, plus de .fl-main. */
+#feedLive#feedLive .fl-kcal{left:46px;right:auto;top:44px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;font-size:16px;line-height:20px;z-index:7}
+#feedLive:not(.ok) .fl-kcal .pl{background:rgba(10,10,15,.55)}
+#feedLive#feedLive .fl-tip{left:46px;top:172px;transform:none;max-width:240px;text-align:left;z-index:8}
+#feedLive .fl-stage.feeding > .fl-kcal,#feedLive .fl-stage.setting > .fl-kcal,#feedLive .fl-stage:has(#flRest.show) > .fl-kcal{display:none}
 #feedLive .pl{display:flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 12px;border-radius:17px;border:1.5px solid rgba(237,239,242,.38);background:rgba(237,239,242,.06);color:#EDEFF2;font-family:inherit;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
 #feedLive .pl.dash{border-style:dashed}
 #feedLive .pl .pi svg{width:18px;height:18px;display:block;color:#A8A7B8}
@@ -3547,10 +3551,8 @@ button.pv-hsem{cursor:pointer}
   <video id="flCam" muted playsinline autoplay></video>
   <div class="fl-stage" id="flStage">
     <div class="fl-video" id="flBg"></div>
-    <button class="fl-hide" id="flHide" aria-label="Masquer la vidéo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <div class="fl-main">
       <div class="fl-segs" id="flSegs"></div>
-      <div class="fl-kcal" id="flKcal"></div>
       <div class="fl-id" id="flId"></div>
       <div class="fl-title"><div class="fl-name" id="flName"></div><div class="fl-sub" id="flSub"></div></div>
       <div class="fl-big" id="flBig"></div>
@@ -3559,14 +3561,14 @@ button.pv-hsem{cursor:pointer}
       <button class="fl-pause" id="flPauseBtn" onclick="feedLiveToggle()" aria-label="Pause"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1.5"/><rect x="14" y="4" width="4.5" height="16" rx="1.5"/></svg></button>
       <button class="fl-son" id="flSon" onclick="feedToggleVoice()"></button>
       <button class="fl-flip" id="flFlip" onclick="feedLiveFlip()" aria-label="Retourner l’écran"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4M4 8l4-4 4 4"/><path d="M16 4v16M12 16l4 4 4-4"/></svg></button>
-      <div class="fl-tip" id="flTip" role="status"></div>
       <div class="fl-ov" id="flCount"><div class="fl-cn" id="flCn">3</div><div class="fl-cl" id="flCl"></div></div>
       <div class="fl-ov fl-pz" id="flPause"></div>
       <div class="fl-ov fl-rest" id="flRest"></div>
     </div>
+    <div class="fl-kcal" id="flKcal"></div>
+    <div class="fl-tip" id="flTip" role="status"></div>
     <div class="fl-feed" id="flFeed"></div>
     <div class="fl-setup" id="flSetup"></div>
-    <button class="fl-tab" id="flTab" aria-label="Revoir la vidéo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
 </div>
 
@@ -29196,17 +29198,7 @@ function feedVoiceRender(){
 }
 function feedToggleVoice(){ feedPrefs.voiceOff=!feedPrefs.voiceOff; feedSave(); try{ if(feedPrefs.voiceOff&&window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} feedVoiceRender(); }
 /* Un glissement vers la gauche sur la vidéo la masque ; le choix est retenu. */
-function feedVidSet(off){ if(off && feedLive && (feedLive.sans||feedLive.mob)) return; feedPrefs.vidOff=!!off; feedSave(); const st=document.getElementById('flStage'); st.classList.toggle('novid', !!off && !st.classList.contains('cam')); }
-(function(){
-  const bg=document.getElementById('flBg'), tab=document.getElementById('flTab'); let p=null;
-  // distance parcourue vers la droite DE LA SCÈNE, quelle que soit sa rotation
-  const dx=e=>{ const X=e.clientX-p.x, Y=e.clientY-p.y; return feedAngle===90?Y : feedAngle===270?-Y : feedAngle===180?-X : X; };
-  bg.addEventListener('pointerdown',e=>{ p={x:e.clientX,y:e.clientY}; try{ bg.setPointerCapture(e.pointerId); }catch(_){} });
-  bg.addEventListener('pointerup',e=>{ if(!p) return; const d=dx(e); p=null; if(d<-40) feedVidSet(true); });
-  bg.addEventListener('pointercancel',()=>{ p=null; });
-  tab.addEventListener('click',()=>feedVidSet(false));
-  const hide=document.getElementById('flHide'); if(hide) hide.addEventListener('click',()=>feedVidSet(true));
-})();
+/* Depuis le 23 déc. 2026 la vidéo de démonstration n'est plus masquable à la main : elle disparaît pendant l'effort (classe vauto, voir live_css) et revient en pause, au décompte et à l'écran de fin de série. */
 /* Shadow boxing : la caméra frontale à la place de la vidéo. Rien n'est enregistré ni envoyé ; coupée à la fin de la série. */
 /* 15 déc. 2026 : tout le cardio passe par la caméra (la barre est posée, le téléphone voit les mouvements) : on se voit, et la jauge mesure. */
 function feedCam(ex){ return !!ex && feedFamille(ex)==='Cardio'; }
@@ -29270,7 +29262,7 @@ function feedLiveBegin(){
   sessTotal=1; sessCurrent=1; rc=0; repTimestamps=[];
   const f0=feedLive, stage=document.getElementById('flStage');
   document.getElementById('flBg').innerHTML=(f0.cam||f0.game)?'':feedMediaHtml(ex,'fl-media');
-  stage.classList.toggle('cam',f0.cam); stage.classList.toggle('game',!!f0.game); stage.classList.toggle('novid',!f0.cam && !f0.sans && !!feedPrefs.vidOff); stage.classList.toggle('mob',f0.sans);
+  stage.classList.toggle('cam',f0.cam); stage.classList.toggle('game',!!f0.game); stage.classList.toggle('vauto',!f0.cam && !f0.sans && !f0.mob && !f0.game); stage.classList.toggle('mob',f0.sans);
   document.getElementById('flName').textContent=ex.nom;
   const total=feedNbSeries(ex), n=feedSetsDone(ex.id)+1;
   const serieTxt=FT('Série ','Set ')+n+(n>total?'':FT(' sur ',' of ')+total), sub=document.getElementById('flSub');
