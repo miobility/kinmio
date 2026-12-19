@@ -1274,9 +1274,16 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #kmModal .fsx-row:focus-visible{outline:2px solid var(--orange-btn);outline-offset:2px}
 #kmModal .fsx-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray)}
 #kmModal .fsx-all{background:none;border:0;color:var(--gray2);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;padding:8px 2px;cursor:pointer;min-height:36px}
+#feedCompose .fco-pick{display:flex;align-items:center;gap:12px;padding:12px 0;min-height:56px;box-sizing:border-box;border-bottom:1px solid var(--border);color:var(--white);cursor:pointer}
+#feedCompose .fco-pick .tx{flex:1;min-width:0}
+#feedCompose .fco-pick .tx b{display:block;font-size:15.5px;font-weight:700}
+#feedCompose .fco-pick .tx small{display:block;font-size:12.5px;color:var(--gray2);margin-top:3px}
+#feedCompose .fco-pick .ck{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:transparent;box-sizing:border-box}
+#feedCompose .fco-pick.on .ck{background:var(--orange-btn);border-color:var(--orange-btn);color:var(--ink-on-accent)}
+#feedCompose .fco-pick:focus-visible{outline:2px solid var(--orange-btn);outline-offset:-2px}
 #feedCompose .fco-src{font-size:13px;color:var(--gray2);margin:6px 2px 0}
 #feedCompose .fco-sum{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gray2);padding:6px 2px 0}
-#feedCompose .fco-sum button{background:none;border:0;color:var(--gray);font-size:13px;font-weight:600;padding:8px 0 8px 12px;cursor:pointer}
+#feedCompose .fco-sum button{white-space:nowrap;background:none;border:0;color:var(--gray);font-size:13px;font-weight:600;padding:8px 0 8px 12px;cursor:pointer}
 #feedCompose .fco-body{flex:1;min-height:0;overflow-y:auto;padding:0 20px 12px}
 #feedCompose .tx{flex:1;min-width:0}
 #feedCompose .tx b{display:block;font-size:15px;font-weight:700;color:var(--white)}
@@ -28872,7 +28879,15 @@ function feedComposeRender(){
   } else {
     head.innerHTML='<input class="fco-name" id="fcoName" aria-label="'+FT('Nom de la séance','Session name')+'" value="'+(c.named?c.nom:feedCoAutoName()).replace(/"/g,'&quot;')+'" oninput="feedCo.nom=this.value;feedCo.named=true;feedCoKeep()">'
       +(c.copyOf ? '<div class="fco-src">'+FT('Copie de ','Copy of ')+c.copyOf.replace(/[<>&]/g,'')+FT(' · pas encore enregistrée',' · not saved yet')+'</div>' : '')
-      +'<div class="fco-sum"><span>'+c.items.length+' '+FT(c.items.length>1?'exercices':'exercice',c.items.length>1?'exercises':'exercise')+' · '+FT('environ ','about ')+feedCoMin(c.items)+' min</span><button onclick="feedCoClear()">'+FT('Tout retirer','Remove all')+'</button></div>';
+      +'<div class="fco-sum"><span>'+(c.sel ? (c.sel.size+' '+FT(c.sel.size>1?'sélectionnés':'sélectionné',c.sel.size>1?'selected':'selected')) : c.items.length+' '+FT(c.items.length>1?'exercices':'exercice',c.items.length>1?'exercises':'exercise')+' · '+FT('environ ','about ')+feedCoMin(c.items)+' min')+'</span>'+(c.sel ? '<button onclick="feedCoSelAll()">'+(c.sel.size===c.items.length?FT('Tout désélectionner','Clear all'):FT('Tout sélectionner','Select all'))+'</button><button onclick="feedCoSelMode(false)">'+FT('Terminé','Done')+'</button>' : (c.items.length>1?'<button onclick="feedCoSelMode(true)">'+FT('Sélectionner','Select')+'</button>':'')+'<button onclick="feedCoClear()">'+FT('Tout retirer','Remove all')+'</button>')+'</div>';
+    if(c.sel){
+      const n=c.sel.size;
+      body.innerHTML=c.items.map((it,i)=>{ const ex=feedExById(it.id), on=c.sel.has(i); return '<div class="fco-pick'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" tabindex="0" onclick="feedCoPick('+i+')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();feedCoPick('+i+');}">'
+        +'<span class="tx"><b>'+ex.nom+'</b><small>'+it.s+' × '+feedGoLabel(ex)+'</small></span><span class="ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>'; }).join('')
+        +'<div class="fco-hint">'+FT('Touche les exercices à répéter ou à retirer','Tap the exercises to repeat or remove')+'</div>';
+      foot.innerHTML=n ? '<button class="fco-go" onclick="feedCoSelDup()">'+FT('Dupliquer','Duplicate')+' ('+n+')</button><button class="fco-save" onclick="feedCoSelRemove()">'+FT('Retirer','Remove')+' ('+n+')</button>' : '';
+      return;
+    }
         body.innerHTML=c.items.map((it,i)=>{ const ex=feedExById(it.id), ouvert=c.open===i; return '<div class="fco-sw" data-i="'+i+'">'
       +'<div class="fco-line"><button class="fco-del" tabindex="-1" onclick="feedCoRemove('+i+')">'+FCO_TRASH+FT('Retirer','Remove')+'</button>'
       +'<div class="fco-item"><button class="grip" aria-label="'+FT('Déplacer ','Move ')+ex.nom+'">'+FCO_GRIP+'</button>'
@@ -28888,7 +28903,21 @@ function feedComposeRender(){
     foot.innerHTML='<button class="fco-go" onclick="feedCoStart()">'+FT('Lancer la séance','Start the session')+'</button><button class="fco-save" onclick="feedCoSave()">'+(c.src ? FT('Enregistrer','Save') : FT('Enregistrer pour plus tard','Save for later'))+'</button>';
   }
 }
-function feedCoClear(){ const c=feedCo; c.items=[]; c.nom=''; c.named=false; c.filled=false; feedComposeRender(); }
+function feedCoClear(){ const c=feedCo; c.sel=null; c.items=[]; c.nom=''; c.named=false; c.filled=false; feedComposeRender(); }
+/* Sélectionner plusieurs exercices : les répéter d'un coup (un circuit) ou les retirer. Les copies se posent juste sous le dernier exercice choisi, dans l'ordre. */
+function feedCoSelMode(on){ const c=feedCo; c.sel=on ? new Set() : null; c.open=null; feedComposeRender(); }
+function feedCoPick(i){ const s=feedCo.sel; if(!s) return; if(s.has(i)) s.delete(i); else s.add(i); feedComposeRender(); }
+function feedCoSelAll(){ const c=feedCo; if(c.sel.size===c.items.length) c.sel.clear(); else c.items.forEach((_,i)=>c.sel.add(i)); feedComposeRender(); }
+function feedCoSelDup(){
+  const c=feedCo, idx=[...c.sel].sort((a,b)=>a-b); if(!idx.length) return;
+  const copies=idx.map(i=>({id:c.items[i].id, s:c.items[i].s}));
+  c.items.splice(idx[idx.length-1]+1,0,...copies); c.sel=null; c.open=null; c.filled=false; feedComposeRender();
+  const n=copies.length; toast(n>1 ? n+' '+FT('exercices dupliqués.','exercises duplicated.') : FT('Exercice dupliqué.','Exercise duplicated.'));
+}
+function feedCoSelRemove(){
+  const c=feedCo, idx=c.sel; if(!idx.size) return;
+  c.items=c.items.filter((_,i)=>!idx.has(i)); c.sel=null; c.open=null; feedComposeRender();
+}
 function feedCoMove(i,d){ const a=feedCo.items, j=i+d; if(j<0||j>=a.length) return; const t=a[i]; a[i]=a[j]; a[j]=t; if(feedCo.open===i) feedCo.open=j; feedComposeRender(); }
 /* Dupliquer : une copie juste dessous, avec les mêmes séries ; on la déplace ensuite où on veut. */
 function feedCoDup(i){ const a=feedCo.items, it=a[i]; if(!it) return; a.splice(i+1,0,{id:it.id, s:it.s}); feedCo.open=i+1; feedCo.filled=false; feedComposeRender(); }
