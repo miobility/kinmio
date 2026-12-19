@@ -2392,6 +2392,14 @@ button.pv-hsem{cursor:pointer}
 .pv-card{position:relative}
 .pv-card .pv-ch{position:absolute;top:12px;right:14px;font-style:normal;font-size:20px;line-height:1;font-weight:700;color:var(--gray2)}
 .pv-card:not(.w) .d{margin-right:16px}
+/* « + » dit ce qu'il fait ; Ma séance : une ligne pour ajouter (19 déc. 2026) */
+#feedLib .flib-new.nom{width:auto;min-width:56px;padding:0 18px;border-radius:28px;gap:9px}
+#feedLib .flib-new.nom .t{font-size:15px;font-weight:800;white-space:nowrap}
+#feedLib .flib-new.nom .n{position:static;min-width:22px;border:0;background:var(--bg);color:var(--white)}
+.km-toast.fco-haut{bottom:168px}
+.km-toast .fco-voir{margin-left:12px;background:none;border:0;color:var(--ink-on-accent,#0A0A0F);text-decoration:underline;font:800 14px inherit;font-family:inherit;cursor:pointer;padding:6px 4px}
+#feedCompose .fco-add{width:100%;height:52px;margin-top:14px;border-radius:16px;background:none;border:1.5px dashed var(--gray);color:var(--white);font-size:15px;font-weight:700;cursor:pointer}
+#feedCompose .fco-add + .fco-two{margin-top:10px}
 </style>
 
 </head>
@@ -28606,7 +28614,22 @@ function feedDraftToggle(id){
   const d=feedDraft(), i=d.findIndex(it=>it.id===id);
   if(i>=0) d.splice(i,1); else d.push({id, s:getParamsExercice(ex).series||3});
   if(!d.length) feedPrefs.draftNom='';
-  feedSave(); feedDraftRefresh();
+  feedSave(); feedDraftRefresh(); feedDraftToast(i<0);
+}
+/* Ce que fait le « + » se dit : un message, et « Voir » ouvre Ma séance (là où on est : l'accueil ou Entraînement). */
+function feedDraftToast(ajoute){
+  toast(ajoute ? FT('Ajouté à ta séance.','Added to your session.') : FT('Retiré de ta séance.','Removed from your session.'));
+  const t=document.getElementById('kmToast'); if(!t) return;
+  const lib=(document.querySelector('.screen.active')||{}).id==='feedLib';
+  t.classList.toggle('fco-haut',lib);
+  if(!ajoute) return;
+  t.style.pointerEvents='auto';
+  t.insertAdjacentHTML('beforeend','<button class="fco-voir" onclick="feedDraftVoir()">'+FT('Voir','View')+'</button>');
+  clearTimeout(window._toastT); window._toastT=setTimeout(()=>{ t.classList.remove('show'); t.style.pointerEvents=''; },3800);
+}
+function feedDraftVoir(){
+  const t=document.getElementById('kmToast'); if(t){ t.classList.remove('show'); t.style.pointerEvents=''; }
+  feedComposeOpen((document.querySelector('.screen.active')||{}).id==='feedLib' ? undefined : 'home');
 }
 function feedDraftDone(id){
   const d=feedDraft(), i=d.findIndex(it=>it.id===id); if(i<0) return;
@@ -28640,7 +28663,8 @@ function feedDraftFab(){
   const btn=document.querySelector('#feedLib .flib-new'); if(!btn) return;
   const n=feedDraft().length, ico=d=>'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
   btn.style.display = n || feedLibTab==='seances' ? 'flex' : 'none';
-  btn.innerHTML = n ? ico('M5 12h14M13 6l6 6-6 6')+'<span class="n">'+n+'</span>' : ico('M12 5v14M5 12h14');
+  btn.classList.toggle('nom',!!n);
+  btn.innerHTML = n ? '<span class="t">'+FT('Ma séance','My session')+'</span>'+ico('M5 12h14M13 6l6 6-6 6')+'<span class="n">'+n+'</span>' : ico('M12 5v14M5 12h14');
   btn.setAttribute('aria-label', n ? FT('Ma séance, '+n+(n>1?' exercices':' exercice'),'My session, '+n+(n>1?' exercises':' exercise')) : FT('Créer ma séance','Build my session'));
 }
 /* La carte : le titre ; le type, la durée ou les répétitions, les muscles (le principal en turquoise). L'intensité se règle sur « Installe-toi ». */
@@ -28819,7 +28843,8 @@ function feedComposeRender(){
       +'<span class="stp"><button onclick="feedCoSeries('+i+',-1)" aria-label="'+FT('Une série de moins','One set less')+'">−</button><em>'+it.s+'</em><button onclick="feedCoSeries('+i+',1)" aria-label="'+FT('Une série de plus','One more set')+'">+</button></span></div></div>'
       +(ouvert?'<div class="fco-act"><button '+(i?'':'disabled')+' onclick="feedCoMove('+i+',-1)">↑ '+FT('Monter','Up')+'</button><button '+(i<n-1?'':'disabled')+' onclick="feedCoMove('+i+',1)">↓ '+FT('Descendre','Down')+'</button><button class="r" onclick="feedCoRemove('+i+')">'+FT('Retirer','Remove')+'</button></div>':'')
       +'</div>'; }).join('')
-      +'<div class="fco-two"><button onclick="feedCoChoisir()">+ '+FT('Ajouter','Add')+'</button>'
+      +'<button class="fco-add" onclick="feedCoChoisir()">+ '+FT('Ajouter un exercice','Add an exercise')+'</button>'
+      +'<div class="fco-two">'
       +'<button class="c" onclick="'+(c.filled?'feedCoFill()':'feedCoComplete()')+'">'+FEED_ICO.spark.replace('width="14" height="14"','width="17" height="17"')+(c.filled?FT('Autre proposition','Another one'):FT('Compléter pour moi','Complete it'))+'</button></div>'
       +(feedPrefs.coGeste?'':'<div class="fco-hint">'+FT('Glisse pour retirer, maintiens ≡ pour déplacer','Swipe to remove, hold ≡ to move')+'</div>');
     feedCoGestes();
