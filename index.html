@@ -1690,7 +1690,7 @@ button.pv-hsem{cursor:pointer}
 :is(#feedSetup,#flSetup) .fs-stp button{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--white);font-size:20px;font-weight:600;cursor:pointer;padding:0}
 :is(#feedSetup,#flSetup) .fs-stp button:disabled{opacity:.3;cursor:default}
 :is(#feedSetup,#flSetup) .fs-foot{flex:none;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:10px;align-items:center}
-:is(#feedSetup,#flSetup) .fs-go{width:100%;height:56px;border-radius:28px;background:var(--orange);border:0;color:var(--ink-on-accent);font-family:var(--font-head);font-weight:800;font-size:17px;cursor:pointer}
+:is(#feedSetup,#flSetup) .fs-go{width:100%;height:56px;border-radius:28px;background:var(--orange);border:0;color:var(--ink-on-accent);font-family:var(--font-head);font-weight:700;font-size:17px;cursor:pointer}
 
 /* ===== LIVE PAYSAGE : scène de 390 px de haut, mise à l'échelle et tournée par feedLiveLayout() =====
    Le clapet de la barre cache environ 0,5 cm en haut et en bas : rien d'utile à moins de 32 px de ces bords. */
@@ -1711,11 +1711,11 @@ button.pv-hsem{cursor:pointer}
 #feedLive .fl-big .l{display:flex;justify-content:flex-end;color:#A8A7B8}
 #feedLive .fl-big .l svg{width:22px;height:22px}
 /* Se comparer à soi-même : « la dernière fois », l'anneau, le score */
-:is(#feedSetup,#flSetup) .fs-last{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:#A8A7B8;text-align:center}
+:is(#feedSetup,#flSetup) .fs-last{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:400;color:#A8A7B8;text-align:center}
 :is(#feedSetup,#flSetup) .fs-last:empty{display:none}
 @media (max-width:360px){ #feedSetup .fs-last{font-size:12.5px;gap:6px} }
 :is(#feedSetup,#flSetup) .fs-last svg{width:16px;height:16px;flex:none;color:var(--brand-fixed)}
-:is(#feedSetup,#flSetup) .fs-last b{color:#EDEFF2}
+:is(#feedSetup,#flSetup) .fs-last b{color:#EDEFF2;font-weight:700}
 #feedLive .ls-col > .fs-last{grid-column:1/-1}
 #feedLive .fg .ghost{fill:none;stroke:#EDEFF2;stroke-opacity:.75;stroke-width:3.5}
 #feedLive .fl-score{display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#EDEFF2;font-variant-numeric:tabular-nums}
@@ -1773,6 +1773,7 @@ button.pv-hsem{cursor:pointer}
 #feedLive .fl-rest .rs-q{margin-top:auto}
 /* Question du ressenti : même bloc en paysage et sur l'accueil */
 .rs-q .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:15px;color:#EDEFF2}
+.rs-q .h b{font-size:15px;font-weight:600}
 .rs-q .h button{background:none;border:0;padding:4px 0;color:#EDEFF2;font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .rs-eff{display:flex;gap:7px}
 .rs-eff button{flex:1;min-width:0;height:60px;border-radius:14px;background:rgba(237,239,242,.09);border:2px solid transparent;color:#EDEFF2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;padding:0 2px;font-family:Inter,sans-serif}
@@ -2011,7 +2012,7 @@ button.pv-hsem{cursor:pointer}
 #feedLive #flSetup .fs-back{position:absolute;left:10px;top:10px;z-index:3;background:rgba(10,10,15,.7)}
 #feedLive #flSetup #fsVoice{left:auto;right:10px}
 #feedLive .ls-col{position:absolute;left:290px;right:26px;top:32px;bottom:32px;display:flex;flex-direction:column;gap:6px}
-#feedLive #flSetup .fs-title{text-align:left;font-size:18px;line-height:24px;flex:none}
+#feedLive #flSetup .fs-title{text-align:left;font-size:21px;line-height:26px;flex:none}
 #feedLive #flSetup .fs-stp button{width:38px;height:38px}
 #feedLive #flSetup .fs-dur{margin:0;flex:none}
 #feedLive #flSetup .fs-go{margin-top:auto;height:52px;flex:none}
@@ -2026,9 +2027,9 @@ button.pv-hsem{cursor:pointer}
 #feedLive .fm-ring b{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 #feedLive .fm-ring small{font-size:16px;color:#A8A7B8;margin-top:8px}
 /* Installe-toi : deux onglets, du texte (8 déc.) */
-:is(#feedSetup,#flSetup) .fs-title{font-family:var(--font-head);font-size:17px;font-weight:800;color:var(--white)}
+:is(#feedSetup,#flSetup) .fs-title{font-family:var(--font-head);font-size:17px;font-weight:700;color:var(--white)}
 :is(#feedSetup,#flSetup) .fs-seg{display:flex;gap:4px;padding:4px;margin-top:14px;border-radius:24px;background:var(--bg2);border:1px solid var(--border);flex:none}
-:is(#feedSetup,#flSetup) .fs-seg button{flex:1;height:38px;border-radius:19px;border:0;background:none;color:var(--gray2);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+:is(#feedSetup,#flSetup) .fs-seg button{flex:1;height:38px;border-radius:19px;border:0;background:none;color:var(--gray2);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 :is(#feedSetup,#flSetup) .fs-seg button.on{background:var(--white);color:var(--bg)}
 :is(#feedSetup,#flSetup) .fs-txt{padding:18px 4px 0;color:var(--white)}
 :is(#feedSetup,#flSetup) .fs-geste{margin:0;font-size:19px;line-height:1.4;font-weight:600}
@@ -2082,13 +2083,13 @@ button.pv-hsem{cursor:pointer}
 #feedLive .rs-ring svg{width:30px;height:30px;color:var(--brand-fixed)}
 #feedLive .rs-ring.fini svg{width:72px;height:72px}
 #feedLive .rs-ring span{font-size:14px;font-weight:700;color:#EDEFF2;line-height:1.3}
-#feedLive #rsCd{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:58px;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#feedLive #rsCd{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:700;font-size:58px;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 #feedLive .rs-plus{height:32px;padding:0 14px;border-radius:16px;background:none;border:1px solid rgba(237,239,242,.3);color:#EDEFF2;font-size:13px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif}
 #feedLive .rs-act{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
 #feedLive .rs-go,#feedLive .rs-alt{border-radius:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 14px;font-family:Inter,sans-serif;cursor:pointer;text-align:center}
 #feedLive .rs-go{height:94px;background:var(--brand-fixed);border:0;color:#0A0A0F}
 #feedLive .rs-alt{height:60px;background:none;border:1px solid rgba(237,239,242,.3);color:#EDEFF2}
-#feedLive .rs-go b,#feedLive .rs-alt b{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:18px}
+#feedLive .rs-go b,#feedLive .rs-alt b{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:700;font-size:18px}
 #feedLive .rs-go b{font-size:24px}
 #feedLive .rs-go span{font-size:12.5px;font-weight:600;line-height:1.25}
 #feedLive .rs-bas{display:flex;justify-content:center;align-items:center;gap:16px;min-height:34px}
@@ -2106,11 +2107,11 @@ button.pv-hsem{cursor:pointer}
 #feedSetup .fs-video,#feedSetup .fs-video.port{height:auto;flex:1 1 auto;min-height:190px}
 #feedSetup .fs-seg,#feedSetup .fs-txt{flex:none}
 #feedSetup .fs-video.port .fs-media{object-fit:cover}   /* plus de bandes noires sur les côtés */
-:is(#feedSetup,#flSetup) .fs-geste{font-size:22px;line-height:1.25;font-weight:800;font-family:var(--font-head);letter-spacing:-.01em}
+:is(#feedSetup,#flSetup) .fs-geste{font-size:22px;line-height:1.25;font-weight:700;font-family:var(--font-head);letter-spacing:-.01em}
 :is(#feedSetup,#flSetup) .fs-att{display:block;margin-top:14px;padding:0;border:0;background:none;color:var(--gray2);font-weight:500}
-:is(#feedSetup,#flSetup) .fs-att b{display:block;margin-bottom:3px;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--gray)}
+:is(#feedSetup,#flSetup) .fs-att b{display:block;margin-bottom:3px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--gray)}
 #feedLive #flSetup .fs-geste{font-size:18px}
-#feedLive #flSetup .fs-att{margin-top:10px;font-size:14px}
+#feedLive #flSetup .fs-att{margin-top:10px;font-size:15px;font-weight:400}
 /* Pendant l'exercice : « 7 / 20 » au centre, poignée pour masquer la vidéo */
 #feedLive .fg .sec .of{font-size:54px;letter-spacing:-1px;font-weight:700;fill:#7FA9A4}
 #feedLive .fg.under .sec .of{fill:#6E6D7A}
@@ -2121,7 +2122,7 @@ button.pv-hsem{cursor:pointer}
 /* Repos : la dose de la série suivante sur le bouton */
 #feedLive .rs-gow{position:relative;display:flex;flex:none}
 #feedLive .rs-gow .rs-go{flex:1;min-width:0;padding-right:104px}
-#feedLive .rs-dose{position:absolute;right:12px;top:50%;margin-top:-19px;height:38px;padding:0 13px;border-radius:19px;border:0;background:rgba(6,35,26,.18);color:#06231A;font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;cursor:pointer;font-family:Inter,sans-serif}
+#feedLive .rs-dose{position:absolute;right:12px;top:50%;margin-top:-19px;height:38px;padding:0 13px;border-radius:19px;border:0;background:rgba(6,35,26,.18);color:#06231A;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;font-family:Inter,sans-serif}
 /* Accueil : la flèche qui dit « touche-moi » */
 #feed .fgobj .fgc{position:absolute;right:8px;top:0;height:32px;display:flex;align-items:center;color:#C9CCD3}
 /* zone de toucher plus large que la barre (32 px de haut) */
@@ -2178,7 +2179,7 @@ button.pv-hsem{cursor:pointer}
 #feedLive .fl-stage.cam .fl-main .fl-id{left:26px}
 /* Le repos dit ce qui vient d'être fait ; la question du ressenti pèse moins que les trois choix. */
 #feedLive .rs-res{flex:none;margin-bottom:6px;font-size:15px;font-weight:600;color:#A8A7B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#feedLive .rs-res b{color:#EDEFF2;font-weight:800}
+#feedLive .rs-res b{color:#EDEFF2;font-weight:700}
 #feedLive .fl-rest .rs-q .h{margin-bottom:6px;font-size:14px;color:#A8A7B8}
 #feedLive .fl-rest .rs-eff button{height:42px;flex-direction:row;gap:8px;font-size:11.5px}
 #feedLive .fl-rest .rs-eff button span{gap:2px;flex:none}
@@ -2247,7 +2248,7 @@ button.pv-hsem{cursor:pointer}
 #feedLive .pz-sel .c.on{background:var(--brand-fixed);color:#0A0A0F}
 #feedLive .fl-score .rec{display:flex;align-items:center;gap:6px}
 #feedLive .fl-score .rec svg{width:16px;height:16px}
-#feedLive .rs-rec{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;font-weight:600;color:#9A99AB}
+#feedLive .rs-rec{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:15px;font-weight:400;color:#9A99AB}
 #feedLive .rs-rec svg{width:16px;height:16px;flex:none}
 
 /* Audit des écrans live (15 déc.) : une seule langue de couleur. Teal plein = l'état actuel ; gris clair sans contour = ce qu'on peut toucher ; gris éteint = indisponible ; le blanc reste au texte. */
@@ -2329,7 +2330,7 @@ button.pv-hsem{cursor:pointer}
 #feedLive.ok .fl-kcal .rec{color:rgba(10,10,15,.7)}
 
 /* 18 déc. : trois issues de même taille au repos, et la carte du coach à la place de la note d'effort une fois celle-ci donnée. */
-#feedLive .rs-alt{height:36px;padding:0 16px;border-radius:18px;border:1px solid rgba(237,239,242,.3);background:none;color:#EDEFF2;font-size:14px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap}
+#feedLive .rs-alt{height:36px;padding:0 16px;border-radius:18px;border:1px solid rgba(237,239,242,.3);background:none;color:#EDEFF2;font-size:15px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap}
 #feedLive .rs-bas{gap:12px;flex-wrap:wrap}
 #feedLive .fl-rest .rs-q.rs-cq{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--brand-fixed);border-radius:16px;padding:10px 14px;min-height:56px}
 #feedLive .rs-cq p{margin:0;font-size:14px;font-weight:600;color:#EDEFF2;line-height:1.3}
@@ -2337,8 +2338,8 @@ button.pv-hsem{cursor:pointer}
 #feedLive .rs-cq button{height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(237,239,242,.3);background:none;color:#EDEFF2;font-size:13px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap}
 #feedLive .rs-cq button.a{border-color:var(--brand-fixed);color:var(--brand-fixed)}
 #feedLive .rs-alt.rs-autre{height:auto;min-height:40px;padding:5px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;max-width:100%}
-#feedLive .rs-alt.rs-autre b{font-size:14px;font-weight:700}
-#feedLive .rs-alt.rs-autre small{font-size:11px;font-weight:600;color:#A8A7B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+#feedLive .rs-alt.rs-autre b{font-size:15px;font-weight:600}
+#feedLive .rs-alt.rs-autre small{font-size:13px;font-weight:400;color:#A8A7B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 
 /* ===== 18 déc. 2026 : écran live d'après la capture de Nicolas =====
    titre centré, trois pastilles, colonne de commandes à droite (son · retourner l'écran · pause/play), arc épais gradué avec trait tireté du record.
