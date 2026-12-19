@@ -1250,6 +1250,7 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feed.playing .fplay{display:block;margin:6px 16px 0;padding:0;background:none;border:0}
 #feed .fplay .seg{display:flex;gap:5px;height:4px;align-items:flex-start}
 #feed .fplay .seg i{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--brand-fixed) var(--p,0%),rgba(237,239,242,.28) var(--p,0%))}
+#feed .fplay .seg i.h{background:repeating-linear-gradient(135deg,rgba(237,239,242,.34) 0 3px,rgba(237,239,242,.1) 3px 6px)}
 #feed .fplay .seg i.cur{height:7px;margin-top:-1.5px;border-radius:4px;box-shadow:0 0 0 1.5px #EDEFF2}
 #feed .fplay .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
 #feed .fplay .pill{height:38px;padding:0 16px;border-radius:19px;background:rgba(10,10,15,.62);border:1px solid rgba(237,239,242,.18);display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:#EDEFF2;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -27197,7 +27198,7 @@ function feedObserve(){
     entries.forEach(en=>{
       const c=en.target, id=c.dataset.id, v=c.querySelector('video');
       if(en.isIntersecting && en.intersectionRatio>=.6){
-        { const di=+c.dataset.i; feedActiveIdx = (c.dataset.i!=null && feedQueue[di]===id) ? di : feedQueue.indexOf(id); } feedEnter=Date.now(); if(feedPlaylist) feedRenderPlaylistBar();
+        { const di=+c.dataset.i, prev=feedActiveIdx; feedActiveIdx = (c.dataset.i!=null && feedQueue[di]===id) ? di : feedQueue.indexOf(id); if(feedPlaylist && prev!==feedActiveIdx) feedPlaylistMoved(prev,feedActiveIdx); } feedEnter=Date.now(); if(feedPlaylist) feedRenderPlaylistBar();
         if(v){ try{ const pr=v.play(); if(pr) pr.catch(()=>{}); }catch(e){} }
         if(!feedPlaylist && feedActiveIdx>=feedQueue.length-3) feedAppend();
       } else if(c.dataset.live==='1'){
@@ -28006,14 +28007,14 @@ const feedDots=i=>'<span class="bl-dots">'+[0,1,2,3,4].map(k=>'<i class="'+(k<=i
 function feedBilanOpen(fromBanner){
   const sets = fromBanner ? (feedPrefs.lastBilan&&feedPrefs.lastBilan.sets) : (feedRunSession&&feedRunSession.sets);
   if(!sets||!sets.length){ go('home'); return; }
-  if(!fromBanner){ feedPrefs.lastBilan={ts:Date.now(), nom:window._feedBilanNom||null, sets:sets.map(s=>Object.assign({},s))}; feedSave(); window._feedBilanLive=true; } else window._feedBilanLive=false;
-  window._fbSets=sets; window._fbNom=(feedPrefs.lastBilan||{}).nom||null; window._fbChoix={}; window._fbOpen=false; window._fbEff=false; window._fbArch=null;
+  if(!fromBanner){ feedPrefs.lastBilan={ts:Date.now(), nom:window._feedBilanNom||null, plan:window._feedBilanPlan||null, sets:sets.map(s=>Object.assign({},s))}; window._feedBilanPlan=null; feedSave(); window._feedBilanLive=true; } else window._feedBilanLive=false;
+  window._fbSets=sets; window._fbNom=(feedPrefs.lastBilan||{}).nom||null; window._fbPlan=(feedPrefs.lastBilan||{}).plan||null; window._fbChoix={}; window._fbOpen=false; window._fbEff=false; window._fbArch=null;
   feedBilanRender(); document.getElementById('fbBody').scrollTop=0;
   go('feedBilan');
 }
 /* Un jour passé rouvert depuis l'historique : le même écran, sans proposition ni objectif du jour. */
 function feedBilanArchive(j,sets){
-  window._fbArch=j; window._feedBilanLive=false; window._fbSets=sets; window._fbNom=null; window._fbChoix={}; window._fbOpen=false; window._fbEff=false;
+  window._fbArch=j; window._feedBilanLive=false; window._fbSets=sets; window._fbNom=null; window._fbPlan=null; window._fbChoix={}; window._fbOpen=false; window._fbEff=false;
   feedBilanRender(); document.getElementById('fbBody').scrollTop=0;
   go('feedBilan');
 }
@@ -28103,10 +28104,10 @@ function feedBilanFaits(sets,pl){
 }
 function feedBilanRender(){
   const sets=window._fbSets; if(!sets) return;
-  const sm=feedBilanSummary(sets), X=feedBilanExos(sets), un=X.length===1, x=X[0], score=un?x.pct:feedBilanScore(sets), pl=(n,a,b)=>n+' '+(n>1?b:a);
+  const sm=feedBilanSummary(sets), X=feedBilanExos(sets), un=X.length===1, x=X[0], score=un?x.pct:feedBilanScore(sets), pl=(n,a,b)=>n+' '+(n>1?b:a), pn=(window._fbPlan&&!window._fbArch)?window._fbPlan.n:0;
   const sous = un ? [window._fbArch?feedDateCourte(window._fbArch):'', feedBilanFaits(sets,pl), x.mob||x.libre?sm.min+' min':x.lv!=null?(feedLadder(feedExById(x.id))?feedCranTxt(feedExById(x.id),x.lv,1):FT(feedCranTxt(feedExById(x.id),x.lv)+' sur 5',feedCranTxt(feedExById(x.id),x.lv)+' of 5')):''].filter(Boolean).join(' · ')
-    : X.length+FT(' exercices · ',' exercises · ')+sm.min+' min';
-  let h='<div class="bl-l"><h2 class="bl-t">'+(un?x.nom:(window._fbArch?feedMajuscule(feedDateBilan(window._fbArch,{weekday:'long',day:'numeric',month:'long'})):window._fbNom?feedNom(window._fbNom):FT('Ta séance','Your session')))+'</h2><div class="bl-s">'+sous+'</div>';
+    : X.length+(pn>X.length ? FT(' exercices sur '+pn+' · ',' of '+pn+' exercises · ') : FT(' exercices · ',' exercises · '))+sm.min+' min';
+  let h='<div class="bl-l"><h2 class="bl-t">'+(un?x.nom:(window._fbArch?feedMajuscule(feedDateBilan(window._fbArch,{weekday:'long',day:'numeric',month:'long'})):window._fbNom?feedNom(window._fbNom):FT('Ta séance','Your session')))+'</h2><div class="bl-s">'+sous+'</div>'+(un&&pn>1?'<div class="bl-s">'+FT('1 exercice sur '+pn+' de la séance','1 of '+pn+' session exercises')+'</div>':'');
   h+= score!=null ? '<div class="bl-ring'+(un?'':' sm')+(score>99?' cent':'')+'" style="--p:'+score+'%"><div><b>'+score+' %</b><span>'+FT('au-dessus<br>du seuil','above<br>threshold')+'</span></div></div>'
     : '<div class="bl-ring sm" style="--p:100%"><div class="ok">'+FEED_CHECK+'</div></div>';
   if(un && x.pct!=null){ const c=feedPerfCompare(x.id,x.run); if(c) h+='<button class="bl-cmp'+(c.up?' up':'')+'" onclick="feedProgExoOpen(\''+x.id+'\')">'+(c.up?FEED_UP+' ':'')+'<span>'+c.t+'</span> ›</button>'; }
@@ -28794,8 +28795,49 @@ function feedRenderPlaylistBar(){
   if(!feedPlaylist){ bar.innerHTML=''; return; }
   const n=feedPlaylist.ids.length, i=Math.max(0,Math.min(n-1,feedActiveIdx));
   const faits=feedPlaylist.ids.filter((id,k)=>feedSegPct(id,k)>=100).length;   // rempli = fait (séries complètes), liseré = celui qu'on regarde
-  bar.innerHTML='<div class="seg" role="img" aria-label="'+faits+(faits>1?FT(' exercices faits sur ',' exercises done out of '):FT(' exercice fait sur ',' exercise done out of '))+n+'">'+feedPlaylist.ids.map((id,k)=>'<i class="'+(k===i?'cur':'')+'" style="--p:'+feedSegPct(id,k)+'%"></i>').join('')+'</div>'
-    +'<div class="row"><span class="pill">'+feedPlaylist.nom+' · '+(i+1)+FT(' sur ',' of ')+n+'</span><button class="pill" onclick="feedEndPlaylist(true)">'+FT('Quitter','Leave')+'</button></div>';
+  bar.innerHTML='<div class="seg" role="img" aria-label="'+faits+(faits>1?FT(' exercices faits sur ',' exercises done out of '):FT(' exercice fait sur ',' exercise done out of '))+n+'">'+feedPlaylist.ids.map((id,k)=>'<i class="'+(k===i?'cur':'')+((feedPlaylist.passed||{})[k] && k!==i && feedSegPct(id,k)<100 ? ' h' : '')+'" style="--p:'+feedSegPct(id,k)+'%"></i>').join('')+'</div>'
+    +'<div class="row"><span class="pill">'+feedPlaylist.nom+' · '+(i+1)+FT(' sur ',' of ')+n+'</span><button class="pill" onclick="feedQuitAsk()">'+FT('Quitter','Leave')+'</button></div>';
+}
+
+/* Glisser vers un autre exercice reste libre : celui qu'on quitte sans l'avoir fini est « passé » (segment hachuré),
+   avec un retour d'un geste. Y revenir, en glissant ou avec « Revenir », le reprend. Seul « Quitter » ferme la séance. (20 déc. 2026) */
+function feedPlaylistMoved(prev,cur){
+  const pl=feedPlaylist; if(!pl) return; pl.passed=pl.passed||{};
+  delete pl.passed[cur];
+  if(prev>=cur) return;   // seul un glissement vers l'avant « passe » les exercices laissés derrière
+  let last=-1;
+  for(let k=prev;k<cur;k++){ const id=pl.ids[k]; if(id && feedSegPct(id,k)<100){ pl.passed[k]=true; last=k; } }
+  const f=document.getElementById('feed'); if(last>=0 && f && f.classList.contains('active')) feedPassToast(last);
+}
+function feedPassToast(k){
+  const ex=feedExById(feedPlaylist.ids[k]); if(!ex) return;
+  toast(FT('Passé : ','Skipped: ')+feedNom(ex.nom));
+  const t=document.getElementById('kmToast'); if(!t) return;
+  t.style.pointerEvents='auto';
+  t.insertAdjacentHTML('beforeend','<button class="fco-voir" onclick="feedPassBack('+k+')">'+FT('Revenir','Back')+'</button>');
+  clearTimeout(window._toastT); window._toastT=setTimeout(()=>{ t.classList.remove('show'); t.style.pointerEvents=''; },4000);
+}
+function feedPassBack(k){
+  const t=document.getElementById('kmToast'); if(t){ t.classList.remove('show'); t.style.pointerEvents=''; }
+  const list=document.querySelector('#feed .feed-list'), c=list&&list.querySelector('.fcard[data-i="'+k+'"]');
+  if(c) list.scrollTo({top:c.offsetTop,behavior:'smooth'});
+}
+function feedQuitAsk(){
+  const pl=feedPlaylist; if(!pl) return;
+  const sets=(feedRunSession&&feedRunSession.sets)||[], nf=new Set(sets.map(x=>x.id)).size, n=pl.ids.length;
+  if(!sets.length && !feedRest){ window._feedBilanPlan=null; feedEndPlaylist(true); return; }
+  showModal('<div style="font-size:19px;font-weight:800;color:var(--white);">'+FT('Quitter '+feedNom(pl.nom)+' ?','Leave '+feedNom(pl.nom)+'?')+'</div>'
+    +'<div style="font-size:14px;color:var(--gray);line-height:1.45;margin:8px 0 16px;">'+(nf ? nf+FT(nf>1?' exercices faits sur ':' exercice fait sur ',nf>1?' exercises done out of ':' exercise done out of ')+n+(nf>1 ? FT('. Ils sont gardés dans ton bilan.','. They are kept in your summary.') : FT('. Il est gardé dans ton bilan.','. It is kept in your summary.')) : FT('Aucun exercice fait pour l’instant.','No exercise done yet.'))+'</div>'
+    +'<button class="btn btn-orange" style="width:100%;" onclick="closeModal()">'+FT('Je continue la séance','I keep going')+'</button>'
+    +'<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="feedQuitDo()">'+FT('Je quitte','I leave')+'</button>');
+}
+function feedQuitDo(){
+  closeModal();
+  const pl=feedPlaylist; if(!pl) return;
+  if(feedRest){ feedRestDone(); return; }
+  window._feedBilanNom=pl.nom; window._feedBilanPlan={n:pl.ids.length};
+  feedPlaylist=null; feedQueue=[]; feedActiveIdx=0;
+  if(feedRunSession && feedRunSession.sets.length){ feedBilanOpen(); } else { window._feedBilanPlan=null; renderFeed(); }
 }
 
 /* ---------- Barre du bas : icônes seules, la photo en dernier (Progrès et profil) ---------- */
@@ -29866,7 +29908,7 @@ function feedRestStart(byUser){
 function feedRestAgain(){ const r=feedRest; if(!r) return; r.next=r.ex; r.kind='same'; feedRestStart(true); }
 function feedRestDone(){
   const r=feedRest; if(!r) return;
-  feedCommitSet(); feedRestClear(); window._feedRun=null; window._feedBilanNom=feedPlaylist ? feedPlaylist.nom : null;
+  feedCommitSet(); feedRestClear(); window._feedRun=null; window._feedBilanNom=feedPlaylist ? feedPlaylist.nom : null; window._feedBilanPlan=feedPlaylist ? {n:feedPlaylist.ids.length} : null;
   if(feedPlaylist){ feedPlaylist=null; feedQueue=[]; feedActiveIdx=0; }
   setTimeout(feedRefreshChips,100);
   if(feedRunSession && feedRunSession.sets.length) feedBilanOpen(); else go('home');
