@@ -27024,7 +27024,14 @@ function famOrdre(seq){
 }
 function feedBuild(n){
   const done=feedDoneToday(), P=onbPositions();
-  const left=getExercicesCompatibles().filter(e=>!feedQueue.includes(e.id)).map(e=>({e,s:feedScore(e,done)})).sort((a,b)=>b.s-a.s).map(r=>r.e);
+  const tous=getExercicesCompatibles();
+  let left=tous.filter(e=>!feedQueue.includes(e.id)).map(e=>({e,s:feedScore(e,done)})).sort((a,b)=>b.s-a.s).map(r=>r.e);
+  /* Le fil tourne : quand il reste moins de cartes neuves que demandé, on reprend ce qui a été montré il y a le plus longtemps
+     (jamais les dernières cartes). Une carte peut donc revenir : on la repère par sa place dans la file, pas par son id. */
+  if(left.length<n){
+    const recents=feedQueue.slice(-Math.max(3,Math.min(12,Math.floor(tous.length/3))));
+    left=left.concat(tous.filter(e=>feedQueue.includes(e.id) && !recents.includes(e.id)).sort((a,b)=>feedQueue.lastIndexOf(a.id)-feedQueue.lastIndexOf(b.id)));
+  }
   const out=[]; let pos=P[0], run=0;
   for(let i=feedQueue.length-1;i>=0;i--){ const p=feedPosMap[feedQueue[i]]; if(!p) break; if(!run) pos=p; if(p!==pos) break; run++; }
   const take=(ex,p)=>{ left.splice(left.indexOf(ex),1); out.push(ex.id); feedPosMap[ex.id]=p; if(p===pos) run++; else { pos=p; run=1; } };
@@ -27135,7 +27142,7 @@ function renderFeed(){
   const h=list.clientHeight||600;
   const head=feedHeadSlides();
   list.innerHTML=head+feedQueue.map(id=>feedCardHtml(feedExById(id))).join('');
-  list.querySelectorAll('.fcard').forEach(c=>{ c.style.height=h+'px'; });
+  list.querySelectorAll('.fcard').forEach((c,k)=>{ c.style.height=h+'px'; c.dataset.i=k; });
   const nHead=list.querySelectorAll('.fhead').length;
   // La carte signal (tant qu'elle n'est pas tranchée) s'affiche d'abord ; sinon on reprend sur l'exercice.
   list.scrollTop = nHead>0 ? 0 : feedActiveIdx*h;
@@ -27149,7 +27156,7 @@ function feedObserve(){
     entries.forEach(en=>{
       const c=en.target, id=c.dataset.id, v=c.querySelector('video');
       if(en.isIntersecting && en.intersectionRatio>=.6){
-        feedActiveIdx=feedQueue.indexOf(id); feedEnter=Date.now(); if(feedPlaylist) feedRenderPlaylistBar();
+        { const di=+c.dataset.i; feedActiveIdx = (c.dataset.i!=null && feedQueue[di]===id) ? di : feedQueue.indexOf(id); } feedEnter=Date.now(); if(feedPlaylist) feedRenderPlaylistBar();
         if(v){ try{ const pr=v.play(); if(pr) pr.catch(()=>{}); }catch(e){} }
         if(!feedPlaylist && feedActiveIdx>=feedQueue.length-3) feedAppend();
       } else if(c.dataset.live==='1'){
@@ -27181,7 +27188,7 @@ function feedAppend(){
   const list=document.querySelector('#feed .feed-list'); if(!list) return;
   const more=feedBuild(6); if(!more.length) return;
   const h=list.clientHeight;
-  more.forEach(id=>{ feedQueue.push(id); const t=document.createElement('div'); t.innerHTML=feedCardHtml(feedExById(id)); const c=t.firstChild; c.style.height=h+'px'; list.appendChild(c); if(feedObserver) feedObserver.observe(c); });
+  more.forEach(id=>{ feedQueue.push(id); const t=document.createElement('div'); t.innerHTML=feedCardHtml(feedExById(id)); const c=t.firstChild; c.style.height=h+'px'; c.dataset.i=feedQueue.length-1; list.appendChild(c); if(feedObserver) feedObserver.observe(c); });
 }
 function feedPass(id,w){
   const ex=feedExById(id); if(!ex) return;
@@ -27769,7 +27776,7 @@ function feedPlaySession(id){
   const plan=onbSessionPlan(s), ids=plan.ids;
   if(!ids.length) return;
   closeModal();
-  feedPlaylist={id:s.id, nom:s.nom, ids:ids.slice(), duree:s.duree, series:plan.series, count:{}};
+  feedPlaylist={id:s.id, nom:s.nom, ids:ids.slice(), duree:s.duree, series:plan.series, sl:(s.sl && s.sl.length===ids.length ? s.sl.slice() : null), count:{}};
   feedQueue=ids.slice(); feedLastEx=null; feedActiveIdx=0; go('home'); setTimeout(renderFeed,60);
 }
 function feedEndPlaylist(rebuild){
@@ -28313,7 +28320,19 @@ function feedGoLabel(ex){ return feedFmt(ex)==='s' ? feedSec(ex)+' s' : feedReps
 /* Un nom stocké en anglais (« Hip hinge ») n'est traduit à l'écran que s'il est seul dans son texte. */
 function feedNom(n){ return currentLang==='fr' && typeof EN_FR!=='undefined' && EN_FR[n] ? EN_FR[n] : n; }
 function feedNature(ex){ return ex.type==='Cardio' ? 'Cardio' : ex.type==='Mobilité' ? FT('Mobilité','Mobility') : FT('Renforcement','Strength'); }
-function feedNbSeries(ex){ if(feedPlaylist && feedPlaylist.series && feedPlaylist.series[ex.id]) return feedPlaylist.series[ex.id]; return getParamsExercice(ex).series || 3; }
+/* Une séance est une suite d'entrées : le même exercice peut y être plusieurs fois. Une entrée = sa place dans feedPlaylist.ids ;
+   les séries faites (count) et à faire (sl) sont comptées par place, le cran et les records restent par exercice. */
+function feedSlotOf(id,k){
+  const pl=feedPlaylist; if(!pl) return -1; const ids=pl.ids;
+  if(k!=null && k>=0 && ids[k]===id) return k;
+  if(ids[feedActiveIdx]===id) return feedActiveIdx;
+  return ids.indexOf(id);
+}
+function feedNbSeries(ex,k){
+  const pl=feedPlaylist;
+  if(pl){ const s=feedSlotOf(ex.id,k); if(pl.sl && s>=0 && pl.sl[s]) return pl.sl[s]; if(pl.series && pl.series[ex.id]) return pl.series[ex.id]; }
+  return getParamsExercice(ex).series || 3;
+}
 /* Intensité 1 à 5 : proposée selon la personne, réglable, gardée pour la fois suivante. Un seul réglage
    pour les points de l'accueil, la jauge du live et la pause. */
 /* Deux réglages distincts (15 déc. 2026) : le CRAN (résistance de la bande : renforcement et endurance musculaire)
@@ -28612,7 +28631,7 @@ function feedDraftHas(id){ return feedDraft().some(it=>it.id===id); }
 function feedDraftToggle(id){
   const ex=feedExById(id); if(!ex) return; feedMarkActed(id);
   const d=feedDraft(), i=d.findIndex(it=>it.id===id);
-  if(i>=0) d.splice(i,1); else d.push({id, s:getParamsExercice(ex).series||3});
+  if(i>=0){ for(let j=d.length-1;j>=0;j--) if(d[j].id===id) d.splice(j,1); } else d.push({id, s:getParamsExercice(ex).series||3});   // la coche retire toutes les entrées de l'exercice
   if(!d.length) feedPrefs.draftNom='';
   feedSave(); feedDraftRefresh(); feedDraftToast(i<0);
 }
@@ -28723,14 +28742,14 @@ function feedTopState(){
 document.addEventListener('scroll',e=>{ if(e.target && e.target.classList && e.target.classList.contains('feed-list')) feedTopState(); },true);
 
 /* ---------- Séance en cours : jauge de progression et « Quitter » ---------- */
-function feedSegPct(id){ const e=feedExById(id), t=Math.max(1,e?feedNbSeries(e):1); return Math.round(Math.min(feedSetsDone(id),t)/t*100); }
+function feedSegPct(id,k){ const e=feedExById(id), t=Math.max(1,e?feedNbSeries(e,k):1); return Math.round(Math.min(feedSetsDone(id,k),t)/t*100); }
 function feedRenderPlaylistBar(){
   const scr=document.getElementById('feed'), bar=document.getElementById('fplay'); if(!scr||!bar) return;
   scr.classList.toggle('playing',!!feedPlaylist);
   if(!feedPlaylist){ bar.innerHTML=''; return; }
   const n=feedPlaylist.ids.length, i=Math.max(0,Math.min(n-1,feedActiveIdx));
-  const faits=feedPlaylist.ids.filter(id=>feedSegPct(id)>=100).length;   // rempli = fait (séries complètes), liseré = celui qu'on regarde
-  bar.innerHTML='<div class="seg" role="img" aria-label="'+faits+(faits>1?FT(' exercices faits sur ',' exercises done out of '):FT(' exercice fait sur ',' exercise done out of '))+n+'">'+feedPlaylist.ids.map((id,k)=>'<i class="'+(k===i?'cur':'')+'" style="--p:'+feedSegPct(id)+'%"></i>').join('')+'</div>'
+  const faits=feedPlaylist.ids.filter((id,k)=>feedSegPct(id,k)>=100).length;   // rempli = fait (séries complètes), liseré = celui qu'on regarde
+  bar.innerHTML='<div class="seg" role="img" aria-label="'+faits+(faits>1?FT(' exercices faits sur ',' exercises done out of '):FT(' exercice fait sur ',' exercise done out of '))+n+'">'+feedPlaylist.ids.map((id,k)=>'<i class="'+(k===i?'cur':'')+'" style="--p:'+feedSegPct(id,k)+'%"></i>').join('')+'</div>'
     +'<div class="row"><span class="pill">'+feedPlaylist.nom+' · '+(i+1)+FT(' sur ',' of ')+n+'</span><button class="pill" onclick="feedEndPlaylist(true)">'+FT('Quitter','Leave')+'</button></div>';
 }
 
@@ -28835,13 +28854,12 @@ function feedComposeRender(){
   } else {
     head.innerHTML='<input class="fco-name" id="fcoName" aria-label="'+FT('Nom de la séance','Session name')+'" value="'+(c.named?c.nom:feedCoAutoName()).replace(/"/g,'&quot;')+'" oninput="feedCo.nom=this.value;feedCo.named=true;feedCoKeep()">'
       +'<div class="fco-sum"><span>'+c.items.length+' '+FT(c.items.length>1?'exercices':'exercice',c.items.length>1?'exercises':'exercise')+' · '+FT('environ ','about ')+feedCoMin(c.items)+' min</span><button onclick="feedCoClear()">'+FT('Tout retirer','Remove all')+'</button></div>';
-    const n=c.items.length;
-    body.innerHTML=c.items.map((it,i)=>{ const ex=feedExById(it.id), ouvert=c.open===it.id; return '<div class="fco-sw" data-i="'+i+'">'
+        body.innerHTML=c.items.map((it,i)=>{ const ex=feedExById(it.id), ouvert=c.open===i; return '<div class="fco-sw" data-i="'+i+'">'
       +'<div class="fco-line"><button class="fco-del" tabindex="-1" onclick="feedCoRemove('+i+')">'+FCO_TRASH+FT('Retirer','Remove')+'</button>'
       +'<div class="fco-item"><button class="grip" aria-label="'+FT('Déplacer ','Move ')+ex.nom+'">'+FCO_GRIP+'</button>'
       +'<button class="tx" aria-expanded="'+ouvert+'" onclick="feedCoOpen('+i+')"><b>'+ex.nom+'</b><small>'+it.s+' × '+feedGoLabel(ex)+'</small></button>'
       +'<span class="stp"><button onclick="feedCoSeries('+i+',-1)" aria-label="'+FT('Une série de moins','One set less')+'">−</button><em>'+it.s+'</em><button onclick="feedCoSeries('+i+',1)" aria-label="'+FT('Une série de plus','One more set')+'">+</button></span></div></div>'
-      +(ouvert?'<div class="fco-act"><button '+(i?'':'disabled')+' onclick="feedCoMove('+i+',-1)">↑ '+FT('Monter','Up')+'</button><button '+(i<n-1?'':'disabled')+' onclick="feedCoMove('+i+',1)">↓ '+FT('Descendre','Down')+'</button><button class="r" onclick="feedCoRemove('+i+')">'+FT('Retirer','Remove')+'</button></div>':'')
+      +(ouvert?'<div class="fco-act"><button onclick="feedCoDup('+i+')">'+FT('Dupliquer','Duplicate')+'</button><button class="r" onclick="feedCoRemove('+i+')">'+FT('Retirer','Remove')+'</button></div>':'')
       +'</div>'; }).join('')
       +'<button class="fco-add" onclick="feedCoChoisir()">+ '+FT('Ajouter un exercice','Add an exercise')+'</button>'
       +'<div class="fco-two">'
@@ -28852,15 +28870,17 @@ function feedComposeRender(){
   }
 }
 function feedCoClear(){ const c=feedCo; c.items=[]; c.nom=''; c.named=false; c.filled=false; feedComposeRender(); }
-function feedCoMove(i,d){ const a=feedCo.items, j=i+d; if(j<0||j>=a.length) return; const t=a[i]; a[i]=a[j]; a[j]=t; feedComposeRender(); }
+function feedCoMove(i,d){ const a=feedCo.items, j=i+d; if(j<0||j>=a.length) return; const t=a[i]; a[i]=a[j]; a[j]=t; if(feedCo.open===i) feedCo.open=j; feedComposeRender(); }
+/* Dupliquer : une copie juste dessous, avec les mêmes séries ; on la déplace ensuite où on veut. */
+function feedCoDup(i){ const a=feedCo.items, it=a[i]; if(!it) return; a.splice(i+1,0,{id:it.id, s:it.s}); feedCo.open=i+1; feedCo.filled=false; feedComposeRender(); }
 const FCO_GRIP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>';
 const FCO_TRASH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5"/></svg>';
-/* Toucher un exercice : Monter, Descendre, Retirer (pour qui ne peut pas ou ne veut pas glisser). */
+/* Toucher un exercice : Dupliquer, Retirer (pour qui ne peut pas ou ne veut pas glisser). On déplace avec la poignée ≡, à la main ou au clavier. */
 function feedCoOpen(i){
   if(window._fcoGlisse) return;
-  const id=feedCo.items[i].id, ouverte=document.querySelector('#fcoBody .fco-item.sw');
+  const ouverte=document.querySelector('#fcoBody .fco-item.sw');
   if(ouverte){ ouverte.classList.remove('sw'); ouverte.style.transform=''; return; }
-  feedCo.open=feedCo.open===id?null:id; feedComposeRender();
+  feedCo.open=feedCo.open===i?null:i; feedComposeRender();
 }
 /* Glisser une ligne vers la gauche découvre « Retirer » ; tirer ≡ la déplace. */
 function feedCoGestes(){
@@ -28890,7 +28910,7 @@ function feedCoGestes(){
         to=mids.reduce((n,m,k)=>k!==i && m<c ? n+1 : n, 0);
         rows.forEach((r,k)=>{ if(k===i) return; r.style.transform = k>i && k<=to ? 'translateY('+(-h)+'px)' : k<i && k>=to ? 'translateY('+h+'px)' : ''; }); };
       const fin=ev=>{ grip.removeEventListener('pointermove',move); grip.removeEventListener('pointerup',fin); grip.removeEventListener('pointercancel',fin);
-        if(ev.type!=='pointercancel' && to!==i){ const a=feedCo.items, [it]=a.splice(i,1); a.splice(to,0,it); appris(); }
+        if(ev.type!=='pointercancel' && to!==i){ const a=feedCo.items, [it]=a.splice(i,1); a.splice(to,0,it); feedCo.open=null; appris(); }
         feedComposeRender(); };
       grip.addEventListener('pointermove',move); grip.addEventListener('pointerup',fin); grip.addEventListener('pointercancel',fin);
     };
@@ -28899,7 +28919,7 @@ function feedCoGestes(){
   });
 }
 function feedCoSeries(i,d){ const it=feedCo.items[i]; it.s=Math.max(1,Math.min(6,it.s+d)); feedComposeRender(); }
-function feedCoRemove(i){ feedCo.items.splice(i,1); feedComposeRender(); }
+function feedCoRemove(i){ feedCo.items.splice(i,1); feedCo.open=null; feedComposeRender(); }
 /* Ce qu'il manque aujourd'hui pour la durée choisie (5 à 15 min) ; 5 après une pause ; 10 de plus si c'est fait. Les
    favoris d'abord, cardio et renfo mêlés, le moins de changements de set-up possible. */
 function feedCoFill(){
@@ -28930,11 +28950,11 @@ function feedCoSession(){
   const c=feedCo, ids=c.items.map(i=>i.id), series={}; c.items.forEach(i=>series[i.id]=i.s);
   const nom=((c.named&&c.nom.trim())||feedCoAutoName()).replace(/[<>]/g,'');
   const pos=[...new Set(ids.map(id=>{ const e=feedExById(id), p=e.positions||[]; return onbPosFor({positions:p}); }))];
-  return {id:'MINE-'+Date.now(), nom, exercices:ids, series, duree:feedCoMin(c.items), positions:pos, accroche:FT('Composée par toi','Built by you'), tags:[], objectif:[], description:'', mine:true};
+  return {id:'MINE-'+Date.now(), nom, exercices:ids, series, sl:c.items.map(i=>i.s), duree:feedCoMin(c.items), positions:pos, accroche:FT('Composée par toi','Built by you'), tags:[], objectif:[], description:'', mine:true};
 }
 function feedCoStart(){
   if(!feedCo.items.length) return; const s=feedCoSession(); feedCo=null;
-  feedPlaylist={id:s.id, nom:s.nom, ids:s.exercices.slice(), series:s.series, duree:s.duree, count:{}};
+  feedPlaylist={id:s.id, nom:s.nom, ids:s.exercices.slice(), series:s.series, sl:s.sl.slice(), duree:s.duree, count:{}};
   feedQueue=s.exercices.slice(); feedLastEx=null; feedActiveIdx=0; go('home'); setTimeout(renderFeed,60);
 }
 function feedCoSave(){
@@ -29072,7 +29092,8 @@ function feedLandOpen(want){
   }
   if(!feedQueue.length) feedQueue=feedBuild(10);
   if(!id) id=feedQueue[Math.max(0,feedActiveIdx)];
-  let i=feedQueue.indexOf(id); if(i<0){ i=Math.min(feedQueue.length,Math.max(0,feedActiveIdx)+1); feedQueue.splice(i,0,id); }
+  const qi=x=>{ if(!feedPlaylist) return feedQueue.indexOf(x); const a=feedActiveIdx; return (!want && feedRest && feedQueue[a+1]===x) ? a+1 : feedQueue[a]===x ? a : feedQueue[a+1]===x ? a+1 : feedQueue.indexOf(x); };
+  let i=qi(id); if(i<0){ i=Math.min(feedQueue.length,Math.max(0,feedActiveIdx)+1); feedQueue.splice(i,0,id); }
   feedActiveIdx=i; feedCamStop(); feedSetupPlace(false);
   feedStageShow('feeding'); feedLandRender();
 }
@@ -29080,7 +29101,7 @@ function feedLandRender(){
   const el=document.getElementById('flFeed'), id=feedQueue[feedActiveIdx], ex=feedExById(id); if(!el||!ex) return;
   const z=ex.zones||[], fav=feedPrefs.kept.includes(id), in_=feedDraftHas(id), prev=feedRest ? feedRest.ex : feedLastEx;
   const inst=prev && (prev.id===ex.id || feedSameSetup(prev,ex)) ? FT('Même installation','Same set-up') : ex.equipement==='Barre avec élastique' ? FT('Bande à réinstaller','Band to set up again') : FT('À installer','New set-up');
-  const seance=feedPlaylist ? feedPlaylist.nom+' · '+(Math.max(0,feedPlaylist.ids.indexOf(id))+1)+FT(' sur ',' of ')+feedPlaylist.ids.length+' · ' : '';
+  const seance=feedPlaylist ? feedPlaylist.nom+' · '+(Math.max(0,feedSlotOf(id))+1)+FT(' sur ',' of ')+feedPlaylist.ids.length+' · ' : '';
   const back=feedRest || innerHeight>=innerWidth;
   el.innerHTML='<div class="lf-v" onclick="feedLandLaunch()">'+feedMediaHtml(ex,'lf-media')+'</div>'
     +(back?'<button class="lf-back" onclick="feedLandBack()" aria-label="'+FT('Revenir','Back')+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 5.4 8 12l6.6 6.6"/></svg></button>':'')
@@ -29223,8 +29244,8 @@ function feedRunEnsure(){
   if(!feedRunSession || Date.now()-feedRunSession.lastEnd>20*60e3) feedRunSession={sets:[], start:Date.now(), lastEnd:Date.now(), coachShown:false};
   return feedRunSession;
 }
-function feedSetsDone(id){
-  if(feedPlaylist){ return (feedPlaylist.count||{})[id]||0; }
+function feedSetsDone(id,k){
+  if(feedPlaylist){ return (feedPlaylist.count||{})[feedSlotOf(id,k)]||0; }
   return feedRunSession ? feedRunSession.sets.filter(s=>s.id===id && !s.stopped).length : 0;   // arrêtée : le temps compte, pas la série
 }
 function feedLiveBegin(){
@@ -29232,7 +29253,7 @@ function feedLiveBegin(){
   const ex=window._feedPendingEx; if(!ex){ go('home'); return; }
   const sec=feedFmt(ex)==='s', level=feedLevel(ex), band=feedBand(feedLvN(ex,level)), run=feedRunEnsure();
   const idle=(Date.now()-feedLastLive.ts)/1000;
-  feedLive={ ex, sec, dur0:feedSec(ex), cardio:ex.type==='Cardio', mob:feedMob(ex), libre:feedLibre(ex), sans:feedLibre(ex), renfo:feedFamille(ex)==='Renforcement' && feedFmt(ex)!=='s', game:feedGameKind(ex), goalReps:feedRepsGoal(ex), level, lo:band[0], hi:band[1], phase:'count', cntT:0, said:0, wall:0, effort:0, int:25, fat:Math.pow(.93,run.sets.length),
+  feedLive={ ex, slot:(feedPlaylist?feedSlotOf(ex.id):-1), sec, dur0:feedSec(ex), cardio:ex.type==='Cardio', mob:feedMob(ex), libre:feedLibre(ex), sans:feedLibre(ex), renfo:feedFamille(ex)==='Renforcement' && feedFmt(ex)!=='s', game:feedGameKind(ex), goalReps:feedRepsGoal(ex), level, lo:band[0], hi:band[1], phase:'count', cntT:0, said:0, wall:0, effort:0, int:25, fat:Math.pow(.93,run.sets.length),
     hr:Math.max(68,feedLastLive.hr-idle*.6), hrPeak:0, hz:[0,0,0,0,0], n:0, intSum:0, hrSum:0,
     reps:0, tries:0, repT:0, nextRep:1.1, repTs:[], intervals:[], descSum:0, ampSum:0, nDesc:0, lastDesc:0, lastAmp:0,
     below:false, paused:false, cue:'', cueT:-9, alertT:-99, last:performance.now(), rnd:Math.random(), rot:false,
@@ -29303,10 +29324,10 @@ function feedRecChip(f){
 }
 function feedLiveSegs(ex,n,total,serieTxt){
   const el=document.getElementById('flSegs'); if(!el) return;
-  const ids=feedPlaylist ? feedPlaylist.ids : [], k=ids.indexOf(ex.id);
+  const ids=feedPlaylist ? feedPlaylist.ids : [], k=feedSlotOf(ex.id);
   if(k<0){ el.innerHTML=''; el.removeAttribute('aria-label'); el.removeAttribute('role'); return; }
   el.setAttribute('role','img'); el.setAttribute('aria-label',FT('Exercice ','Exercise ')+(k+1)+FT(' sur ',' of ')+ids.length+', '+serieTxt.toLowerCase());
-  el.innerHTML=ids.map((id,i)=> i!==k ? '<i style="--p:'+feedSegPct(id)+'%"></i>'
+  el.innerHTML=ids.map((id,i)=> i!==k ? '<i style="--p:'+feedSegPct(id,i)+'%"></i>'
     : '<span>'+Array.from({length:Math.max(n,total)},(_,s)=>'<i class="'+(s<n-1?'ok':s===n-1?'now':'')+'"></i>').join('')+'</span>').join('');
 }
 function feedLiveCenterBuild(f){
@@ -29456,7 +29477,7 @@ const FEED_PL_ICO={
 };
 function feedPillsUpdate(f,kc,pr){
   const box=document.getElementById('flKcal'); if(!box) return;
-  const s=feedScoreCalc(f), ids=feedPlaylist ? feedPlaylist.ids : [], ix=ids.indexOf(f.ex.id);
+  const s=feedScoreCalc(f), ids=feedPlaylist ? feedPlaylist.ids : [], ix=feedSlotOf(f.ex.id,f.slot);
   const want=[ s?'rec':null, pr.calories!==false?'kcal':null, ix>=0?'exo':null ].filter(Boolean), sig=want.join(',')+'|'+f.ex.id;
   if(box.dataset.sig!==sig){
     box.dataset.sig=sig;
@@ -29470,7 +29491,7 @@ function feedPillsUpdate(f,kc,pr){
 let feedTipT=null;
 function feedPillInfo(k){
   const tip=document.getElementById('flTip'), f=feedLive; if(!tip||!f) return;
-  const s=feedScoreCalc(f), ids=feedPlaylist ? feedPlaylist.ids : [], ix=ids.indexOf(f.ex.id);
+  const s=feedScoreCalc(f), ids=feedPlaylist ? feedPlaylist.ids : [], ix=feedSlotOf(f.ex.id,f.slot);
   const T={
     rec: s ? FT('Ton record sur cet exercice : '+s.best+' % au-dessus de la jauge. Le trait tireté sur l’arc marque où tu étais.','Your record on this exercise: '+s.best+'% above the gauge. The dashed line on the arc marks where you were.') : '',
     kcal:FT('Calories brûlées aujourd’hui, estimées d’après ton effort.','Calories burned today, estimated from your effort.'),
@@ -29536,7 +29557,7 @@ function feedLiveFinish(why){
   const run=feedRunEnsure(); set.run=run.start; run.sets.push(set); feedPerfAdd(run.start,set); run.lastEnd=Date.now();
   feedLastLive={ts:Date.now(), hr:f.hr};
   if(!f.sans && !f.mob){ const lg=feedExoLog(f.ex.id); lg.push({ts:set.ts, lv:set.level, sec:set.timedEx?Math.round(set.effort):0, reps:set.reps, cad:Math.round(set.cad), hr:Math.round(set.hrAvg), int:Math.round(set.intAvg), desc:+set.desc.toFixed(2), amp:+set.amp.toFixed(2), reg:+set.reg.toFixed(3)}); if(lg.length>60) lg.splice(0,lg.length-60); }
-  if(feedPlaylist && why!=='stop'){ feedPlaylist.count=feedPlaylist.count||{}; feedPlaylist.count[f.ex.id]=(feedPlaylist.count[f.ex.id]||0)+1; }
+  if(feedPlaylist && why!=='stop'){ feedPlaylist.count=feedPlaylist.count||{}; const sl=feedSlotOf(f.ex.id,f.slot); if(sl>=0) feedPlaylist.count[sl]=(feedPlaylist.count[sl]||0)+1; }
   feedSave();
   rc = f.sec ? 0 : f.reps; exerciseStartTime=Date.now()-w*1000;
   if(f.sec && !f.sans && !f.mob){ gaugeSecondsInZone=f.effort; gaugeSecondsTotal=w; }
@@ -29555,15 +29576,15 @@ function feedRestOpen(ex, set, why){
   if(why==='stop') kind='stop';
   else if(feedPlaylist && n>=total){
     // Un exercice seul n'a pas de nombre de séries : on en refait tant qu'on veut. Il n'y en a que dans une séance composée.
-    const nid=feedPlaylist.ids[feedPlaylist.ids.indexOf(ex.id)+1]; if(nid){ kind='next'; next=feedExById(nid); } else kind='end';
+    const nid=feedPlaylist.ids[feedSlotOf(ex.id)+1]; if(nid){ kind='next'; next=feedExById(nid); } else kind='end';
   }
   const dur=((feedPrefs.restFor||{})[ex.id]) || getParamsExercice(ex).recup || 30;
   const timed = kind!=='stop' && kind!=='end';
-  feedRest={ex, set, next, kind, n, total, timed, dur, rec:dur, started:Date.now(), until:Date.now()+dur*1000, touched:false, eff:null,
+  feedRest={ex, set, next, kind, n, total, timed, slot:feedSlotOf(ex.id), dur, rec:dur, started:Date.now(), until:Date.now()+dur*1000, touched:false, eff:null,
     where:'live', manual:false, wasLand:innerWidth>innerHeight, coach:(timed && feedCoachDue()) || null, committed:!!set.court, short:!!set.court, over:false};
   // L'autre exercice proposé : dans une séance, le suivant ; sinon un qui va avec. Choisi une fois, pour ne pas changer sous le doigt.
   if(kind==='same'||kind==='stop'||kind==='end'){
-    if(feedPlaylist && kind!=='end'){ const nid=feedPlaylist.ids[feedPlaylist.ids.indexOf(ex.id)+1]; feedRest.alt=nid?feedExById(nid):null; }
+    if(feedPlaylist && kind!=='end'){ const nid=feedPlaylist.ids[feedSlotOf(ex.id)+1]; feedRest.alt=nid?feedExById(nid):null; }
     else feedRest.alt=feedPickNext(ex);
   }
   if(next!==ex){ document.getElementById('flBg').innerHTML=feedMediaHtml(next,'fl-media'); feedPlayVideo(document.getElementById('flBg')); }
@@ -29707,12 +29728,12 @@ function feedCommitSet(attente){
     // Ce qu'il faut pour l'intensité : le cran tenu et la part au-dessus du seuil.
     const part=feedScorePct([r.set]); if(part!=null && r.set.level!=null){ h.lv=r.set.level; h.lvn=feedLvN(r.ex,r.set.level); h.pct=part; }
     // Dernière série de la dernière ligne : la séance est terminée.
-    if(feedPlaylist && feedPlaylist.duree>=FEED_MIN_JOUR && feedPlaylist.ids.every(i=>feedSetsDone(i)>=feedNbSeries(feedExById(i)))) h.valide=true;
+    if(feedPlaylist && feedPlaylist.duree>=FEED_MIN_JOUR && feedPlaylist.ids.every((i,k)=>feedSetsDone(i,k)>=feedNbSeries(feedExById(i),k))) h.valide=true;
     r.h=h;
   }
   feedArchive(r.set);
   if(!r.attente) onbTune(r.ex, r.set, r.eff);
-  if(!r.set.stopped) feedDraftDone(r.ex.id);
+  if(!r.set.stopped && (!feedPlaylist || feedSetsDone(r.ex.id,r.slot)>=feedNbSeries(r.ex,r.slot))) feedDraftDone(r.ex.id);   // dans une séance : quand l'entrée est finie
 }
 function feedRestClear(){
   const r=feedRest;
@@ -29725,7 +29746,10 @@ function feedRestStart(byUser){
   const next=r.next, same=feedSameSetup(r.ex,next)||next.id===r.ex.id, fromHome=r.where==='home', prev=r.ex;
   feedCommitSet(); feedRestClear(); feedRefreshChips();
   feedLastEx=next; window._feedRun={id:next.id};
-  if(feedPlaylist) feedActiveIdx=Math.max(0,feedPlaylist.ids.indexOf(next.id));
+  if(feedPlaylist){   // la place suivante, pas la première occurrence de l'exercice
+    const ids=feedPlaylist.ids, cur=r.slot!=null ? r.slot : feedSlotOf(prev.id);
+    if(ids[feedActiveIdx]!==next.id || !(r.where==='land' || r.manual)) feedActiveIdx = (r.kind==='next' && ids[cur+1]===next.id) ? cur+1 : ids[cur]===next.id ? cur : Math.max(0,ids.indexOf(next.id));
+  }
   if(!same || fromHome){ feedSetupOpen(next, prev); return; }
   window._feedPendingEx=next; feedLiveBegin();
 }
@@ -32764,7 +32788,7 @@ function rfsStart(id){
 function rfsLater(id){ feedPrefs.refSkip=feedPrefs.refSkip||{}; feedPrefs.refSkip[id]=feedDayKey(); feedSave(); renderFeed(); }
 const rfsRestBase=feedRestDone;
 feedRestDone=function(){
-  try{ const pl=feedPlaylist; if(pl && pl.refId && pl.ids.every(i=>feedSetsDone(i)>=feedNbSeries(feedExById(i)))){ feedPrefs.refDone=feedPrefs.refDone||{}; feedPrefs.refDone[pl.refId]=true; feedSave(); } }catch(e){}
+  try{ const pl=feedPlaylist; if(pl && pl.refId && pl.ids.every((i,k)=>feedSetsDone(i,k)>=feedNbSeries(feedExById(i),k))){ feedPrefs.refDone=feedPrefs.refDone||{}; feedPrefs.refDone[pl.refId]=true; feedSave(); } }catch(e){}
   return rfsRestBase.apply(this,arguments);
 };
 </script>
