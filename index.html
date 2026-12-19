@@ -1266,6 +1266,15 @@ body.feedsolo .bnav .bnav-item.active .bnav-av{border:2.5px solid var(--orange);
 #feedCompose .fco-head{flex:none;padding:6px 20px 0}
 #feedCompose .fco-name{width:100%;box-sizing:border-box;height:46px;border-radius:23px;background:var(--bg2);border:1px solid var(--border);color:var(--white);font-size:15px;padding:0 18px;margin-top:10px;outline:0;font-family:Inter,sans-serif}
 #feedCompose .fco-name{border-radius:14px;font-weight:700;font-size:18px;margin-top:0}
+#kmModal .fsx-row{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14.5px;color:var(--white);cursor:pointer;min-height:44px;box-sizing:border-box;border-radius:10px}
+#kmModal .fsx-row .n{color:var(--gray);width:18px;flex:none}
+#kmModal .fsx-row .t{flex:1;min-width:0}
+#kmModal .fsx-row .ck{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:transparent;box-sizing:border-box}
+#kmModal .fsx-row.on .ck{background:var(--orange-btn);border-color:var(--orange-btn);color:var(--ink-on-accent)}
+#kmModal .fsx-row:focus-visible{outline:2px solid var(--orange-btn);outline-offset:2px}
+#kmModal .fsx-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray)}
+#kmModal .fsx-all{background:none;border:0;color:var(--gray2);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;padding:8px 2px;cursor:pointer;min-height:36px}
+#feedCompose .fco-src{font-size:13px;color:var(--gray2);margin:6px 2px 0}
 #feedCompose .fco-sum{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gray2);padding:6px 2px 0}
 #feedCompose .fco-sum button{background:none;border:0;color:var(--gray);font-size:13px;font-weight:600;padding:8px 0 8px 12px;cursor:pointer}
 #feedCompose .fco-body{flex:1;min-height:0;overflow-y:auto;padding:0 20px 12px}
@@ -27761,16 +27770,20 @@ function feedPlayExercise(id,force){
 }
 /* ---- Toucher une séance : fiche, puis lecture dans le feed ---- */
 function feedOpenSession(id){
-  const s=feedSessById(id); if(!s) return;
+  const s=feedSessById(id); if(!s) return; window._fsSel=new Set();
   const plan=onbSessionPlan(s), ex=plan.ids.map(feedExById).filter(Boolean), on=feedKeptSess().includes(id);
   showModal(
     '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;"><div><div style="font-size:20px;font-weight:800;color:var(--white);">'+s.nom+'</div>'
     +'<div style="font-size:13px;color:var(--gray);margin-top:3px;">'+s.duree+' min · '+feedAccTxt(s.accroche)+' · '+(s.positions||[]).map(feedPosTxt).join(', ')+'</div></div>'
     +'<button class="flib-mkbig'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="feedToggleKeepSess(\''+id+'\',this)">'+feedMark(on)+'</button></div>'
     +(s.description?'<div style="font-size:14px;color:var(--gray);line-height:1.5;margin:12px 0 4px;">'+(currentLang==='fr'?s.description:(s.description_en||s.description))+'</div>':'')
-    +'<div style="font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray);margin:14px 0 6px;">'+ex.length+' '+FT('exercices','exercises')+'</div>'
-    +ex.map((e,i)=>{ const w=plan.swaps.find(x=>x.to===e.id); return '<div style="display:flex;gap:10px;padding:7px 0;font-size:14.5px;color:var(--white);"><span style="color:var(--gray);width:18px;">'+(i+1)+'</span><span>'+feedNom(e.nom)+(w?'<span style="display:block;font-size:12px;color:var(--gray);">'+FT('à la place de ','instead of ')+feedNom(feedExById(w.from).nom)+'</span>':'')+'</span></div>'; }).join('')+onbSwapNote(plan)
+    +'<div class="fsx-head"><span>'+ex.length+' '+FT('exercices','exercises')+'</span><button class="fsx-all" id="fsxAll" onclick="feedSessPickAll()">'+FT('Tout sélectionner','Select all')+'</button></div>'
+    +ex.map((e,i)=>{ const w=plan.swaps.find(x=>x.to===e.id); return '<div class="fsx-row" data-i="'+i+'" role="checkbox" aria-checked="false" tabindex="0" onclick="feedSessPick('+i+')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();feedSessPick('+i+');}"><span class="n">'+(i+1)+'</span><span class="t">'+feedNom(e.nom)+(w?'<span style="display:block;font-size:12px;color:var(--gray);">'+FT('à la place de ','instead of ')+feedNom(feedExById(w.from).nom)+'</span>':'')+'</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>'; }).join('')+onbSwapNote(plan)
+    +'<button class="btn btn-outline" id="fsxAdd" style="width:100%;margin-top:12px;display:none;" onclick="feedSessAddPicked(\''+id+'\')"></button>'
     +'<button class="btn btn-orange" style="width:100%;margin-top:16px;" onclick="feedPlaySession(\''+id+'\')">'+FT('Lancer la séance','Start the session')+'</button>'
+    +(feedSessMine(s)
+      ? '<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="feedCoFromSession(\''+id+'\',\'modifier\')">'+FT('Modifier','Edit')+'</button><button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="feedCoFromSession(\''+id+'\',\'copie\')">'+FT('Dupliquer','Duplicate')+'</button>'
+      : '<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="feedCoFromSession(\''+id+'\',\'copie\')">'+FT('Dupliquer pour la modifier','Duplicate to edit')+'</button>')
   );
 }
 function feedPlaySession(id){
@@ -28638,8 +28651,8 @@ function feedDraftToggle(id){
   feedSave(); feedDraftRefresh(); feedDraftToast(i<0);
 }
 /* Ce que fait le « + » se dit : un message, et « Voir » ouvre Ma séance (là où on est : l'accueil ou Entraînement). */
-function feedDraftToast(ajoute){
-  toast(ajoute ? FT('Ajouté à ta séance.','Added to your session.') : FT('Retiré de ta séance.','Removed from your session.'));
+function feedDraftToast(ajoute,msg){
+  toast(msg || (ajoute ? FT('Ajouté à ta séance.','Added to your session.') : FT('Retiré de ta séance.','Removed from your session.')));
   const t=document.getElementById('kmToast'); if(!t) return;
   const lib=(document.querySelector('.screen.active')||{}).id==='feedLib';
   t.classList.toggle('fco-haut',lib);
@@ -28821,12 +28834,15 @@ function feedProfileHead(){
 let feedCo=null;
 function feedComposeOpen(from){
   const items=feedDraft().map(it=>Object.assign({},it));
-  feedCo={from:from||'lib', items, nom:feedPrefs.draftNom||'', named:!!feedPrefs.draftNom, filled:false};
+  let src=feedPrefs.draftSrc||null; if(!items.length || !(feedPrefs.mySessions||[]).some(x=>x.id===src)) src=null;
+  feedCo={from:from||'lib', items, nom:feedPrefs.draftNom||'', named:!!feedPrefs.draftNom, filled:false, src, copyOf:items.length ? (feedPrefs.draftFrom||null) : null};
   go('feedCompose'); feedComposeRender();
 }
 /* Ce qu'on voit à l'écran est « Ma séance » : rien à enregistrer pour la retrouver. */
 function feedCoKeep(){
   const c=feedCo; if(!c) return;
+  if(!c.items.length){ c.src=null; c.copyOf=null; }
+  feedPrefs.draftSrc=c.src||null; feedPrefs.draftFrom=c.copyOf||null;
   feedPrefs.draft=c.items.map(i=>Object.assign({},i)); feedPrefs.draftNom=c.named&&c.items.length ? c.nom : ''; feedSave();
 }
 function feedComposeBack(){
@@ -28847,7 +28863,7 @@ function feedComposeRender(){
   const c=feedCo; if(!c) return;
   feedCoKeep();
   const head=document.getElementById('fcoHead'), body=document.getElementById('fcoBody'), foot=document.getElementById('fcoFoot');
-  document.getElementById('fcoTitle').textContent=FT('Ma séance','My session');
+  document.getElementById('fcoTitle').textContent=c.src ? FT('Modifier ma séance','Edit my session') : FT('Ma séance','My session');
   if(!c.items.length){
     head.innerHTML=''; foot.innerHTML='';
     body.innerHTML='<div class="fco-vide"><p>'+FT('Ta séance est vide.','Your session is empty.')+'</p>'
@@ -28855,6 +28871,7 @@ function feedComposeRender(){
       +'<div class="fco-two"><button class="c" onclick="feedCoFill()">'+FEED_ICO.spark.replace('width="14" height="14"','width="17" height="17"')+FT('Remplir pour moi','Fill it for me')+'</button></div></div>';
   } else {
     head.innerHTML='<input class="fco-name" id="fcoName" aria-label="'+FT('Nom de la séance','Session name')+'" value="'+(c.named?c.nom:feedCoAutoName()).replace(/"/g,'&quot;')+'" oninput="feedCo.nom=this.value;feedCo.named=true;feedCoKeep()">'
+      +(c.copyOf ? '<div class="fco-src">'+FT('Copie de ','Copy of ')+c.copyOf.replace(/[<>&]/g,'')+FT(' · pas encore enregistrée',' · not saved yet')+'</div>' : '')
       +'<div class="fco-sum"><span>'+c.items.length+' '+FT(c.items.length>1?'exercices':'exercice',c.items.length>1?'exercises':'exercise')+' · '+FT('environ ','about ')+feedCoMin(c.items)+' min</span><button onclick="feedCoClear()">'+FT('Tout retirer','Remove all')+'</button></div>';
         body.innerHTML=c.items.map((it,i)=>{ const ex=feedExById(it.id), ouvert=c.open===i; return '<div class="fco-sw" data-i="'+i+'">'
       +'<div class="fco-line"><button class="fco-del" tabindex="-1" onclick="feedCoRemove('+i+')">'+FCO_TRASH+FT('Retirer','Remove')+'</button>'
@@ -28868,7 +28885,7 @@ function feedComposeRender(){
       +'<button class="c" onclick="'+(c.filled?'feedCoFill()':'feedCoComplete()')+'">'+FEED_ICO.spark.replace('width="14" height="14"','width="17" height="17"')+(c.filled?FT('Autre proposition','Another one'):FT('Compléter pour moi','Complete it'))+'</button></div>'
       +(feedPrefs.coGeste?'':'<div class="fco-hint">'+FT('Glisse pour retirer, maintiens ≡ pour déplacer','Swipe to remove, hold ≡ to move')+'</div>');
     feedCoGestes();
-    foot.innerHTML='<button class="fco-go" onclick="feedCoStart()">'+FT('Lancer la séance','Start the session')+'</button><button class="fco-save" onclick="feedCoSave()">'+FT('Enregistrer pour plus tard','Save for later')+'</button>';
+    foot.innerHTML='<button class="fco-go" onclick="feedCoStart()">'+FT('Lancer la séance','Start the session')+'</button><button class="fco-save" onclick="feedCoSave()">'+(c.src ? FT('Enregistrer','Save') : FT('Enregistrer pour plus tard','Save for later'))+'</button>';
   }
 }
 function feedCoClear(){ const c=feedCo; c.items=[]; c.nom=''; c.named=false; c.filled=false; feedComposeRender(); }
@@ -28960,9 +28977,58 @@ function feedCoStart(){
   feedQueue=s.exercices.slice(); feedLastEx=null; feedActiveIdx=0; go('home'); setTimeout(renderFeed,60);
 }
 function feedCoSave(){
-  if(!feedCo.items.length) return; const s=feedCoSession(); feedCo=null;
-  feedPrefs.mySessions=feedPrefs.mySessions||[]; feedPrefs.mySessions.unshift(s); feedPrefs.draft=[]; feedPrefs.draftNom=''; feedSave();
-  feedLibTab='seances'; feedLibOpen(); toast(FT('Enregistrée dans Mes séances.','Saved in My sessions.'));
+  if(!feedCo.items.length) return; const c=feedCo, s=feedCoSession(); feedCo=null;
+  const L=feedPrefs.mySessions=feedPrefs.mySessions||[], k=c.src ? L.findIndex(x=>x.id===c.src) : -1;
+  if(k>=0){ s.id=L[k].id; L[k]=s; } else L.unshift(s);   // une séance modifiée garde son identifiant (favoris, historique)
+  feedPrefs.draft=[]; feedPrefs.draftNom=''; feedPrefs.draftSrc=null; feedPrefs.draftFrom=null; feedSave();
+  feedLibTab='seances'; feedLibOpen(); toast(k>=0 ? FT('Séance modifiée.','Session updated.') : FT('Enregistrée dans Mes séances.','Saved in My sessions.'));
+}
+/* Dupliquer / Modifier une séance (23 déc. 2026) : on ne modifie jamais l'original d'un autre. Une séance du catalogue, d'un centre ou du référent
+   se duplique ; une séance à moi se modifie en place ou se duplique. La copie s'ouvre dans « Ma séance », sans rien créer tant qu'on n'enregistre pas. */
+/* Les exercices d'une séance, prêts pour « Ma séance » : mêmes séries que la fiche, doublons compris. */
+function feedSessItems(s,plan){
+  return plan.ids.map((eid,i)=>{ const ex=feedExById(eid); if(!ex) return null; const n=(s.sl && s.sl.length===plan.ids.length) ? s.sl[i] : (plan.series && plan.series[eid]) || getParamsExercice(ex).series || 3; return {id:eid, s:Math.max(1,Math.min(6,Math.round(n)||3))}; }).filter(Boolean);
+}
+/* Copier des exercices d'une séance vers la mienne, sans toucher à l'original : on coche sur la fiche, ils s'ajoutent à la suite de « Ma séance ». */
+function feedSessPickRefresh(){
+  const sel=window._fsSel||new Set(), rows=[...document.querySelectorAll('#kmModal .fsx-row')];
+  rows.forEach((r,i)=>{ const on=sel.has(i); r.classList.toggle('on',on); r.setAttribute('aria-checked',on); });
+  const b=document.getElementById('fsxAdd'), a=document.getElementById('fsxAll'); if(!b) return;
+  b.style.display=sel.size?'':'none';
+  b.textContent=FT('Ajouter à ma séance','Add to my session')+' ('+sel.size+')';
+  if(a) a.textContent=sel.size===rows.length ? FT('Tout désélectionner','Clear all') : FT('Tout sélectionner','Select all');
+}
+function feedSessPick(i){ const s=window._fsSel||(window._fsSel=new Set()); if(s.has(i)) s.delete(i); else s.add(i); feedSessPickRefresh(); }
+function feedSessPickAll(){
+  const n=document.querySelectorAll('#kmModal .fsx-row').length, s=window._fsSel||(window._fsSel=new Set());
+  if(s.size===n) s.clear(); else for(let i=0;i<n;i++) s.add(i);
+  feedSessPickRefresh();
+}
+function feedSessAddPicked(id){
+  const s=feedSessById(id), sel=window._fsSel; if(!s||!sel||!sel.size) return;
+  const items=feedSessItems(s,onbSessionPlan(s)).filter((_,i)=>sel.has(i)), d=feedDraft();
+  items.forEach(it=>d.push(it)); feedSave(); window._fsSel=new Set(); closeModal();
+  if(typeof feedDraftRefresh==='function') feedDraftRefresh();
+  const n=items.length; feedDraftToast(true, n>1 ? n+' '+FT('exercices ajoutés à ta séance.','exercises added to your session.') : FT('Ajouté à ta séance.','Added to your session.'));
+}
+function feedSessMine(s){ return !!(s && s.mine && (feedPrefs.mySessions||[]).some(x=>x.id===s.id)); }
+function feedCoFromSession(id,mode){
+  const s=feedSessById(id); if(!s) return; const plan=onbSessionPlan(s), edit=mode==='modifier' && feedSessMine(s);
+  const items=feedSessItems(s,plan);
+  if(!items.length) return;
+  const base=String(s.nom||'').replace(/\s*\((copie|copy)\)$/,'');
+  window._feedCoPend={items, nom:edit ? s.nom : base+FT(' (copie)',' (copy)'), src:edit ? s.id : null, from:edit ? null : s.nom};
+  const n=feedDraft().length;
+  if(!n){ feedCoApply(); return; }
+  showModal('<div style="font-size:19px;font-weight:800;color:var(--white);">'+FT('Remplacer ta séance en cours ?','Replace your current session?')+'</div>'
+    +'<div style="font-size:14px;color:var(--gray);line-height:1.45;margin:8px 0 16px;">'+n+' '+FT(n>1?'exercices sont dans « Ma séance ».':'exercice est dans « Ma séance ».',n>1?'exercises are in “My session”.':'exercise is in “My session”.')+'</div>'
+    +'<button class="btn btn-orange" style="width:100%;" onclick="feedCoApply()">'+FT('Remplacer','Replace')+'</button>'
+    +'<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="closeModal()">'+FT('Garder la mienne','Keep mine')+'</button>');
+}
+function feedCoApply(){
+  const p=window._feedCoPend; if(!p) return; window._feedCoPend=null; closeModal();
+  feedPrefs.draft=p.items; feedPrefs.draftNom=p.nom; feedPrefs.draftSrc=p.src; feedPrefs.draftFrom=p.from; feedSave();
+  feedComposeOpen('lib');
 }
 </script>
 <script id="feedLive2Script">
