@@ -2388,6 +2388,10 @@ button.pv-hsem{cursor:pointer}
 #feedLib .flib-row{gap:10px}
 #feedLib .flib-row .add{width:40px;height:40px}
 #feedLib .flib-row.sv .m{white-space:normal}
+/* Évolution : une flèche sur chaque carte (19 déc. 2026) */
+.pv-card{position:relative}
+.pv-card .pv-ch{position:absolute;top:12px;right:14px;font-style:normal;font-size:20px;line-height:1;font-weight:700;color:var(--gray2)}
+.pv-card:not(.w) .d{margin-right:16px}
 </style>
 
 </head>
@@ -30939,7 +30943,7 @@ const feedMilliers=n=>n.toLocaleString(FT('fr-FR','en-GB'));
 
 /* ---------- Évolution ---------- */
 function feedPvCarte(k,titre,val,ecart,haut,dessin){
-  return '<button class="pv-card'+(k==='res'||k==='reg'?' w':'')+'" onclick="feedProgDetailOpen(\''+k+'\')"><span class="g"><span class="k">'+titre+'</span><span class="v">'+val+'</span><span class="e'+(haut?' up':'')+'">'+(ecart||'&nbsp;')+'</span></span><span class="d">'+dessin+'</span></button>';
+  return '<button class="pv-card'+(k==='res'||k==='reg'?' w':'')+'" onclick="feedProgDetailOpen(\''+k+'\')"><span class="g"><span class="k">'+titre+'</span><span class="v">'+val+'</span><span class="e'+(haut?' up':'')+'">'+(ecart||'&nbsp;')+'</span></span><span class="d">'+dessin+'</span><i class="pv-ch" aria-hidden="true">›</i></button>';
 }
 /* Sous chaque petit dessin, ce qu'il montre : l'unité d'une barre, ou les dates d'une courbe. */
 function feedPvCap(p,s,barres){
@@ -31037,7 +31041,7 @@ function feedRecHtml(){
   const hero=dern ? '<button class="pv-hero" onclick="feedProgExoOpen(\''+dern.id+'\')">'+feedExThumb(dern.e,'bg')+'<span class="sh"></span><span class="tx"><em>'+(dern.best.ts>=neuf?FT('Nouveau record','New record'):FT('Dernier record','Latest record'))+'</em><b>'+feedNom(dern.e.nom)+'</b><span>'+feedDateCourte(dern.best.ts)+' · '+feedCranTxt(dern.e,dern.best.lv)+' · '+dern.best.pct+' % '+FT('au-dessus du seuil','above threshold')+'</span></span></button>' : '';
   return hero+['Renforcement','Cardio','Endurance','Coordination'].map(k=>[famNom(k), r=>feedFamille(r.e)===k, k]).map(g=>{
     const R=L.filter(g[1]).sort((a,b)=>b.best.ts-a.best.ts); if(!R.length) return '';
-    return '<div class="pv-sec">'+famIc(g[2],15)+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')">'+feedExThumb(r.e,'th')+'<span class="n"><b>'+feedNom(r.e.nom)+(vrai(r) && r.best.ts>=neuf?' <em>'+FT('Nouveau','New')+'</em>':'')+'</b><small>'+(vrai(r)?FT('Record du ','Record on '):FT('Première référence · ','First reference · '))+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+feedCranTxt(r.e,r.best.lv,1)+'<small>'+r.best.pct+' %</small></b><i>›</i></button>').join('');
+    return '<div class="pv-sec">'+famIc(g[2],15)+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')">'+feedExThumb(r.e,'th')+'<span class="n"><b>'+feedNom(r.e.nom)+'</b><small>'+(vrai(r)?FT('Record du ','Record on '):FT('Première référence · ','First reference · '))+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+feedCranTxt(r.e,r.best.lv,1)+'<small>'+r.best.pct+' %</small></b><i>›</i></button>').join('');
   }).join('')+(L.some(vrai) ? '<div class="pv-note">'+FT('La mobilité n’a pas de score : pas de record.','Mobility has no score: no record.')+'</div>' : '');
 }
 
@@ -32753,6 +32757,10 @@ feedRestDone=function(){
 .fpc .ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(var(--orange-rgb),.2);color:var(--orange)}
 .fpc .t b{flex:1;font-size:15px;font-weight:800;color:var(--white)}
 .fpc .t em{font-style:normal;font-size:13px;font-weight:800;color:var(--orange);white-space:nowrap}
+.fpc .fps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+.fpc .fps button{min-height:44px;padding:4px 2px;border-radius:12px;border:1.5px solid var(--border);background:none;color:var(--gray);font:700 12px Inter,sans-serif;cursor:pointer}
+.fpc .fps button.on{background:var(--orange);border-color:var(--orange);color:var(--ink-on-accent,#0E1114)}
+.fpc .fps button:focus-visible{outline:2px solid var(--white);outline-offset:2px}
 .fpc .d{margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--white)}
 .fpc .x{margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--gray)}
 .fpc .nb{margin-top:7px;font-size:12.5px;font-weight:700;line-height:1.4;color:var(--orange)}
@@ -32810,7 +32818,10 @@ function famPentaHtml(ctx){
   }).join('');
   s+='</svg>';
   const k=famSel, c=FAM_CARTE[k], ex=c.x.map(x=>typeof feedNom==='function'?feedNom(x):x).join(', ');
-  s+='<div class="fpc" aria-live="polite"><div class="t"><div class="ic">'+famIc(k,17)+'</div><b>'+FT(c.nom[0],c.nom[1])+'</b><em>'+famMot(p[k])+'</em></div>'
+  const pc=famParts(p)[FAMS.findIndex(f=>f.k===k)], sem=typeof feedSemCible==='function'?Math.round(feedSemCible()):0, mn=Math.round(sem*pc/100), lv=famIdx(p[k]);
+  s+='<div class="fpc" aria-live="polite"><div class="t"><div class="ic">'+famIc(k,17)+'</div><b>'+FT(c.nom[0],c.nom[1])+'</b><em>'+pc+' %'+(sem&&pc?' · ≈ '+mn+' min':'')+'</em></div>'
+    +'<div class="fps" role="group" aria-label="'+FT('Niveau','Level')+'">'+FAM_MOT.map((m,i)=>'<button type="button" data-lv="'+i+'" aria-pressed="'+(i===lv)+'" class="'+(i===lv?'on':'')+'" onclick="famPentaChoix(\''+k+'\','+i+',\''+ctx+'\')">'+FT(m[0],m[1])+'</button>').join('')+'</div>'
+    +(sem?'<div class="x">'+FT('Sur tes '+sem+' min par semaine.','Out of your '+sem+' min a week.')+'</div>':'')
     +'<div class="d">'+FT(c.d[0],c.d[1])+'</div><div class="x">'+FT('Par exemple : ','For example: ')+ex+'</div>'
     +(famIdx(p[k])===0 ? '<div class="x">'+FT('On ne te la proposera pas dans tes séances du jour.','We won’t suggest it in your daily sessions.')+'</div>' : '')
     +(ctx==='ob' && famIdx(p[k])>0 && userParcours==='B' && profile.barre===false && /^(Renforcement|Endurance|Coordination)$/.test(k) ? '<div class="nb">'+FT('Disponible dès que tu as la barre.','Available as soon as you have the bar.')+'</div>' : '')+'</div>';
@@ -32827,6 +32838,10 @@ function famPentaSet(k,idx,ctx){
   if(idx===0 && FAMS.every(f=>f.k===k || famIdx(p[f.k])===0)) idx=1;   // une famille au moins reste proposée
   if(famIdx(p[k])===idx) return false;
   famPrioSet(k,FAM_NOTE[idx]); return true;
+}
+function famPentaChoix(k,idx,ctx){
+  famSel=k; famPentaSet(k,idx,ctx); famPentaRefresh(ctx);
+  const b=document.querySelector('.fpz[data-ctx="'+ctx+'"] .fps button[data-lv="'+idx+'"]'); if(b) b.focus({preventScroll:true});
 }
 function famPentaPointeur(e,svg,k){
   const b=svg.getBoundingClientRect(), g=famPentaGeo(), s=360/b.width, i=FAMS.findIndex(f=>f.k===k);
@@ -32850,8 +32865,7 @@ document.addEventListener('pointermove',e=>{
 });
 function famPentaFin(){
   const d=famDrag; famDrag=null; if(!d) return;
-  if(!d.moved){ const p=famPrio(); famPentaSet(d.k,(famIdx(p[d.k])+1)%4,d.ctx); }   // un simple toucher : niveau suivant
-  famPentaRefresh(d.ctx);
+  famPentaRefresh(d.ctx);   // un simple toucher choisit la famille ; le niveau se règle dans la barre ou en glissant
 }
 document.addEventListener('pointerup',famPentaFin); document.addEventListener('pointercancel',()=>{ famDrag=null; });
 document.addEventListener('keydown',e=>{
@@ -32877,7 +32891,7 @@ famObRender=function(){
   if(!lnk && nx){ lnk=document.createElement('button'); lnk.id='famObLien'; lnk.className='fam-lnk'; lnk.setAttribute('data-notranslate',''); nx.after(lnk); }
   if(lnk){ lnk.textContent=FT('Tout remettre à égalité','Reset to equal'); lnk.onclick=famEgales; }
   h2.textContent=FT('Qu’as-tu envie de faire ?','What do you feel like doing?');
-  sub.textContent=FT('Une forme complète, c’est cinq façons de bouger. Tire chaque pointe vers ce qui te plaît.','Being fit means five ways of moving. Pull each point toward what you enjoy.');
+  sub.textContent=FT('Une forme complète, c’est cinq façons de bouger. Touche une famille, choisis son niveau.','Being fit means five ways of moving. Touch a family, pick its level.');
   el.style.gap='0';
   el.innerHTML=famPentaHtml('ob'); famObLienMaj();
 };
