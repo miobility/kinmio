@@ -2675,6 +2675,11 @@ button.pv-hsem{cursor:pointer}
 .accent-sw.tap44::after{left:-6px;right:-6px}
 #defi_partage_detail .ex-sec-t{font-size:17px!important;font-weight:700!important;color:var(--white)!important;text-transform:none!important;letter-spacing:0!important}
 #kmModal input.pres-inp{min-height:48px}
+/* Lot L (20 déc. 2026) : écrans en direct et bilan, plancher 13 px et zones à toucher de 44 px */
+#feedLive .pl .inf{width:18px;height:18px;font-size:13px;line-height:15px}
+#feedLive .rs-alt,#feedLive .pl-kcal,#feedLive .rs-eff button{position:relative}
+#feedLive .rs-alt::after,#feedLive .pl-kcal::after,#feedLive .rs-eff button::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+#feedBilan small{font-size:13px!important}
 </style>
 
 </head>
