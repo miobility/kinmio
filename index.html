@@ -2469,6 +2469,53 @@ button.pv-hsem{cursor:pointer}
 .km-toast .fco-voir{margin-left:12px;background:none;border:0;color:var(--ink-on-accent,#0A0A0F);text-decoration:underline;font:800 14px inherit;font-family:inherit;cursor:pointer;padding:6px 4px}
 #feedCompose .fco-add{width:100%;height:52px;margin-top:14px;border-radius:16px;background:none;border:1.5px dashed var(--gray);color:var(--white);font-size:15px;font-weight:700;cursor:pointer}
 #feedCompose .fco-add + .fco-two{margin-top:10px}
+
+/* ---- Sous-pages du Profil (24 déc.) : échelle 28 / 17 / 15 / 13, style de l'inscription ----
+   Phrases en minuscules, titre de bloc 17/700, texte 15, secondaire 13, plancher 13, graisse 700 au plus. */
+#infos_perso .ps-title{font-family:inherit;font-size:13px!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;color:var(--gray)}
+#infos_perso .btn-ghost{font-size:15px!important;font-weight:500!important}
+#mon_equipement .scroll>.ex-sec-t:first-child{display:none}
+#mon_equipement .ex-sec-t,#mes_amis .ex-sec-t,#guide .lib-flabel{font-family:var(--font-head);font-size:17px!important;font-weight:700!important;text-transform:none!important;letter-spacing:-.2px!important;color:var(--white)!important;margin-bottom:10px}
+#equipBarStatusTxt,#mon_equipement [style*="font-size:12px"],#mon_equipement [style*="font-size:12.5px"],#mon_equipement .pbdg{font-size:13px!important}
+#mon_equipement [style*="font-size:13.5px"]{font-size:15px!important;font-weight:600!important}
+#mon_equipement .ob2-sec{font-size:17px;font-weight:700;letter-spacing:-.2px}
+#mon_equipement .ob2-cap{font-size:13px}
+#sante [id^="hs_"],#sante [style*="font-size:11px"],#sante [style*="font-size:12px"]{font-size:13px!important}
+#mes_amis [style*="font-size:12px"],#mes_amis [style*="font-size:12.5px"],#mes_amis .pat-m,#mes_amis .btn-ghost{font-size:13px!important}
+#mes_amis [style*="font-size:14px"],#mes_amis input{font-size:15px!important}
+#mes_amis [style*="font-weight:800"]{font-weight:700!important}
+#mes_amis .pat-n{font-weight:500}
+#mes_amis [style*="font-size:18px"]{font-size:17px!important}
+#guide .lib-meta{font-size:13px}
+#guide .lib-card .lib-body>div:first-child{font-weight:600}
+/* Pour mesurer juste */
+#feedMesure .fm-intro,#feedMesures .fm-intro{font-size:15px;line-height:1.5;color:var(--gray2);margin:2px 0 18px}
+#feedMesure .fm-grp,#feedMesures .fm-grp{font-family:var(--font-head);font-size:17px;font-weight:700;letter-spacing:-.2px;text-transform:none;color:var(--white);margin:24px 0 8px}
+#feedMesure .fm-r b,#feedMesures .fm-r b{font-weight:500}
+#feedMesure .fm-r small,#feedMesures .fm-r small{font-size:13px}
+#feedMesure .fm-tag,#feedMesures .fm-tag{font-size:13px;height:26px;padding:0 10px;border-radius:13px}
+#feedMesure .fm-r .val.def em{font-size:13px}
+#feedMesure .fbl-link{font-size:15px;font-weight:500}
+/* Ce que kinmio mesure : une liste par moment */
+#feedMesures .fm-card{padding:2px 16px}
+#feedMesures .fm-r{align-items:flex-start}
+#feedMesures .fm-r .fm-tag{margin-top:2px}
+/* Feuilles : Mon équilibre, temps, positions, habitude */
+#famSheet .fh{font-size:17px!important;font-weight:700!important;letter-spacing:-.2px}
+#famSheet .fpn{font-size:13px}
+#famSheet .fpn tspan,#famSheet text.fpn{font-size:13px}
+#famSheet .fps button{font-size:13px;font-weight:600}
+#famSheet .fpc .x{font-size:13px}
+#famSheet .fpc .d{font-size:15px}
+#famSheet .fmr b,#famSheet .ff{font-weight:700!important}
+#famSheet .ff{font-size:16px!important}
+#famSheet .fmr .mn{font-weight:700}
+#famSheet .fmr .mn small,#famSheet .fmf{font-size:13px}
+#famSheet .t b{font-size:15px;font-weight:600}
+#famSheet .t em{font-weight:600}
+#kmModal .modal-card div[style*="font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.5px"]{font-family:var(--font-head);font-size:17px!important;font-weight:700!important;text-transform:none!important;letter-spacing:-.2px!important;color:var(--white)!important}
+#kmModal .fchx b{font-weight:500}
+#kmModal .fchx small{font-size:13px}
 </style>
 
 </head>
@@ -3665,7 +3712,7 @@ button.pv-hsem{cursor:pointer}
 
 <!-- ================= POUR MESURER JUSTE (écran 17) ================= -->
 <div class="screen" id="feedMesure">
-  <div class="topnav"><button class="btn-back" onclick="back()"><svg class="ki"><use href="#ki-back"/></svg></button><div class="topnav-title">Mesures</div><div class="topnav-r"></div></div>
+  <div class="topnav"><button class="btn-back" onclick="back()"><svg class="ki"><use href="#ki-back"/></svg></button><div class="topnav-title">Pour mesurer juste</div><div class="topnav-r"></div></div>
   <div class="fp-scroll" id="fmBody"></div>
 </div>
 
@@ -28254,7 +28301,7 @@ function feedMesureRender(){
   const row=(t,sub,right,click)=>'<button class="fm-r" '+(click?'onclick="'+click+'"':'style="cursor:default"')+'><span><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+right+'</button>';
   const sw=(on,fn)=>'<span class="fm-sw'+(on?' on':'')+'"><i></i></span>';
   const sexe=p.sexe==='F'?FT('Femme','Woman'):p.sexe==='H'?FT('Homme','Man'):FT('Non renseigné','Not given');
-  let h='<div class="fp-h" style="font-size:28px;margin-top:2px">'+FT('Pour mesurer juste','To measure accurately')+'</div><div style="font-size:14px;line-height:1.5;color:var(--gray2);margin:8px 0 18px">'+FT('Trois infos, une fois. Elles servent à estimer tes calories et ta fréquence cardiaque maximale. Rien n’est partagé.','Three details, once. They are used to estimate your calories and your maximum heart rate. Nothing is shared.')+'</div>'
+  let h='<div class="fm-intro">'+FT('Trois infos, une fois. Elles servent à estimer tes calories et ta fréquence cardiaque maximale. Rien n’est partagé.','Three details, once. They are used to estimate your calories and your maximum heart rate. Nothing is shared.')+'</div>'
     +'<div class="fm-card">'
     +row(FT('Poids','Weight'), pd||!p.calories?'':FT('Mets le tien : tes calories en dépendent.','Add yours: your calories depend on it.'), val(p.poids+' kg',pd), "feedMesureEdit('poids')")
     +row(FT('Âge','Age'), ad?'':FT('Mets le tien : ta fréquence cardiaque max en dépend.','Add yours: your max heart rate depends on it.'), val(age+FT(' ans',' yrs'),ad), "feedMesureEdit('age')")
@@ -28292,14 +28339,14 @@ function feedMesureSave(){
 }
 function feedMesuresOpen(){
   const PL=[FT('Pendant l’exercice','During the exercise'),FT('Au repos','At rest'),FT('Bilan de séance','Session summary'),FT('Progrès','Progress'),FT('Profil','Profile'),FT('En coulisse','Behind the scenes')];
-  const dot=c=>c==='m'?'<i class="fmt-d m"></i>':(c==='e'?'<i class="fmt-d e"></i>':'');
-  let h='<div class="fp-h" style="font-size:26px;margin-top:2px">'+FT('Où vit chaque mesure','Where each measure lives')+'</div><div style="font-size:13px;line-height:1.5;color:var(--gray2);margin:8px 0 10px">'+FT('Pendant l’effort : l’essentiel et une consigne. Au repos : le décompte et ton ressenti. Sur l’accueil : l’objectif, et quatre chiffres au toucher. Le détail est dans le bilan et dans Progrès.','During effort: the essentials and one cue. At rest: the countdown and how it felt. On the home screen: the goal, and four numbers on tap. Details live in the summary and in Progress.')+'</div>'
-    +'<div class="fmt-leg"><span><i class="fmt-d m"></i>'+FT('endroit principal','main place')+'</span><span><i class="fmt-d e"></i>'+FT('en plus','in addition')+'</span></div>'
-    +'<div class="fmt"><div class="fmt-h"><span>'+FT('MESURE','MEASURE')+'</span><span>'+FT('COMMENT ON LA MONTRE','HOW IT IS SHOWN')+'</span>'+PL.map(p=>'<span class="c">'+p+'</span>').join('')+'</div>';
-  FEED_MESURES.forEach(g=>{
-    h+='<div class="fmt-g">'+g.t+'</div>'+g.r.map(r=>'<div class="fmt-r"><b>'+r[0]+'</b><small>'+r[1]+'</small>'+r[2].split('').map(c=>'<span class="c">'+dot(c)+'</span>').join('')+'</div>').join('');
+  // Une liste par moment (24 déc.) : à la place du tableau à six colonnes, chaque moment dit ce qu'on y voit.
+  let h='<div class="fm-intro">'+FT('Pendant l’effort : l’essentiel et une consigne. Au repos : le décompte et ton ressenti. Sur l’accueil : l’objectif, et quatre chiffres au toucher. Le détail est dans le bilan et dans Progrès.','During effort: the essentials and one cue. At rest: the countdown and how it felt. On the home screen: the goal, and four numbers on tap. Details live in the summary and in Progress.')+'</div>';
+  PL.forEach((nom,i)=>{
+    const rows=[]; FEED_MESURES.forEach(g=>g.r.forEach(r=>{ const c=r[2][i]; if(c==='m'||c==='e') rows.push([r,c]); }));
+    if(!rows.length) return;
+    rows.sort((x,y)=>(x[1]==='e')-(y[1]==='e'));
+    h+='<div class="fm-grp">'+nom+'</div><div class="fm-card">'+rows.map(([r,c])=>'<div class="fm-r" style="cursor:default"><span><b>'+r[0]+'</b><small>'+r[1]+'</small></span>'+(c==='e'?'<span class="fm-tag">'+FT('en plus','extra')+'</span>':'')+'</div>').join('')+'</div>';
   });
-  h+='</div>';
   document.getElementById('fmsBody').innerHTML=h; go('feedMesures');
 }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(feedLive && !feedLive.paused) feedLiveAskStop(); try{ feedCommitSet(); }catch(e){} } });
