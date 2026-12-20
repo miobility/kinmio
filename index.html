@@ -2639,6 +2639,8 @@ button.pv-hsem{cursor:pointer}
 .rf2-fold{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 40px);margin:6px 20px 14px;min-height:48px;padding:0 4px;background:none;border:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font:600 15px/1 inherit;font-family:inherit;color:var(--white);cursor:pointer;text-align:left}
 .rf2-fold i{font-style:normal;font-size:20px;color:var(--gray2);transition:transform .2s}
 .rf2-fold[aria-expanded="true"] i{transform:rotate(90deg)}
+/* Pas de thème social pour l'instant (20 déc. 2026) : les entrées d'écrans sociaux restées dans la base ne s'affichent plus */
+[onclick*="mes_amis"],[onclick="openDefiAmi()"]{display:none!important}
 </style>
 
 </head>
@@ -29098,7 +29100,7 @@ function feedSkinProfile(){
   const first=(userProfileData.prenom||'').trim(); if(!first) return;
   const nom=(first+' '+(userProfileData.nom||'')).trim();
   const n=document.getElementById('profilNomDisplay'); if(n && n.textContent!==nom) n.textContent=nom;
-  const m=document.getElementById('profilEmailDisplay'); if(m && m.textContent==='marc@email.com') m.textContent='prenom@email.com';
+  const m=document.getElementById('profilEmailDisplay'); if(m && /^(marc|prenom)@email\.com$/.test(m.textContent.trim())) m.style.display='none';   // pas d'e-mail inventé : la ligne n'apparaît que si la personne en a donné un
   const a=document.querySelector('#profilAvatarImg img'); if(a && a.getAttribute('src')!==feedAvatarSrc()) a.src=feedAvatarSrc();
   const rs=document.getElementById('roleSwitcherProfil'); if(rs){ const w=document.createTreeWalker(rs,NodeFilter.SHOW_TEXT); let t; while((t=w.nextNode())) if(t.textContent.trim()==='Marc') t.textContent=first; }
 }
@@ -29318,8 +29320,8 @@ function feedCoFromSession(id,mode){
   const s=feedSessById(id); if(!s) return; const plan=onbSessionPlan(s), edit=mode==='modifier' && feedSessMine(s);
   const items=feedSessItems(s,plan);
   if(!items.length) return;
-  const base=String(s.nom||'').replace(/\s*\((copie|copy)\)$/,'');
-  window._feedCoPend={items, nom:edit ? s.nom : base+FT(' (copie)',' (copy)'), src:edit ? s.id : null, from:edit ? null : s.nom};
+  const base=String(s.nom||'').replace(/\s*\((copie|copy)\)$/,'').replace(/^(Ma version de|My version of) /,'');
+  window._feedCoPend={items, nom:edit ? s.nom : FT('Ma version de ','My version of ')+base, src:edit ? s.id : null, from:edit ? null : s.nom};
   const n=feedDraft().length;
   if(!n){ feedCoApply(); return; }
   showModal('<div style="font-size:19px;font-weight:800;color:var(--white);">'+FT('Remplacer ta séance en cours ?','Replace your current session?')+'</div>'
@@ -29721,7 +29723,7 @@ function feedGaugeRender(f){
   const ri=feedRecInt(f), rEl=el('fgRec');   // le trait tireté : l'intensité que tu tenais pendant ta série record
   if(rEl){ if(ri==null) rEl.style.display='none'; else { rEl.style.display=''; const a2=fgPt(ri,FG.r-24), b2=fgPt(ri,FG.r+24); rEl.setAttribute('d','M'+a2[0]+' '+a2[1]+'L'+b2[0]+' '+b2[1]); } }
   const n=f.sec ? Math.max(0,Math.ceil(f.dur0-f.effort)) : f.reps;
-  el('fgSec').innerHTML = f.sec ? n : n+'<tspan class="of"> / '+f.goalReps+'</tspan>';
+  el('fgSec').innerHTML = f.sec ? n+'<tspan class="of">\u00a0s</tspan>' : n+'<tspan class="of"> / '+f.goalReps+'</tspan>';
   el('fg').setAttribute('role','img');
   el('fg').setAttribute('aria-label',n+(f.sec?FT(' secondes, ',' seconds, '):FT(' répétitions sur '+f.goalReps+', ',' reps out of '+f.goalReps+', '))+(under?(f.sec?FT('sous ton seuil : le temps attend','below your threshold: time waits'):FT('sous ton seuil : la répétition ne compte pas','below your threshold: the rep does not count')):FT('au-dessus de ton seuil','above your threshold')));
 }
@@ -29851,8 +29853,8 @@ function feedPillsUpdate(f,kc,pr){
     box.innerHTML=want.map(k=>'<button class="pl pl-'+k+'" data-k="'+k+'" onclick="feedPillInfo(\''+k+'\')"><span class="pi">'+(k==='kcal'?FEED_ICO_LIVE.flame:FEED_PL_ICO[k])+'</span><b></b><i class="inf" aria-hidden="true">i</i></button>').join('');
   }
   const set=(k,txt,label)=>{ const b=box.querySelector('[data-k="'+k+'"]'); if(!b) return b; const v=b.querySelector('b'); if(v.textContent!==txt) v.textContent=txt; b.setAttribute('aria-label',label); return b; };
-  if(s){ const b=set('rec',s.best+' %',FT('Ton record : '+s.best+' %','Your record: '+s.best+'%')); b.classList.toggle('dash',!s.devant); }
-  set('kcal','≈ '+kc,FT('Environ '+kc+' kilocalories aujourd’hui','About '+kc+' kcal today'));
+  if(s){ const b=set('rec',FT('Record ','Best ')+s.best+' %',FT('Ton record : '+s.best+' %','Your record: '+s.best+'%')); b.classList.toggle('dash',!s.devant); }
+  set('kcal','≈ '+kc+' kcal',FT('Environ '+kc+' kilocalories aujourd’hui','About '+kc+' kcal today'));
   if(ix>=0) set('exo',(ix+1)+'/'+ids.length,FT('Exercice '+(ix+1)+' sur '+ids.length,'Exercise '+(ix+1)+' of '+ids.length));
 }
 let feedTipT=null;
@@ -31054,6 +31056,7 @@ DEFIS_DATES_MODELES.forEach(m=>{ if(m.unite==='serie') m.unite='jours'; });
   const d=DEFIS_CATALOGUE.find(x=>x.id==='DEF-04'); if(d) d.sousTitre='Seven days of training in two weeks';
   EN_FR['Seven days of training in two weeks']='Sept jours d’entraînement en deux semaines';
   EN_FR['A steady month']='Un mois régulier';
+  EN_FR['injury, time off, busy period…']='longue absence, vacances, période chargée…';   // « blessure » : seul mot médical du parcours d'inscription
   [5,15,30].forEach(n=>{ EN_FR['Flame '+n]='Flamme '+n; EN_FR[n+' two-day windows in a row']=n+' fenêtres de 2 jours d’affilée'; });
   EN_FR['Four weeks without 3 days off in a row']='Quatre semaines sans 3 jours de pause';
 })();
@@ -31209,6 +31212,29 @@ function fdfCatalogue(){
       +(plus?fdfBtn('b more-b','go(\'badges\')','+'+plus, FT('Voir tous les badges','See all badges')):'')+'</div>'
       +(next && reste>0 ? '<div class="fdf-next">'+FT('Prochain badge : ','Next badge: ')+trDyn(next.t)+' · '+FT('encore ','')+reste+FT('',' to go')+'</div>' : '');
   };
+})();
+/* ---------- Boutons-icônes sans nom : chaque flèche dit ce qu'elle fait (20 déc. 2026) ---------- */
+function feedNommerBoutons(){
+  document.querySelectorAll('button.btn-back,button.gmock-back').forEach(b=>{
+    if(b.getAttribute('aria-label') || b.textContent.trim()) return;
+    const o=b.getAttribute('onclick')||'', fr=currentLang!=='en';
+    let t='';
+    if(/^\s*back\(\)/.test(o)) t=fr?'Retour':'Back';
+    else if(/\(\s*-1\s*\)|Prev/i.test(o)) t=fr?'Précédent':'Previous';
+    else if(/\(\s*1\s*\)|Next|shiftProgCalendarMonth/i.test(o)) t=fr?'Suivant':'Next';
+    else if(/Search/i.test(o)) t=fr?'Rechercher':'Search';
+    else if(/^\s*(setRefView|setDirView|calBackFromPicking|cancelFriendWait)/.test(o)) t=fr?'Retour':'Back';
+    else if(/^\s*pauseProgramme/.test(o)) t=fr?'Mettre en pause':'Pause';
+    else if(/^\s*(edit|openEdit)/.test(o)) t=fr?'Modifier':'Edit';
+    else if(/^\s*delete/.test(o)) t=fr?'Supprimer':'Delete';
+    else if(/^\s*markNotifsRead/.test(o)) t=fr?'Tout marquer comme lu':'Mark all as read';
+    if(t) b.setAttribute('aria-label',t);
+  });
+}
+(function(){
+  let tm=null; const run=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ feedNommerBoutons(); }catch(e){} },120); };
+  window.addEventListener('load',run);
+  new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 <script id="feedProgres">
@@ -33765,7 +33791,7 @@ function feedProfilV2(){
       +pvSec(FT('Apparence','Appearance'))+'<div class="pq-card">'+pvSw(FT('Mode sombre','Dark mode'),'<div class="km-switch theme-switch'+(getTheme()==='dark'?' on':'')+'" onclick="toggleTheme()"><div class="km-knob"></div></div>')
         +'<div class="pqr acc"><span class="l">'+FT('Couleur d’accent','Accent colour')+'</span></div>'+(ar?ar.outerHTML:'')
         +pvNav('',FT('Langue','Language'),'showLang()','lang-row-label')+'</div>'
-      +pvSec(FT('Plus','More'))+'<div class="pq-card">'+pvNav('',FT('Mes amis','My friends'),"go('mes_amis')")+pvNav('',FT('Guide','Guide'),"go('guide');setTimeout(renderLibGuide,20)")
+      +pvSec(FT('Plus','More'))+'<div class="pq-card">'+pvNav('',FT('Guide','Guide'),"go('guide');setTimeout(renderLibGuide,20)")
         +pvNav('',FT('Aide et contact','Help and contact'),'feedAide()')+pvNav('',FT('Confidentialité et données','Privacy and data'),'feedConfid()')+'</div>';
     const ref=document.getElementById('profCard')||h; ref.after(n);
     const l=n.querySelector('.lang-row-label'); if(l) l.textContent=lg?lg.textContent:FT('Français','French');
@@ -33976,9 +34002,8 @@ function feedSupprime(){
   function seedNotifs(){
     if(typeof NOTIFS==='undefined') return; const ic=NOTIFS[0]&&NOTIFS[0].ic;
     NOTIFS.length=0;
-    NOTIFS.push({ic, t:FT('Léa a dit bravo à ta bulle','Léa said bravo to your bubble'), x:FT('Il y a 1 h','1 h ago'), unread:true, go:'home'},
-                {ic, t:FT('7 d’affilée si tu fais tes minutes aujourd’hui.','7 in a row if you do your minutes today.'), x:FT('Hier','Yesterday'), unread:false, go:'progression'},
-                {ic, t:FT('Camille a partagé sa journée','Camille shared her day'), x:FT('Hier','Yesterday'), unread:false, go:'home'});
+    NOTIFS.push({ic, t:FT('Nouveau record sur Shadow boxing','New record on Shadow boxing'), x:FT('Il y a 1 h','1 h ago'), unread:true, go:'progression'},
+                {ic, t:FT('7 d’affilée si tu fais tes minutes aujourd’hui.','7 in a row if you do your minutes today.'), x:FT('Hier','Yesterday'), unread:false, go:'progression'});
     try{ syncBell(); }catch(e){}
   }
 
