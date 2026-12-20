@@ -2616,6 +2616,29 @@ button.pv-hsem{cursor:pointer}
 @keyframes kmFade{from{opacity:0}to{opacity:1}}
 @keyframes kmSheet{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#kmModal.show,#kmModal.show .modal-card{animation:none}}
+/* 20 déc. 2026 (lot A) : les mots du ressenti toujours lus ; « J'arrête » rejoint la colonne des boutons, sous « Je reprends » */
+#feedLive .fl-rest .rs-eff button em{display:inline!important;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
+#feedLive .fl-rest .rs-eff button{gap:5px;padding:0 2px}
+#feedLive#feedLive .fl-rest .rs-eff button i{width:5px;height:5px}
+#feedLive#feedLive .fl-pz .pz-main{left:auto;right:26px;top:310px;transform:none}
+#feedLive#feedLive .pz-main .fl-pg{height:56px;padding:0 18px;font-size:17px}
+/* 20 déc. 2026 (lot C) : Historique, une ligne dit ce qu'on a fait */
+#progression .pv-jour .g b.dn{display:block;font-size:15px;font-weight:400;color:var(--white);white-space:normal;line-height:1.35}
+#progression .pv-jour .g b.dn em{font-style:normal;font-weight:700}
+#progression .pv-jour .g small.fl{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-size:13px;font-weight:400;color:var(--gray2)}
+#progression .pv-jour .g small.fl .fi{display:inline-flex;align-items:center;gap:5px;color:var(--gray2)}
+#progression .pv-jour .g small.fl .fi svg{opacity:1}
+/* 20 déc. 2026 (lot D) : erreur de code, attente, messages */
+.ce-err{margin:10px 2px 0;font-size:13px;line-height:1.4;color:#FF8A8A}
+#centre_entry .ce-code input.bad{border-color:#FF8A8A}
+#attente_validation .ce-att{display:flex;flex-direction:column;align-items:center;text-align:center}
+#attente_validation .ce-later{margin-top:auto;position:absolute;left:20px;right:20px;bottom:calc(28px + env(safe-area-inset-bottom,0px));min-height:52px;border-radius:26px;border:1px solid var(--border);background:var(--bg2);color:var(--white);font-size:16px;font-weight:600;font-family:inherit;cursor:pointer}
+.km-toast-ic.err{background:#E5484D;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center}
+#login [onclick*="reset link"]{display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;padding:0 4px;margin-right:-4px}
+/* 20 déc. 2026 (lot E) : accueil direction, détails repliés */
+.rf2-fold{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 40px);margin:6px 20px 14px;min-height:48px;padding:0 4px;background:none;border:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font:600 15px/1 inherit;font-family:inherit;color:var(--white);cursor:pointer;text-align:left}
+.rf2-fold i{font-style:normal;font-size:20px;color:var(--gray2);transition:transform .2s}
+.rf2-fold[aria-expanded="true"] i{transform:rotate(90deg)}
 </style>
 
 </head>
@@ -27524,7 +27547,7 @@ function feedProgHomeHtml(){
     const when=ago<=0?FT('aujourd’hui','today'):ago===1?FT('hier','yesterday'):d1.toLocaleDateString(FT('fr-FR','en-GB'),{day:'numeric',month:'long'});
     h+=card('<div style="display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray2)">'+FT('Dernier bilan · ','Last summary · ')+when+'</div>'
       +'<div style="font-family:var(--font-head);font-weight:800;font-size:16px;letter-spacing:-.2px;margin-top:3px;color:var(--white)">'+(lb.nom||sm.nom)+' · '+sm.min+' '+FT(sm.min>1?'minutes':'minute',sm.min>1?'minutes':'minute')+'</div>'
-      +'<div style="font-size:12.5px;color:var(--gray2);margin-top:2px">'+FT('Charge ','Load ')+sm.charge.toLowerCase()+(feedBilanScore(lb.sets)!=null?' · '+feedBilanScore(lb.sets)+' % '+FT('au-dessus du seuil','above the threshold'):'')+'</div></div>'
+      +'<div style="font-size:12.5px;color:var(--gray2);margin-top:2px">'+FT('Charge ','Load ')+sm.charge.toLowerCase()+(feedBilanScore(lb.sets)!=null?' · '+feedBilanScore(lb.sets)+' % '+FT('dans la zone','in the zone'):'')+'</div></div>'
       +'<button onclick="feedBilanOpen(true)" style="height:36px;padding:0 14px;border-radius:18px;background:none;border:1px solid var(--border);color:var(--white);font-size:13px;font-weight:700;flex:none;cursor:pointer">'+FT('Voir','View')+'</button></div>');
   }
   // Les 7 derniers jours : un seul graphique, au choix
@@ -28128,7 +28151,9 @@ const FEED_SEUIL_COACH=70;
 function feedBilanSugg(x){
   if(x.pct==null || x.lv==null) return 0;
   const ex=feedExById(x.id);
-  const d = (x.pct>=FEED_SEUIL_COACH && x.lv<feedLvMax(ex) && x.eff!=null && x.eff<=2) ? 1 : (x.pct<FEED_SEUIL_COACH && x.lv>feedLvMin(ex) ? -1 : 0);
+  const arret = x.sets && x.sets.length && x.sets.every(st=>st.stopped);   // 20 déc. : une série arrêtée n'est pas une série ratée
+  const d0 = (x.pct>=FEED_SEUIL_COACH && x.lv<feedLvMax(ex) && x.eff!=null && x.eff<=2) ? 1 : (x.pct<FEED_SEUIL_COACH && x.lv>feedLvMin(ex) ? -1 : 0);
+  const d = (d0<0 && arret && !(x.eff!=null && x.eff>=3)) ? 0 : d0;   // arrêtée sans « intense / maximum » : on ne propose pas d'alléger
   const g=(feedPrefs.garde||{})[x.id];
   if(d && g && g.d===d && feedPerfLog(x.id).filter(p=>p.ts>g.ts).length<2) return 0;   // « Je garde » : on ne reparle pas du même cran tout de suite
   return d;
@@ -28279,7 +28304,7 @@ function feedBilanRender(){
   const sous = un ? [window._fbArch?feedDateCourte(window._fbArch):'', feedBilanFaits(sets,pl), x.mob||x.libre?sm.min+' min':x.lv!=null?(feedLadder(feedExById(x.id))?feedCranTxt(feedExById(x.id),x.lv,1):FT(feedCranTxt(feedExById(x.id),x.lv)+' sur 5',feedCranTxt(feedExById(x.id),x.lv)+' of 5')):''].filter(Boolean).join(' · ')
     : X.length+(pn>X.length ? FT(' exercices sur '+pn+' · ',' of '+pn+' exercises · ') : FT(' exercices · ',' exercises · '))+sm.min+' min';
   let h='<div class="bl-l"><h2 class="bl-t">'+(un?x.nom:(window._fbArch?feedMajuscule(feedDateBilan(window._fbArch,{weekday:'long',day:'numeric',month:'long'})):window._fbNom?feedNom(window._fbNom):FT('Ta séance','Your session')))+'</h2><div class="bl-s">'+sous+'</div>'+(un&&pn>1?'<div class="bl-s">'+FT('1 exercice sur '+pn+' de la séance','1 of '+pn+' session exercises')+'</div>':'');
-  h+= score!=null ? '<div class="bl-ring'+(un?'':' sm')+(score>99?' cent':'')+'" style="--p:'+score+'%"><div><b>'+score+' %</b><span>'+FT('au-dessus<br>du seuil','above<br>threshold')+'</span></div></div>'
+  h+= score!=null ? '<div class="bl-ring'+(un?'':' sm')+(score>99?' cent':'')+'" style="--p:'+score+'%"><div><b>'+score+' %</b><span>'+FT('dans<br>la zone','in the<br>zone')+'</span></div></div>'
     : '<div class="bl-ring sm" style="--p:100%"><div class="ok">'+FEED_CHECK+'</div></div>';
   if(un && x.pct!=null){ const c=feedPerfCompare(x.id,x.run); if(c) h+='<button class="bl-cmp'+(c.up?' up':'')+'" onclick="feedProgExoOpen(\''+x.id+'\')">'+(c.up?FEED_UP+' ':'')+'<span>'+c.t+'</span> ›</button>'; }
   h+='</div><div class="bl-r">'+feedBilanCells(sets);
@@ -29381,7 +29406,7 @@ function feedSetupTab(t){ if(!feedSetupState) return; feedSetupState.vid=t; feed
 function feedLastTxt(ex){
   if(feedLibre(ex)) return '';
   const L=feedExoLog(ex.id), x=L[L.length-1], secs=feedFmt(ex)==='s'; if(!x) return '';
-  const q = secs ? (x.sec ? x.sec+FT(' s au-dessus du seuil',' s above the threshold') : '') : (Math.round(x.reps)>0 ? Math.round(x.reps)+(Math.round(x.reps)>1?FT(' répétitions',' reps'):FT(' répétition',' rep')) : '');
+  const q = secs ? (x.sec ? x.sec+FT(' s dans la zone',' s in the zone') : '') : (Math.round(x.reps)>0 ? Math.round(x.reps)+(Math.round(x.reps)>1?FT(' répétitions',' reps'):FT(' répétition',' rep')) : '');
   if(!q) return '';
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>'
     +'<span>'+FT('La dernière fois : ','Last time: ')+'<b>'+q+'</b>'+(x.lv?', '+feedCranTxt(ex,x.lv):'')+'</span>';
@@ -30025,7 +30050,12 @@ function feedRestRing(r){
 function feedRestResultat(r){
   if(r.short) return '<b>'+feedRestTitle(r)+'</b> · '+Math.round(r.set.wall)+' s';
   const s=r.set, p=(!s.mob && !s.libre) ? feedScorePct([s]) : null, w=Math.round(s.wall);
-  const faits=[ s.timedEx ? w+' s' : (Math.round(s.reps)>0 ? Math.round(s.reps)+FT(' rép.',' reps') : ''), p!=null ? Math.round(p)+(s.game||s.renfo ? FT(' % réussi',' % right') : FT(' % au-dessus du seuil',' % above threshold')) : '' ].filter(Boolean);
+  if(r.kind==='stop' && (s.timedEx || s.goal)){   // 20 déc. : une série arrêtée dit ce qui a été fait sur la cible, sans pourcentage
+    const fait=s.timedEx ? w : Math.round(s.reps), cible=s.timedEx ? Math.round(s.dur0||0) : Math.round(s.goal||0);
+    const u=s.timedEx ? ' s' : FT(' rép.',' reps');
+    return '<b>'+feedRestTitle(r)+'</b>'+(cible ? ' · '+fait+u+FT(' sur ',' of ')+cible : (fait>0 ? ' · '+fait+u : ''))+feedRecLigne(s);
+  }
+  const faits=[ s.timedEx ? w+' s' : (Math.round(s.reps)>0 ? Math.round(s.reps)+FT(' rép.',' reps') : ''), p!=null ? Math.round(p)+(s.game ? FT(' % réussi',' % right') : FT(' % dans la zone',' % in the zone')) : '' ].filter(Boolean);
   return '<b>'+feedRestTitle(r)+'</b>'+(faits.length ? ' · '+faits.join(' · ') : '')+feedRecLigne(s);
 }
 /* Le record de l'exercice : le meilleur cran (ou la meilleure intensité), puis le meilleur score à ce niveau. */
@@ -30208,7 +30238,7 @@ window.addEventListener('pagehide',()=>{ try{ feedCommitSet(); }catch(e){} feedC
      le vrai mode lira l'inclinaison / la rotation de la barre.
    ============================================================================================ */
 const GM_DIRS=['haut','bas','gauche','droite','rotg','rotd'];
-function feedPctTxt(ex){ return (ex && (ex.jeu || (feedFamille(ex)==='Renforcement' && feedFmt(ex)!=='s'))) ? FT('% réussi','% right') : FT('% au-dessus du seuil','% above the threshold'); }
+function feedPctTxt(ex){ return (ex && ex.jeu) ? FT('% réussi','% right') : FT('% dans la zone','% in the zone'); }
 function feedGameKind(ex){ const j=ex && ex.jeu; return j ? j.split(':')[0] : null; }
 function feedGameVar(ex){ const j=ex && ex.jeu; return j ? (j.split(':')[1]||'') : ''; }
 function gmArrow(d,c,w){
@@ -30793,7 +30823,7 @@ function onbCompteDecor(){
   const oblige=!!(feedPrefs.aFaire||{}).tard, b=feedPrefs.lastBilan||{};
   const pct=b.sets ? feedScorePct(b.sets) : null, nom=b.nom || (b.sets && b.sets.length===1 && b.sets[0].nom) || '';
   const dit=(sel,t)=>{ const e=scr.querySelector(sel); if(e){ e.setAttribute('data-notranslate',''); e.textContent=t; } };
-  dit('.eyebrow', nom ? feedNom(nom)+(pct!=null ? ' · '+pct+FT(' % au-dessus du seuil','% above threshold') : '') : FT('Essai gratuit','Free trial'));
+  dit('.eyebrow', nom ? feedNom(nom)+(pct!=null ? ' · '+pct+FT(' % dans la zone',' % in the zone') : '') : FT('Essai gratuit','Free trial'));
   dit('h2', oblige ? FT('Garde tes résultats','Keep your results') : FT('Garde ton premier résultat','Keep your first result'));
   dit('p.sub', FT('Crée ton compte. 7 jours gratuits, sans carte. Ensuite, c’est toi qui décides.','Create your account. 7 days free, no card. After that, you decide.'));
   scr.querySelector('.btn-back').style.visibility=oblige?'hidden':'';
@@ -31093,9 +31123,9 @@ function feedRappelPose(){
   if(j) Object.assign(j,{
     bFr:'La jauge est l’échelle d’intensité de chaque exercice, de 1 à 5. Elle ne mesure pas ta performance : elle règle ce que l’exercice te demande.\n\nTu la changes avant de commencer ou pendant la pause. Au début, elle se règle sur toi pendant deux séries. Ensuite, c’est à la fin d’une séance qu’on te propose de monter ou de descendre d’un cran.',
     bEn:'The gauge is the intensity scale of each exercise, from 1 to 5. It does not measure your performance: it sets what the exercise asks of you.\n\nYou change it before you start or during a pause. At first it tunes itself to you over two sets. After that, we suggest moving up or down a notch at the end of a session.'});
-  if(z) Object.assign(z,{ sFr:'Le temps passé au-dessus du seuil', sEn:'The time spent above the threshold',
-    bFr:'Sur la jauge, un trait marque ton seuil. Pendant la série, on compte le temps passé au-dessus, ou les répétitions qui l’atteignent. C’est ton score : 45 secondes tenues en 50 secondes, c’est 90 %. Sans barre, il n’y a pas de score : tout le temps compte, sauf en shadow boxing, que le téléphone mesure.\n\nÀ 90 % et plus, avec un effort modéré ou moins, on te propose le cran au-dessus. Sous 60 %, le cran en dessous. Entre les deux, rien à changer. C’est toi qui décides.',
-    bEn:'A line on the gauge marks your threshold. During a set we count the time spent above it, or the reps that reach it. That is your score: 45 seconds held in 50 seconds is 90%. Without the bar there is no score: all your time counts, except for shadow boxing, which the phone measures.\n\nAt 90% or more, with moderate effort or less, we suggest the notch above. Under 60%, the notch below. In between, nothing to change. You decide.'});
+  if(z) Object.assign(z,{ sFr:'Le temps passé dans la zone', sEn:'The time spent in the zone',
+    bFr:'Sur la jauge, un trait marque ton seuil : au-dessus, tu es dans la zone. Pendant la série, on compte le temps passé dans la zone, ou les répétitions qui l’atteignent. C’est ton score : 45 secondes tenues en 50 secondes, c’est 90 %. Sans barre, il n’y a pas de score : tout le temps compte, sauf en shadow boxing, que le téléphone mesure.\n\nÀ 90 % et plus, avec un effort modéré ou moins, on te propose le cran au-dessus. Sous 60 %, le cran en dessous. Entre les deux, rien à changer. C’est toi qui décides.',
+    bEn:'A line on the gauge marks your threshold: above it, you are in the zone. During a set we count the time spent in the zone, or the reps that reach it. That is your score: 45 seconds held in 50 seconds is 90%. Without the bar there is no score: all your time counts, except for shadow boxing, which the phone measures.\n\nAt 90% or more, with moderate effort or less, we suggest the notch above. Under 60%, the notch below. In between, nothing to change. You decide.'});
 })();
 /* Coach IA et Défis sont des onglets : titre à gauche, pas de flèche retour (la barre du bas suffit). */
 (function(){ const g=window.go; window.go=function(id){
@@ -31287,7 +31317,7 @@ function feedRegDates(b){
 function feedRegSel(i){
   const R=window._feedReg; if(!R) return; const b=R.B[i], el=document.getElementById('pvRegTip'); if(!b||!el) return;
   const d=b.min-R.goal, w=R.sem ? FT('Semaine ','Week ') : '';
-  el.innerHTML='<b>'+w+feedRegDates(b)+' · '+b.min+' min</b><span>'+(b.now ? FT('en cours · palier '+R.goal+' min','in progress · target '+R.goal+' min') : (d>=0 ? FT(d+' min de plus que le palier','+'+d+' min over the target') : FT(-d+' min sous le palier',-d+' min under the target')))+(b.pct!=null ? ' · '+FT(b.pct+' % au-dessus du seuil',b.pct+' % above threshold') : '')+'</span>';
+  el.innerHTML='<b>'+w+feedRegDates(b)+' · '+b.min+' min</b><span>'+(b.now ? FT('en cours · palier '+R.goal+' min','in progress · target '+R.goal+' min') : FT('palier '+R.goal+' min · '+(d>=0?'+':'−')+Math.abs(d)+' min','target '+R.goal+' min · '+(d>=0?'+':'−')+Math.abs(d)+' min'))+'</span>';
   document.querySelectorAll('#pvRegBars i').forEach((e,j)=>e.classList.toggle('sel',j===i));
 }
 function feedRegBarresHtml(p){
@@ -31433,7 +31463,7 @@ function feedDetailHtml(k){
       +'<details class="pv-aide"><summary>'+FT('Comment ça compte','How it counts')+'</summary><div class="pv-cc">'
       +'<p>'+FT('Ton palier : <b>'+feedPart(o.semaine)+' min tous les 2 jours</b>, environ '+feedSemTxt(o.semaine)+' par semaine.','Your target: <b>'+feedPart(o.semaine)+' min every 2 days</b>, about '+feedSemTxt(o.semaine)+' a week.')+'</p>'
       +'<h6>'+FT('Ce qui compte','What counts')+'</h6>'
-      +'<div class="li"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><div><b>'+FT('Ton temps d’entraînement','Your training time')+'</b><span>'+FT('Au-dessus de ton seuil, avec le repos conseillé.','Above your threshold, plus the advised rest.')+'</span></div></div>'
+      +'<div class="li"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><div><b>'+FT('Ton temps d’entraînement','Your training time')+'</b><span>'+FT('Dans la zone, avec le repos conseillé.','In the zone, plus the advised rest.')+'</span></div></div>'
       +'<div class="li"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><div><b>'+FT('La mobilité','Mobility')+'</b><span>'+FT('En entier.','In full.')+'</span></div></div>'
       +'<div class="li"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><div><b>'+FT('Une série menée au bout','A set taken to the end')+'</b><span>'+FT('Le jour compte comme actif, même si le palier n’est pas atteint.','The day counts as active, even if the target is not reached.')+'</span></div></div>'
       +'<h6>'+FT('Les jours','The days')+'</h6>'
@@ -31492,7 +31522,7 @@ function feedRecHtml(){
   if(!L.length) return '<div class="bln-vide"><p>'+FT('Ton premier record arrive avec une série à 70 % ou plus au-dessus de la jauge.','Your first record arrives with a set at 70% or more above the gauge.')+'</p><button onclick="go(\'home\')">'+FT('Je commence','I start')+'</button></div>';
   const neuf=feedDayStart(6), vrai=r=>true;   // 18 déc. : une liste de records ne contient que de vrais records (≥ 70 %)
   const V=L.filter(vrai).sort((a,b)=>b.best.ts-a.best.ts), dern=V.find(r=>!(EXO_MEDIA[r.id]||{}).pretee) || V[0];   // en grand, de préférence un exercice qui a sa photo
-  const hero=dern ? '<button class="pv-hero" onclick="feedProgExoOpen(\''+dern.id+'\')">'+feedExThumb(dern.e,'bg')+'<span class="sh"></span><span class="tx"><em>'+(dern.best.ts>=neuf?FT('Nouveau record','New record'):FT('Dernier record','Latest record'))+'</em><b>'+feedNom(dern.e.nom)+'</b><span>'+feedDateCourte(dern.best.ts)+' · '+feedCranTxt(dern.e,dern.best.lv)+' · '+dern.best.pct+' % '+FT('au-dessus du seuil','above threshold')+'</span></span></button>' : '';
+  const hero=dern ? '<button class="pv-hero" onclick="feedProgExoOpen(\''+dern.id+'\')">'+feedExThumb(dern.e,'bg')+'<span class="sh"></span><span class="tx"><em>'+(dern.best.ts>=neuf?FT('Nouveau record','New record'):FT('Dernier record','Latest record'))+'</em><b>'+feedNom(dern.e.nom)+'</b><span>'+dern.best.pct+' % '+FT('dans la zone','in the zone')+' · '+feedDateCourte(dern.best.ts)+'</span></span></button>' : '';
   return hero+['Renforcement','Cardio','Endurance','Coordination'].map(k=>[famNom(k), r=>feedFamille(r.e)===k, k]).map(g=>{
     const R=L.filter(g[1]).sort((a,b)=>b.best.ts-a.best.ts); if(!R.length) return '';
     return '<div class="pv-sec">'+famIc(g[2],15)+g[0]+'</div>'+R.map(r=>'<button class="pv-rec" onclick="feedProgExoOpen(\''+r.id+'\')">'+feedExThumb(r.e,'th')+'<span class="n"><b>'+feedNom(r.e.nom)+'</b><small>'+feedDateCourte(r.best.ts)+'</small></span><b class="v">'+feedCranTxt(r.e,r.best.lv,1)+'<small>'+r.best.pct+' %</small></b><i>›</i></button>').join('');
@@ -31515,13 +31545,26 @@ function feedHistHtml(){
     h+=S.slice().reverse().map(d=>{
       const nom=feedMajuscule(feedDateBilan(d.j,{weekday:'short',day:'numeric'}));
       const t=T.filter(x=>feedJourDe(x.ts)===d.j), fs=feedFamsJour(d.ids);
-      return '<button class="pv-jour" onclick="feedHistOpen('+d.j+')"><b class="dj">'+nom+'</b><span class="g"><span class="fi" role="img" aria-label="'+fs.noms+'">'+fs.ico+'</span>'
+      const nms=feedJourNoms(d), fam=feedFamsLigne(d.ids);
+      return '<button class="pv-jour" onclick="feedHistOpen('+d.j+')"><span class="g"><b class="dn"><em>'+nom+'</em>'+(nms?' · '+nms:'')+'</b>'
+        +(fam?'<small class="fl">'+fam+'</small>':'')
         +(t.length?'<small><span class="tr">'+FEED_SPARK+FT(t[t.length-1].fr,t[t.length-1].en)+(t.length>1?' +'+(t.length-1):'')+'</span></small>':'')+'</span>'
         +'<span class="m">'+d.min+' min</span><i aria-hidden="true">›</i></button>';
     }).join('');
   }
   if(J[0].j<feedMonday(k-1).getTime()) h+='<button class="bln-plus pv-plus" onclick="feedHistSem+=4;feedProgShow()">'+FT('Plus anciens','Older')+'</button>';
   return h;
+}
+/* Ce qu'on a fait un jour, dit avec des mots (20 déc. 2026) : la séance si c'est la seule, sinon les deux premiers exercices et « + N ». */
+function feedJourNoms(d){
+  if(d.L.length===1 && d.L[0].nom) return feedNom(d.L[0].nom);
+  const n=d.ids.map(feedExById).filter(Boolean).map(e=>feedNom(e.nom)); if(!n.length) return '';
+  return n.slice(0,2).join(', ')+(n.length>2?' +'+(n.length-2):'');
+}
+/* Les familles du jour : un pictogramme devant chaque nom, au plus deux (la légende est dans le mot). */
+function feedFamsLigne(ids){
+  const c={}; ids.map(feedExById).filter(Boolean).forEach(e=>{ const k=feedFamille(e); c[k]=(c[k]||0)+1; });
+  return FAMS.map(f=>f.k).filter(k=>c[k]).sort((a,b)=>c[b]-c[a]).slice(0,2).map(k=>'<span class="fi">'+famIc(k,14)+'<span>'+famNom(k)+'</span></span>').join('');
 }
 /* Les familles travaillées un jour : les trois plus présentes, en pictogrammes (et leurs noms pour la lecture à voix haute). */
 function feedFamsJour(ids){
@@ -31548,7 +31591,7 @@ function feedBilanJourOpen(j){
     return '<button class="bln-ex" onclick="feedProgExoOpen(\''+id+'\')"><span>'+feedNom(feedExById(id).nom)+'</span><b>'+(s?s.x.pct+' %':'')+'</b><i aria-hidden="true">›</i></button>'; }).join('');
   window._fbArch=j; window._feedBilanLive=false; window._fbSets=null;
   document.getElementById('fbBody').innerHTML='<div class="bl-l"><h2 class="bl-t">'+feedMajuscule(feedDateBilan(d.j,{weekday:'long',day:'numeric',month:'long'}))+'</h2><div class="bl-s">'+d.ids.length+FT(d.ids.length>1?' exercices':' exercice',d.ids.length>1?' exercises':' exercise')+' · '+d.min+' min'+(eff?' · '+FT('ressenti ','felt ')+feedEffortNom(eff):'')+'</div>'
-    +(pe!=null ? '<div class="bl-ring sm" style="--p:'+pe+'%"><div><b>'+pe+' %</b><span>'+FT('au-dessus<br>du seuil','above<br>threshold')+'</span></div></div>' : '<div class="bl-ring sm" style="--p:100%"><div class="ok">'+FEED_CHECK+'</div></div>')
+    +(pe!=null ? '<div class="bl-ring sm" style="--p:'+pe+'%"><div><b>'+pe+' %</b><span>'+FT('dans<br>la zone','in the<br>zone')+'</span></div></div>' : '<div class="bl-ring sm" style="--p:100%"><div class="ok">'+FEED_CHECK+'</div></div>')
     +'</div><div class="bl-r"><div class="bl-list">'+rows+'</div></div>';
   document.getElementById('fbFoot').innerHTML='<div class="b"><button class="go" onclick="feedBilanClose()">'+FT('Fermer','Close')+'</button></div>';
   document.getElementById('fbBody').scrollTop=0;
@@ -31919,7 +31962,7 @@ function famPrio(){
 }
 function famPrioResume(){
   const p=famPrio(), top=FAMS.filter(f=>famHaut(p[f.k])).sort((a,b)=>p[b.k]-p[a.k]).map(f=>famNom(f.k));
-  return top.length && top.length<FAMS.length ? top.join(' · ') : FT('Équilibrée','Balanced');
+  return top.length && top.length<FAMS.length ? top.join(' · ') : FT('Égal pour les cinq','Equal across all five');
 }
 /* Les réponses d'avant (un seul objectif) continuent de piloter le dosage : on en tire la clé la plus proche. */
 function famPrioSync(){
@@ -32271,7 +32314,10 @@ toast=function(msg){
   let t=document.getElementById('kmToast');
   if(!t){ t=document.createElement('div'); t.id='kmToast'; t.className='km-toast'; document.getElementById('app').appendChild(t); }
   msg=String(msg).replace(/^✓\s*/,'');
-  t.innerHTML='<span class="km-toast-ic"><svg class="ki" style="width:12px;height:12px;"><use href="#ki-check"/></svg></span><span class="km-toast-tx">'+msg+'</span>';
+  const TFR={'A reset link will be sent to your email':'Un lien de réinitialisation t’est envoyé par e-mail.','Enter a code':'Entre le code de ton ami.'};   // messages restés en anglais dans l'écran de base
+  if(currentLang==='fr' && TFR[msg]) msg=TFR[msg];
+  const err=/^(Entre |Enter |Ce code|Code (inconnu|invalide)|Invalid|Incorrect|Impossible)/i.test(msg);   // une erreur prend « ! », un succès la coche
+  t.innerHTML='<span class="km-toast-ic'+(err?' err':'')+'">'+(err?'!':'<svg class="ki" style="width:12px;height:12px;"><use href="#ki-check"/></svg>')+'</span><span class="km-toast-tx">'+msg+'</span>';
   t.style.pointerEvents='auto'; t.style.transform='';
   t.classList.add('show');
   clearTimeout(window._toastT); window._toastT=setTimeout(()=>{ t.classList.remove('show'); t.style.pointerEvents=''; },3000);
@@ -32433,7 +32479,7 @@ renderObObjectifs=function(){ famObRender(); const sc=document.querySelector('#o
 /* ---------- Le Profil : « Mon équilibre » ---------- */
 famPrioResume=function(){
   const p=famPrio(), parts=famParts(p), top=FAMS.map((f,i)=>({f,n:p[f.k],pc:parts[i]})).filter(x=>x.n>=4).sort((a,b)=>b.n-a.n).map(x=>famNom(x.f.k));
-  return top.length && top.length<FAMS.length ? top.join(' · ') : FT('Équilibrée','Balanced');
+  return top.length && top.length<FAMS.length ? top.join(' · ') : FT('Égal pour les cinq','Equal across all five');
 };
 famProfilRender=function(){
   const p=document.getElementById('profil'); if(!p) return;
@@ -32804,7 +32850,7 @@ onbCompteDecor=function(){
   let res=document.getElementById('onbRes');
   if(!res){ res=document.createElement('div'); res.id='onbRes'; res.className='ob2-res'; res.setAttribute('data-notranslate',''); sc.querySelector('p.sub').after(res); }
   res.style.display=nom?'':'none';
-  res.innerHTML='<span class="ck">'+ONB_SVG_CHECK+'</span><div><b>'+(nom?feedNom(nom):'')+'</b>'+(pct!=null?'<small>'+pct+FT(' % au-dessus du seuil','% above the threshold')+'</small>':'')+'</div>';
+  res.innerHTML='<span class="ck">'+ONB_SVG_CHECK+'</span><div><b>'+(nom?feedNom(nom):'')+'</b>'+(pct!=null?'<small>'+pct+FT(' % dans la zone',' % in the zone')+'</small>':'')+'</div>';
   const pr=document.getElementById('signupPrenom'), em=document.getElementById('signupEmailNew'), pw=document.getElementById('signupPassword'), cta=document.getElementById('signupCta');
   if(!sc.dataset.o2){
     sc.dataset.o2='1';
@@ -32876,18 +32922,24 @@ function centreEntryRender(){
   sc.setAttribute('data-notranslate','');
   sc.innerHTML='<h2 class="ce-h">'+FT('Ton code d’invitation','Your invitation code')+'</h2>'
     +'<p class="ce-sub">'+FT('Donné par ton référent.','Given to you by your coach.')+'</p>'
-    +'<div class="ce-code"><input type="text" id="centreCode" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="CENTRE1234" aria-label="'+FT('Code d’invitation','Invitation code')+'"><button id="centreBtn" onclick="validateCentreCode()">OK</button></div>'
+    +'<div class="ce-code"><input type="text" id="centreCode" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="CENTRE1234" aria-label="'+FT('Code d’invitation','Invitation code')+'"></div>'
+    +'<p class="ce-err" id="centreErr" role="alert" style="display:none">'+FT('Ce code n’existe pas. Vérifie-le avec ton référent.','This code does not exist. Check it with your coach.')+'</p>'
     +'<div id="centreConfirm" style="display:none"><div class="ce-card"><div class="ic">'+CE_SVG.bat+'</div><div><b id="centreName"></b><small>'+CE_SVG.ck+FT('Centre vérifié','Verified centre')+'</small></div></div>'
     +'<p class="ce-note">'+FT('Accès offert par ton centre.','Access offered by your centre.')+'</p></div>'
     +'<div class="spacer"></div>'
     +'<button id="centreNextBtn" class="btn btn-teal" style="opacity:.4;cursor:default" data-active="false" onclick="goToCentreOnboarding()">'+FT('Continuer →','Continue →')+'</button><div style="height:32px"></div>';
-  const i=document.getElementById('centreCode'); i.addEventListener('keydown',e=>{ if(e.key==='Enter') validateCentreCode(); });
+  const i=document.getElementById('centreCode'); i.addEventListener('keydown',e=>{ if(e.key==='Enter') validateCentreCode(true); });
+  let tm=null; i.addEventListener('input',()=>{ clearTimeout(tm); validateCentreCode(false); tm=setTimeout(()=>validateCentreCode(true),700); });   // 20 déc. : plus de bouton « OK » ; le code est lu pendant qu'on le tape
 }
-validateCentreCode=function(){
+validateCentreCode=function(final){
   const i=document.getElementById('centreCode'); if(!i) return;
-  const val=i.value.trim().toUpperCase(), conf=document.getElementById('centreConfirm'), nx=document.getElementById('centreNextBtn');
-  if(val.length<4){ conf.style.display='none'; centreCodeValid=false; nx.style.opacity='.4'; nx.style.cursor='default'; nx.setAttribute('data-active','false'); return; }
-  ONB_CENTRE.nom=ONB_CENTRES[val]||FT('Ton centre','Your centre');
+  const val=i.value.trim().toUpperCase(), conf=document.getElementById('centreConfirm'), nx=document.getElementById('centreNextBtn'), err=document.getElementById('centreErr');
+  const connu=!!ONB_CENTRES[val];
+  if(err){ err.style.display=(final===true && val.length>=4 && !connu) ? 'block' : 'none'; }
+  i.classList.toggle('bad', final===true && val.length>=4 && !connu);
+  if(val.length<4 || !connu){ conf.style.display='none'; centreCodeValid=false; nx.style.opacity='.4'; nx.style.cursor='default'; nx.setAttribute('data-active','false'); nx.setAttribute('aria-disabled','true'); return; }
+  nx.removeAttribute('aria-disabled');
+  ONB_CENTRE.nom=ONB_CENTRES[val];
   document.getElementById('centreName').textContent=ONB_CENTRE.nom;
   conf.style.display='block'; nx.style.opacity='1'; nx.style.cursor='pointer'; nx.setAttribute('data-active','true'); centreCodeValid=true;
 };
@@ -32901,9 +32953,10 @@ function centreAttenteRender(){
   const nom=ONB_CENTRE.nom||FT('ton centre','your centre');
   b.innerHTML='<div style="width:48px;height:48px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--brand-fixed);animation:spin .7s linear infinite;margin:0 auto 22px"></div>'
     +'<h2>'+FT('Ton référent valide ton accès','Your coach is approving your access')+'</h2>'
-    +'<p>'+ONB_CENTRE.ref+FT(' confirmera ton accès à ',' will confirm your access to ')+nom+'.</p>'
-    +'<p class="s">'+FT('Ça ne prend généralement que quelques instants.','This usually only takes a moment.')+'</p>';
+    +'<p>'+ONB_CENTRE.ref+FT(' a reçu ta demande pour ',' has received your request for ')+nom+FT('. On te prévient dès que c’est fait.','. We’ll let you know as soon as it’s done.')+'</p>'
+    +'<button class="ce-later" onclick="centreAttenteLater()">'+FT('Je reviens plus tard','I’ll come back later')+'</button>';
 }
+function centreAttenteLater(){ go('screen2'); setTimeout(()=>toast(FT('Tu recevras une notification dès que ton accès est validé.','You’ll get a notification as soon as your access is approved.')),400); }
 validateCentreAccess=function(){
   if(centreAccess==='validated') return;
   centreAccess='validated';
@@ -33256,7 +33309,27 @@ renderDirGlobalStats=function(){
   const set=(id,txt)=>{ const e=document.getElementById(id); if(!e) return; const l=e.parentElement.querySelector('.kstat-l'); if(l){ const n=[...l.childNodes].find(x=>x.nodeType===3); if(n) n.textContent=txt; else l.insertAdjacentText('afterbegin',txt); } };
   set('dirActiveAlertsCount',FT('À contacter','To contact'));
   set('dirAdherenceV',FT('Régularité moy.','Avg. consistency'));
+  rf2DirAccueil();
 };
+/* Direction, l'accueil en deux chiffres (20 déc. 2026) : les membres d'abord, le détail replié.
+   Mots entiers, virgule décimale ; « Par référent » et « Détail des moyennes » s'ouvrent au toucher. */
+function rf2DirAccueil(){
+  const g=document.getElementById('dirv_global'); if(!g) return;
+  const MOTS=FT('fr','en')==='fr' ? {
+    'Taux d\'activité moy.':'Taux d’activité moyen','Membres moy. / référent':'Membres par référent','Membres actifs moy. / référent':'Membres actifs par référent',
+    'Séances / sem. / référent':'Séances par semaine et par référent','Participants moy. (collectif)':'Participants par séance collective','Durée moy. de séance':'Durée moyenne d’une séance',
+    'Min/sem. moy. après':'Minutes par semaine après','Taux d\'activité moy. après':'Taux d’activité après','Régularité moy.':'Régularité moyenne'} : {};
+  const fix=n=>{ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT); let t; while((t=w.nextNode())){ let v=t.nodeValue; const k=v.trim(); if(MOTS[k]) v=v.replace(k,MOTS[k]); v=v.replace(/(\d)\.(\d)/g,'$1,$2').replace(/(\d) ?pts\b/g,'$1 pts'); if(v!==t.nodeValue) t.nodeValue=v; } };
+  fix(g);
+  const zone=document.getElementById('dirCoachSummaryZone'), kpi=document.getElementById('dirOverviewKpiZone'); if(!zone||!kpi) return;
+  if(g.dataset.rf2) return; g.dataset.rf2='1';
+  const inv=[...g.children].find(c=>/Invitations/i.test(c.innerText||'') && c.children.length<=3);
+  const mk=(txt,body)=>{ const b=document.createElement('button'); b.type='button'; b.className='rf2-fold'; b.setAttribute('aria-expanded','false'); b.innerHTML='<span>'+txt+'</span><i aria-hidden="true">›</i>';
+    b.onclick=()=>{ const o=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(!o)); body.style.display=o?'none':''; }; body.style.display='none'; return b; };
+  const b1=mk(FT('Par référent','By coach'),zone), b2=mk(FT('Détail des moyennes','Averages in detail'),kpi);
+  const after=inv||[...g.children].find(c=>/MEMBRES|Membres/.test(c.className.includes('kine-stats')?'':c.innerText||''))||g.children[3];
+  after.insertAdjacentElement('afterend',b1); b1.insertAdjacentElement('afterend',zone); g.appendChild(b2); g.appendChild(kpi);
+}
 
 /* Admin : le MRR en euros, les familles d'exercices à jour (cinq), plus de « maintien » */
 try{ Object.defineProperty(ADMIN_METRICS,'mrr',{get(){ return FT('4 200 €','€4,200'); },configurable:true}); }catch(e){}
@@ -33315,6 +33388,9 @@ feedRestDone=function(){
   try{ const pl=feedPlaylist; if(pl && pl.refId && pl.ids.every((i,k)=>feedSetsDone(i,k)>=feedNbSeries(feedExById(i),k))){ feedPrefs.refDone=feedPrefs.refDone||{}; feedPrefs.refDone[pl.refId]=true; feedSave(); } }catch(e){}
   return rfsRestBase.apply(this,arguments);
 };
+/* Référent : l'onglet « Exercices » garde la barre du bas de l'espace référent (20 déc. 2026) */
+const rf2GoBase=go;
+go=function(id){ const r=rf2GoBase.apply(this,arguments); if(id==='bibliotheque' && currentRole==='referent') setTimeout(()=>{ try{ const o=document.querySelector('#feedLib #libBnav'); if(o) o.id='libBnavFeed'; renderLibBnav(); if(o) o.id='libBnav'; }catch(e){} },30); return r; };   // deux écrans portent l'id libBnav : on met le premier de côté le temps de remplir celui de la bibliothèque
 </script>
 <style id="onb3Css">
 /* Inscription, troisième version (15 déc. 2026) : six questions, le temps expliqué, l'équilibre à tirer sur un pentagone. */
@@ -33676,7 +33752,7 @@ function feedProfilV2(){
     const ar=sc.querySelector('.accent-row'), lg=sc.querySelector('.lang-row-label');
     const vsw='<div class="km-switch pq-vsw'+(feedPrefs.voiceOff?'':' on')+'" onclick="feedToggleVoice()"><div class="km-knob"></div></div>';
     n.innerHTML=pvSec(FT('Mon entraînement','My training'))+'<div class="pq-card">'
-        +pvNav('prio',FT('Priorités','Priorities'),'famPrioOuvre()')+pvNav('temps',FT('Temps tous les 2 jours','Time every 2 days'),'feedProfilMinutes()')
+        +pvNav('prio',FT('Mon équilibre','My balance'),'famPrioOuvre()')+pvNav('temps',FT('Temps tous les 2 jours','Time every 2 days'),'feedProfilMinutes()')
         +pvNav('pos',FT('Positions','Positions'),"editTrainingField('pos')")+pvNav('hab',FT('Habitude','Habit'),'feedProfilHabitude()')+pvNav('barre',FT('Ma barre','My bar'),"go('mon_equipement')")+'</div>'
       +pvSec(FT('Mesures','Measures'))+'<div class="pq-card">'+pvNav('mes',FT('Pour mesurer juste','To measure accurately'),'feedMesureOpen()')+pvNav('sante',FT('Connexions santé','Health connections'),"go('sante')")+'</div>'
       +pvSec(FT('Séance','Session'))+'<div class="pq-card">'+pvSw(FT('Voix du coach','Coach voice'),vsw)+pvNav('voix',FT('Voix','Voice'),'showVoicePicker()')
