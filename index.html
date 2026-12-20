@@ -33450,6 +33450,68 @@ feedRestDone=function(){
 /* Référent : l'onglet « Exercices » garde la barre du bas de l'espace référent (20 déc. 2026) */
 const rf2GoBase=go;
 go=function(id){ const r=rf2GoBase.apply(this,arguments); if(id==='bibliotheque' && currentRole==='referent') setTimeout(()=>{ try{ const o=document.querySelector('#feedLib #libBnav'); if(o) o.id='libBnavFeed'; renderLibBnav(); if(o) o.id='libBnav'; }catch(e){} },30); return r; };   // deux écrans portent l'id libBnav : on met le premier de côté le temps de remplir celui de la bibliothèque
+
+/* ---------- Espaces référent, direction, admin : échelle de texte, chiffres en français, courbes admin (20 déc. 2026) ----------
+   Le fond clair de ces espaces est voulu (registre des établissements, 16 sept.) : on n'y touche pas. */
+const FEED_PRO_ECRANS=['dashboard_referent','calendrier_referent','dashboard_directeur','dashboard_admin','profil_referent','profil_directeur','profil_admin','dir_alertes','dir_fiche_referent','fiche_referent_public','invite_referent','onboarding_directeur'];
+function feedProEchelle(){
+  const s=[...document.querySelectorAll('.screen.active')].find(x=>FEED_PRO_ECRANS.includes(x.id)); if(!s) return;
+  const pr=document.createElement('span'); pr.style.color='var(--gray)'; s.appendChild(pr); const grisRGB=getComputedStyle(pr).color; pr.remove();
+  s.querySelectorAll('*').forEach(e=>{
+    if(e.dataset.pf || e.closest('svg') || e.tagName==='SCRIPT' || e.tagName==='STYLE') return;
+    if(![...e.childNodes].some(n=>n.nodeType===3 && n.textContent.trim())) return;
+    const c=getComputedStyle(e), fs=parseFloat(c.fontSize), P=(k,v)=>e.style.setProperty(k,v,'important');
+    e.dataset.pf='1';
+    const parentTitre=e.parentElement && e.parentElement.dataset.pf==='t';
+    if(parentTitre){ P('font-size','inherit'); P('font-weight','inherit'); P('text-transform','none'); P('letter-spacing','normal'); return; }
+    if(c.textTransform==='uppercase' && c.letterSpacing!=='normal' && (c.display==='block'||c.display==='flex'||c.display==='inline-flex') && fs>=11){   // titre de groupe : plus de capitales espacées
+      e.dataset.pf='t'; P('text-transform','none'); P('letter-spacing','normal'); P('font-size','17px'); P('font-weight','700'); { const m=c.color.match(/\d+/g).map(Number); if(Math.max(m[0],m[1],m[2])-Math.min(m[0],m[1],m[2])<30) P('color','var(--white)'); } return;
+    }
+    if(fs<13) P('font-size','13px');
+    if(parseInt(c.fontWeight,10)>=800) P('font-weight','700');
+  });
+}
+function feedProTextes(){
+  const s=[...document.querySelectorAll('.screen.active')].find(x=>FEED_PRO_ECRANS.includes(x.id)); if(!s) return;
+  const tw=document.createTreeWalker(s,NodeFilter.SHOW_TEXT); let n;
+  while((n=tw.nextNode())){
+    let t=n.textContent; if(!t.trim() || (n.parentElement && n.parentElement.closest('script,style'))) continue;
+    const o=t;
+    t=t.replace(/(\d)\.(\d)/g,'$1,$2').replace(/(\d)\s?%/g,'$1 %').replace(/(\d)\s?pts\b/g,'$1 pts')
+       .replace('Régularité moy.','Régularité moyenne').replace(/ moy\. \/ membre \/ semaine/,' par membre et par semaine')
+       .replace('min / membre / semaine','min par membre et par semaine').replace('min / membre','min par membre')
+       .replace('Membres moy. / référent','Membres par référent');
+    if(t!==o) n.textContent=t;
+  }
+}
+(function(){
+  let tm=null; const run=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ feedProEchelle(); feedProTextes(); }catch(e){} },120); };
+  window.addEventListener('load',run);
+  new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+  const g=go; go=function(){ const r=g.apply(this,arguments); run(); setTimeout(run,500); return r; };
+})();
+/* Courbes admin : mois jusqu'à aujourd'hui, valeur au départ et à l'arrivée, chiffres lisibles */
+adminGrowthMonths=function(){ const n=new Date(); return [5,4,3,2,1,0].map(k=>new Date(n.getFullYear(),n.getMonth()-k,1).toLocaleDateString(currentLang==='fr'?'fr-FR':'en-US',{month:'short'})); };
+renderAdminGrowthCurve=function(svgId,values,labels,color,step){
+  const svg=document.getElementById(svgId); if(!svg) return;
+  const w=300,h=104,pad=14,top=26,bas=h-28,max=Math.max.apply(null,values);
+  svg.setAttribute('viewBox','0 0 '+w+' '+h); svg.style.height=h+'px';
+  const x=i=>pad+i*(w-2*pad)/(values.length-1), y=v=>bas-(v/max)*(bas-top), f=v=>Number(v).toLocaleString(currentLang==='fr'?'fr-FR':'en-US');
+  let shape;
+  if(step){ let d='M'+x(0).toFixed(1)+','+y(values[0]).toFixed(1); for(let i=1;i<values.length;i++){ d+=' L'+x(i).toFixed(1)+','+y(values[i-1]).toFixed(1)+' L'+x(i).toFixed(1)+','+y(values[i]).toFixed(1); } shape='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round"/>'; }
+  else shape='<polyline points="'+values.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round"/>';
+  const mois=values.map((v,i)=>'<text x="'+x(i).toFixed(1)+'" y="'+(h-6)+'" font-size="13" fill="var(--gray)" text-anchor="'+(i===0?'start':i===values.length-1?'end':'middle')+'">'+labels[i]+'</text>').join('');
+  const L=values.length-1;
+  const val='<text x="'+x(0).toFixed(1)+'" y="'+(y(values[0])-8).toFixed(1)+'" font-size="13" font-weight="700" fill="var(--white)" text-anchor="start">'+f(values[0])+'</text>'
+          +'<text x="'+x(L).toFixed(1)+'" y="'+(y(values[L])-8).toFixed(1)+'" font-size="13" font-weight="700" fill="var(--white)" text-anchor="end">'+f(values[L])+'</text>';
+  svg.innerHTML=shape+val+mois;
+};
+renderAdminGrowth=function(){
+  const M=adminGrowthMonths();
+  renderAdminGrowthCurve('admGrowthUsers',[180,210,240,265,290,312],M,'var(--orange)',false);
+  renderAdminGrowthCurve('admGrowthCentres',[1,2,2,3,3,3],M,'var(--orange)',true);   // finit sur les 3 centres actifs de la carte du haut
+  renderAdminGrowthCurve('admGrowthSessions',[320,410,520,610,720,847],M,'var(--orange)',false);
+};
 </script>
 <style id="onb3Css">
 /* Inscription, troisième version (15 déc. 2026) : six questions, le temps expliqué, l'équilibre à tirer sur un pentagone. */
