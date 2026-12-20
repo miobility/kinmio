@@ -31123,6 +31123,10 @@ function feedRappelPose(){
   if(j) Object.assign(j,{
     bFr:'La jauge est l’échelle d’intensité de chaque exercice, de 1 à 5. Elle ne mesure pas ta performance : elle règle ce que l’exercice te demande.\n\nTu la changes avant de commencer ou pendant la pause. Au début, elle se règle sur toi pendant deux séries. Ensuite, c’est à la fin d’une séance qu’on te propose de monter ou de descendre d’un cran.',
     bEn:'The gauge is the intensity scale of each exercise, from 1 to 5. It does not measure your performance: it sets what the exercise asks of you.\n\nYou change it before you start or during a pause. At first it tunes itself to you over two sets. After that, we suggest moving up or down a notch at the end of a session.'});
+  const sea=art('Comment se déroule une séance');
+  if(sea) Object.assign(sea,{
+    bFr:'Une séance kinmio se déroule en trois temps.\n\nLe décompte te laisse le temps de t’installer. Chaque série se fait à ton rythme, la jauge sous les yeux, et s’arrête quand tu atteins la cible ou quand tu choisis d’arrêter.\n\nLe repos suit : sa durée est écrite sur chaque ligne de la fiche, et il compte autant que l’effort. À la fin, tu notes comment c’était, et le bilan te montre le temps passé dans la zone.\n\nLa durée annoncée sur la fiche comprend les séries et les repos.',
+    bEn:'A kinmio session runs in three phases.\n\nThe countdown gives you time to get set. Each set goes at your own pace, with the gauge in view, and ends when you reach the target or when you choose to stop.\n\nRest follows: its length is written on each line of the sheet, and it counts as much as the effort. At the end you rate how it felt, and the summary shows your time in the zone.\n\nThe duration on the sheet covers the sets and the rests.' });
   if(z) Object.assign(z,{ sFr:'Le temps passé dans la zone', sEn:'The time spent in the zone',
     bFr:'Sur la jauge, un trait marque ton seuil : au-dessus, tu es dans la zone. Pendant la série, on compte le temps passé dans la zone, ou les répétitions qui l’atteignent. C’est ton score : 45 secondes tenues en 50 secondes, c’est 90 %. Sans barre, il n’y a pas de score : tout le temps compte, sauf en shadow boxing, que le téléphone mesure.\n\nÀ 90 % et plus, avec un effort modéré ou moins, on te propose le cran au-dessus. Sous 60 %, le cran en dessous. Entre les deux, rien à changer. C’est toi qui décides.',
     bEn:'A line on the gauge marks your threshold: above it, you are in the zone. During a set we count the time spent in the zone, or the reps that reach it. That is your score: 45 seconds held in 50 seconds is 90%. Without the bar there is no score: all your time counts, except for shadow boxing, which the phone measures.\n\nAt 90% or more, with moderate effort or less, we suggest the notch above. Under 60%, the notch below. In between, nothing to change. You decide.'});
@@ -32810,7 +32814,7 @@ const ONB_SVG_CLOCHE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const ONB_SVG_CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 enableObSummaryNotifs=function(){
   const b=document.getElementById('obSummaryNotifBanner'); if(!b) return;
-  b.classList.add('on'); const bt=b.querySelector('button'); if(bt) bt.outerHTML='<span class="oui">'+ONB_SVG_CHECK+FT('Activés','On')+'</span>';
+  b.classList.add('on'); feedPrefs.rappels=true; try{ feedSave(); }catch(e){} const bt=b.querySelector('button'); if(bt) bt.outerHTML='<span class="oui">'+ONB_SVG_CHECK+FT('Activés','On')+'</span>';
 };
 const onb2ConsentBase=onbConsentDecor;
 onbConsentDecor=function(scr){
@@ -32837,7 +32841,7 @@ onbConsentDecor=function(scr){
   if(!ban.classList.contains('on')) ban.innerHTML=ONB_SVG_CLOCHE+'<div>'+FT('On te fait signe après 2 jours sans séance','We nudge you after 2 days without a session')+'</div><button onclick="enableObSummaryNotifs()">'+FT('Activer','Turn on')+'</button>';
   else { const o=ban.querySelector('.oui'); if(o) o.lastChild.textContent=FT('Activés','On'); const d=ban.querySelector('div'); if(d) d.textContent=FT('On te fait signe après 2 jours sans séance','We nudge you after 2 days without a session'); }
   if(keep){ const lab=keep.querySelector('.ob-label'); if(lab){ lab.setAttribute('data-notranslate',''); lab.textContent=android?'Health Connect':'Apple Health'; const d=lab.nextElementSibling; if(d){ d.setAttribute('data-notranslate',''); d.textContent=FT('Fréquence cardiaque et séances','Heart rate and sessions'); } } }
-  const note=document.getElementById('ob2note'); if(note) note.innerHTML='<svg class="ki" style="display:inline-block;width:12px;height:12px;vertical-align:-1px"><use href="#ki-ob-lock"/></svg> '+FT('Données chiffrées, traitées dans le respect du RGPD. Révocables à tout moment dans Profil › Santé.','Encrypted data, handled in line with GDPR. Revocable any time in Profile › Health.');
+  const note=document.getElementById('ob2note'); if(note) note.innerHTML='<svg class="ki" style="display:inline-block;width:12px;height:12px;vertical-align:-1px"><use href="#ki-ob-lock"/></svg> '+FT('Données chiffrées, traitées dans le respect du RGPD. Tu peux tout changer dans ton Profil.','Encrypted data, handled in line with GDPR. You can change everything in your Profile.');
   const cta=document.getElementById('obConsentCta'); if(cta){ cta.dataset.base=cta.dataset.base||cta.textContent; cta.textContent=FT('Continuer →','Continue →'); }
 };
 const onb2CompteBase=onbCompteDecor;
@@ -33753,19 +33757,22 @@ function feedProfilV2(){
     const vsw='<div class="km-switch pq-vsw'+(feedPrefs.voiceOff?'':' on')+'" onclick="feedToggleVoice()"><div class="km-knob"></div></div>';
     n.innerHTML=pvSec(FT('Mon entraînement','My training'))+'<div class="pq-card">'
         +pvNav('prio',FT('Mon équilibre','My balance'),'famPrioOuvre()')+pvNav('temps',FT('Temps tous les 2 jours','Time every 2 days'),'feedProfilMinutes()')
-        +pvNav('pos',FT('Positions','Positions'),"editTrainingField('pos')")+pvNav('hab',FT('Habitude','Habit'),'feedProfilHabitude()')+pvNav('barre',FT('Ma barre','My bar'),"go('mon_equipement')")+'</div>'
-      +pvSec(FT('Mesures','Measures'))+'<div class="pq-card">'+pvNav('mes',FT('Pour mesurer juste','To measure accurately'),'feedMesureOpen()')+pvNav('sante',FT('Connexions santé','Health connections'),"go('sante')")+'</div>'
+        +pvNav('pos',FT('Positions','Positions'),"editTrainingField('pos')")+pvNav('hab',FT('Habitude','Habit'),'feedProfilHabitude()')+pvNav('barre',FT('Ma barre','My bar'),"go('mon_equipement')")
+        +pvSw(FT('Rappel après 2 jours sans séance','Reminder after 2 days without a session'),'<div class="km-switch'+(feedPrefs.rappels?' on':'')+'" id="pvRappelsSw" role="switch" aria-checked="'+!!feedPrefs.rappels+'" onclick="feedToggleRappels(this)"><div class="km-knob"></div></div>')+'</div>'
+      +pvSec(FT('Mesures','Measures'))+'<div class="pq-card">'+pvNav('mes',FT('Pour mesurer juste','To measure accurately'),'feedMesureOpen()')+pvNav('sante',(/Android/i.test(navigator.userAgent)?'Health Connect':'Apple Health'),"go('sante')")+'</div>'
       +pvSec(FT('Séance','Session'))+'<div class="pq-card">'+pvSw(FT('Voix du coach','Coach voice'),vsw)+pvNav('voix',FT('Voix','Voice'),'showVoicePicker()')
         +pvSw(FT('Rappels de séance','Session reminders'),'<div class="km-switch on" onclick="this.classList.toggle(\'on\')"><div class="km-knob"></div></div>')+'</div>'
       +pvSec(FT('Apparence','Appearance'))+'<div class="pq-card">'+pvSw(FT('Mode sombre','Dark mode'),'<div class="km-switch theme-switch'+(getTheme()==='dark'?' on':'')+'" onclick="toggleTheme()"><div class="km-knob"></div></div>')
         +'<div class="pqr acc"><span class="l">'+FT('Couleur d’accent','Accent colour')+'</span></div>'+(ar?ar.outerHTML:'')
         +pvNav('',FT('Langue','Language'),'showLang()','lang-row-label')+'</div>'
-      +pvSec(FT('Plus','More'))+'<div class="pq-card">'+pvNav('',FT('Mes amis','My friends'),"go('mes_amis')")+pvNav('',FT('Guide','Guide'),"go('guide');setTimeout(renderLibGuide,20)")+'</div>';
+      +pvSec(FT('Plus','More'))+'<div class="pq-card">'+pvNav('',FT('Mes amis','My friends'),"go('mes_amis')")+pvNav('',FT('Guide','Guide'),"go('guide');setTimeout(renderLibGuide,20)")
+        +pvNav('',FT('Aide et contact','Help and contact'),'feedAide()')+pvNav('',FT('Confidentialité et données','Privacy and data'),'feedConfid()')+'</div>';
     const ref=document.getElementById('profCard')||h; ref.after(n);
     const l=n.querySelector('.lang-row-label'); if(l) l.textContent=lg?lg.textContent:FT('Français','French');
     try{ setAccent(localStorage.getItem('kinmio-accent')||'emeraude'); }catch(e){}
   }
   feedProfilV2Vals();
+  const rs=document.getElementById('pvRappelsSw'); if(rs){ rs.classList.toggle('on',!!feedPrefs.rappels); rs.setAttribute('aria-checked',String(!!feedPrefs.rappels)); }
 }
 (function(){
   const nav=feedProfilNav; feedProfilNav=function(){ const r=nav.apply(this,arguments); feedProfilV2(); return r; };
@@ -33774,6 +33781,45 @@ function feedProfilV2(){
   const mr=feedMesureRender; feedMesureRender=function(){ const r=mr.apply(this,arguments); feedProfilV2Vals(); return r; };
   const vl=updateVoiceRowLabel; updateVoiceRowLabel=function(){ const r=vl.apply(this,arguments); feedProfilV2Vals(); return r; };
   window.addEventListener('load',()=>setTimeout(()=>{ try{ feedProfilV2(); }catch(e){} },1000));
+})();
+/* ---------- Profil : rappels, aide, confidentialité (20 déc. 2026) ---------- */
+function feedToggleRappels(el){
+  feedPrefs.rappels=!feedPrefs.rappels; feedSave();
+  el.classList.toggle('on',feedPrefs.rappels); el.setAttribute('aria-checked',String(feedPrefs.rappels));
+  toast(feedPrefs.rappels ? FT('Rappel activé : on te fait signe après 2 jours sans séance.','Reminder on: we nudge you after 2 days without a session.') : FT('Rappel coupé.','Reminder off.'));
+}
+function feedAide(){
+  feedChoix(FT('Aide et contact','Help and contact'),[
+    {t:FT('Écrire à l’équipe','Write to the team'), s:'contact@kinmio.com', fn:"location.href='mailto:contact@kinmio.com'"},
+    {t:FT('Ouvrir le Guide','Open the Guide'), s:FT('Comprendre ta séance','Understanding your session'), fn:"closeModal();go('guide');setTimeout(renderLibGuide,20)"}]);
+}
+function feedConfid(){
+  feedChoix(FT('Confidentialité et données','Privacy and data'),[
+    {t:FT('Exporter mes données','Export my data'), s:FT('Tu reçois un fichier par e-mail','You get a file by e-mail'), fn:"closeModal();toast(FT('Un fichier avec tes données t’est envoyé par e-mail.','A file with your data is on its way by e-mail.'))"},
+    {t:FT('Supprimer mon compte','Delete my account'), s:FT('Définitif : ton compte et tes données','Permanent: your account and your data'), fn:'feedSupprimeAsk()'}]);
+}
+function feedSupprimeAsk(){
+  showModal('<div data-notranslate><div style="font-size:17px;font-weight:700;color:var(--white);margin-bottom:8px">'+FT('Supprimer ton compte ?','Delete your account?')+'</div>'
+    +'<p style="font-size:15px;line-height:1.45;color:var(--gray2);margin:0 0 16px">'+FT('Ton compte et toutes tes données sont effacés. Tu ne pourras pas les récupérer.','Your account and all your data are erased. You can’t get them back.')+'</p>'
+    +'<button class="btn" style="width:100%;margin-bottom:8px;background:#E5484D;color:#fff" onclick="feedSupprime()">'+FT('Supprimer mon compte','Delete my account')+'</button>'
+    +'<button class="btn-ghost" style="width:100%;color:var(--gray2)" onclick="closeModal()">'+FT('Je garde mon compte','Keep my account')+'</button></div>');
+}
+function feedSupprime(){
+  closeModal(); toast(FT('Compte supprimé.','Account deleted.'));
+  setTimeout(()=>{ try{ localStorage.clear(); sessionStorage.clear(); }catch(e){} location.reload(); },900);
+}
+/* Connexions santé : seule la plateforme du téléphone est proposée, comme à l'inscription */
+(function(){
+  const android=/Android/i.test(navigator.userAgent);
+  const adapte=()=>{
+    const s=document.getElementById('sante'); if(!s) return;
+    const sub=document.getElementById('santePlatform'); if(sub){ sub.setAttribute('data-notranslate',''); sub.textContent=FT('Connecte les données de ta montre pour compléter ton bilan de séance.','Connect your watch data to complete your session summary.'); }
+    const cartes=[...s.querySelectorAll('.health-card')], nom=c=>(c.innerText||'');
+    cartes.forEach(c=>{ const t=nom(c); const apple=/Apple/.test(t), hc=/Health Connect/.test(t); c.style.display=(android ? apple : hc) ? 'none' : ''; });
+    const t=s.querySelector('.topnav-title'); if(t){ t.setAttribute('data-notranslate',''); t.textContent=android?'Health Connect':'Apple Health'; }
+    s.querySelectorAll('.card-sm div').forEach(d=>{ if(/Disponible avec|Available with/.test(d.textContent) && d.children.length===0){ d.setAttribute('data-notranslate',''); d.textContent=android?'Disponible avec Health Connect (Android)':'Disponible avec Apple Santé (iOS)'; } });
+  };
+  const g=go; go=function(id){ const r=g.apply(this,arguments); if(id==='sante'){ setTimeout(adapte,30); setTimeout(adapte,300); } return r; };
 })();
 </script>
 
