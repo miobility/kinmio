@@ -2641,6 +2641,10 @@ button.pv-hsem{cursor:pointer}
 .rf2-fold[aria-expanded="true"] i{transform:rotate(90deg)}
 /* Pas de thème social pour l'instant (20 déc. 2026) : les entrées d'écrans sociaux restées dans la base ne s'affichent plus */
 [onclick*="mes_amis"],[onclick="openDefiAmi()"]{display:none!important}
+/* Question « barre » : les trois bandes tiennent sans défiler (20 déc. 2026) */
+#obBarreBody .ob2-sec ~ div .ob-opt{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}
+#obBarreBody .ob2-sec ~ div{gap:8px!important;margin-bottom:10px!important}
+#obBarreBody .ob2-sec ~ div .ob-icon{width:36px!important;height:36px!important}
 </style>
 
 </head>
@@ -30499,13 +30503,13 @@ function onbSessionPlan(s){
   const series=s.series ? Object.assign({},s.series) : null;
   (s.exercices||[]).forEach(id=>{
     const e=feedExById(id); if(!e) return;
-    const hit=onbZoneHit(e);
-    if(!hit.length){ ids.push(id); return; }
+    const hit=onbZoneHit(e), horsMat=!feedMatOk(e,feedMat());   // un exercice que le matériel du compte ne permet pas (barre seule, sans barre) se remplace comme une zone à ménager
+    if(!hit.length && !horsMat){ ids.push(id); return; }
     const best=ok.filter(x=>!used.has(x.id)).map(x=>({x, s:(x.type===e.type?4:0)+((x.positions||[]).some(p=>(e.positions||[]).includes(p))?3:0)
       +((x.zones||[]).some(z=>(e.zones||[]).includes(z))?6:0)+(x.equipement===e.equipement?1:0)+((x.accroche||'')===(e.accroche||'')?1:0)}))
       .sort((a,b)=>b.s-a.s || a.x.id.localeCompare(b.x.id))[0];
     if(best){ used.add(best.x.id); ids.push(best.x.id); if(series && series[id]!=null) series[best.x.id]=series[id]; }
-    swaps.push({from:id, to:best?best.x.id:null, hit, loin:!best || !(best.x.zones||[]).some(z=>(e.zones||[]).includes(z))});
+    swaps.push({from:id, to:best?best.x.id:null, hit, mat:horsMat && !hit.length, loin:!best || !(best.x.zones||[]).some(z=>(e.zones||[]).includes(z))});
   });
   return {ids, series:s.mine ? series : onbPlafond(ids,series), swaps};
 }
@@ -30522,11 +30526,17 @@ function onbPlafond(ids,series){
 }
 function onbSwapNote(plan){
   if(!plan.swaps.length) return '';
-  const hits=plan.swaps.flatMap(w=>w.hit), r=plan.swaps.filter(w=>w.to).length, o=plan.swaps.length-r, t=[];
-  if(r) t.push(r+FT(r>1?' exercices remplacés':' exercice remplacé', r>1?' exercises swapped':' exercise swapped'));
-  if(o) t.push(o+FT(o>1?' exercices retirés':' exercice retiré', o>1?' exercises removed':' exercise removed'));
+  const mk=(sw,pour)=>{
+    const r=sw.filter(w=>w.to).length, o=sw.length-r, t=[];
+    if(r) t.push(r+FT(r>1?' exercices remplacés':' exercice remplacé', r>1?' exercises swapped':' exercise swapped'));
+    if(o) t.push(o+FT(o>1?' exercices retirés':' exercice retiré', o>1?' exercises removed':' exercise removed'));
+    return onbList(t)+FT(' pour ',' for ')+pour+'.';
+  };
+  const zs=plan.swaps.filter(w=>!w.mat), ms=plan.swaps.filter(w=>w.mat);
+  let h=''; if(zs.length) h+=mk(zs,onbZonePour(zs.flatMap(w=>w.hit)));
+  if(ms.length) h+=(h?'<br>':'')+mk(ms,FT('ton matériel','your equipment'));   // sans barre, les exercices qui en demandent une sont remplacés
   const loin=plan.swaps.filter(w=>w.loin).length>plan.ids.length/2;
-  return '<div class="onb-note">'+onbList(t)+FT(' pour ',' for ')+onbZonePour(hits)+'.'
+  return '<div class="onb-note">'+h
     +(loin?'<br>'+FT('Peu d’équivalents pour les mêmes muscles : la séance change beaucoup.','Few equivalents for the same muscles: the session changes a lot.'):'')+'</div>';
 }
 function onbConfirmEx(id){
@@ -31235,6 +31245,25 @@ function feedNommerBoutons(){
   let tm=null; const run=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ feedNommerBoutons(); }catch(e){} },120); };
   window.addEventListener('load',run);
   new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+})();
+/* ---------- Accueil de l'app : la porte d'une nouvelle personne est le bouton principal (20 déc. 2026) ---------- */
+function feedAccueilAgencer(){
+  const login=document.getElementById('t_login'); if(!login || login.dataset.agence) return;
+  const box=login.parentElement, q=[...box.querySelectorAll('button')];
+  const dec=q.find(b=>/ob_intro/.test(b.getAttribute('onclick')||'')), code=q.find(b=>/centre_entry/.test(b.getAttribute('onclick')||''));
+  if(!dec||!code) return;
+  login.dataset.agence='1';
+  const cap=[...box.children].find(e=>/Réservé aux membres|Reserved for members/i.test(e.textContent||'') && !e.querySelector('button'));
+  if(cap) cap.style.display='none';
+  const wrap=dec.parentElement; if(wrap!==box) wrap.style.display='contents';
+  dec.className='btn btn-brand-fixed'; dec.style.cssText='margin-bottom:10px;font-size:15px;width:100%;text-decoration:none;color:';
+  login.className='btn btn-outline'; login.style.cssText='margin-bottom:6px;font-size:15px;border-color:rgba(255,255,255,.3);color:var(--white)';
+  code.className='btn-ghost'; code.style.cssText='display:block;width:100%;min-height:44px;margin:0 0 10px;font-size:15px;font-weight:500;color:var(--gray2);text-decoration:underline;white-space:normal';
+  box.insertBefore(dec,box.firstChild); dec.after(login); login.after(code);
+}
+(function(){
+  window.addEventListener('load',()=>setTimeout(()=>{ try{ feedAccueilAgencer(); }catch(e){} },300));
+  const g=go; go=function(id){ const r=g.apply(this,arguments); if(id==='screen2') setTimeout(()=>{ try{ feedAccueilAgencer(); }catch(e){} },30); return r; };
 })();
 </script>
 <script id="feedProgres">
@@ -33609,12 +33638,12 @@ onbTempsRender=function(){
   const cur=onbSem(), def=onbSemDefaut(), check='<svg class="ki" style="width:13px;height:13px;"><use href="#ki-check"/></svg>';
   const eclair='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>';
   el.innerHTML='<h2 class="gap8">'+FT('Combien de temps souhaites-tu t’entraîner ?','How long do you want to train?')+'</h2>'
-    +'<p class="sub gap20">'+FT('Un peu, régulièrement, suffit pour installer l’habitude.','A little, regularly, is enough to build the habit.')+'</p>'
+    +'<p class="sub gap20">'+FT('Une séance tous les 2 jours. Un peu, régulièrement, suffit pour installer l’habitude. Pré-choisi d’après ton habitude.','One session every 2 days. A little, regularly, is enough to build the habit. Pre-picked from your habit.')+'</p>'
     +'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">'
     +FEED_PAR_SEM.map((w,i)=>{
-      const tags=(i===0?'<span>'+FT('Le minimum','The minimum')+'</span>':'')+(w===def?'<span>'+FT('Choisi pour toi','Picked for you')+'</span>':'');
+      const tags=(i===0?'<span>'+FT('Le minimum','The minimum')+'</span>':'')+'';
       return '<div class="ob-opt'+(w===cur?' sel':'')+'" onclick="onbPickSem('+w+')" data-val="'+w+'"><div class="ob-icon">'+onbRing((i+1)/FEED_PAR_SEM.length)+'</div>'
-      +'<div style="flex:1"><div class="ob-label ob2-tags"><b style="font-weight:600">'+feedPart(w)+' min</b>'+tags+'</div><div class="ob-desc">'+FT('tous les 2 jours · environ '+feedSemTxt(w)+' par semaine','every 2 days · about '+feedSemTxt(w)+' a week')+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>';
+      +'<div style="flex:1"><div class="ob-label ob2-tags"><b style="font-weight:600">'+feedPart(w)+' min</b>'+tags+'</div><div class="ob-desc">'+FT('environ '+feedSemTxt(w)+' par semaine','about '+feedSemTxt(w)+' a week')+'</div></div><div class="ob-check">'+(w===cur?check:'')+'</div></div>';
     }).join('')
     +'</div>'
     +'<div class="ob3-nt">'+eclair+'<span>'+FT('En une fois ou par petites prises dans la journée : tout compte.','All at once or in small bites through the day: it all counts.')+'</span></div>';
@@ -33656,6 +33685,8 @@ onbBarreRender=function(){
     d.innerHTML=onbBarIc(false).replace('class="ki ob2-ic"','class="ki" style="width:20px;height:20px;margin-top:1px"')+'<span>'+FT('Une barre avec des bandes élastiques, qui mesure ton effort en direct. Elle ouvre la plupart des exercices.','A bar with elastic bands that measures your effort live. It opens most of the exercises.')+'</span>';
     sub.replaceWith(d);
   }
+  const nx=document.getElementById('obBarreNext');   // le bouton éteint dit pourquoi (20 déc. 2026)
+  if(nx && nx.disabled && profile.barre===true && !(profile.bandes||[]).length) nx.textContent=FT('Choisis au moins une bande','Pick at least one band');
   if(profile.barre===false){
     el.insertAdjacentHTML('beforeend','<button class="fam-lnk" data-notranslate style="color:var(--white);font-weight:700" onclick="onbCommander()">'+FT('Commander ma barre →','Order my bar →')+'</button><p class="ob2-cap" data-notranslate style="text-align:center;margin-top:2px">'+FT('S’ouvre sur kinmio.com · ton questionnaire reste ici.','Opens kinmio.com · your questions stay here.')+'</p>');
   }
