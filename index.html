@@ -2645,6 +2645,16 @@ button.pv-hsem{cursor:pointer}
 #obBarreBody .ob2-sec ~ div .ob-opt{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}
 #obBarreBody .ob2-sec ~ div{gap:8px!important;margin-bottom:10px!important}
 #obBarreBody .ob2-sec ~ div .ob-icon{width:36px!important;height:36px!important}
+/* « Rappels et santé » en paysage : l'en-tête ne mange plus la zone visible (20 déc. 2026) */
+@media (max-height:500px){
+#ob_consent .scroll{padding-top:4px!important;padding-bottom:12px!important}
+#ob_consent h2{font-size:20px!important;margin-bottom:4px!important}
+#ob_consent .sub{margin-bottom:8px!important}
+#ob_consent .ob2-sech{margin-top:10px!important;margin-bottom:6px!important}
+#ob_consent #obConsentCta{min-height:44px!important;padding-top:10px!important;padding-bottom:10px!important}
+#ob_consent #obConsentCta{margin:0!important}
+#ob_consent .scroll ~ div,#ob_consent #obConsentCta{--cta-gap:0}
+}
 </style>
 
 </head>
@@ -33951,6 +33961,27 @@ function feedSupprime(){
   };
   const g=go; go=function(id){ const r=g.apply(this,arguments); if(id==='sante'){ setTimeout(adapte,30); setTimeout(adapte,300); } return r; };
 })();
+
+/* ---------- Un message ne cache jamais le bouton principal (20 déc. 2026) ----------
+   Si un grand bouton du bas de l'écran (Lancer la séance, Continuer…) se trouve sous le message, le message se pose juste au-dessus. */
+function feedToastAuDessus(){
+  const t=document.getElementById('kmToast'), app=document.getElementById('app'); if(!t||!app) return;
+  t.style.bottom='';
+  const a=app.getBoundingClientRect(), h=t.offsetHeight||42, w=t.offsetWidth||200, pe=t.style.pointerEvents;
+  let b=parseFloat(getComputedStyle(t).bottom)||96;
+  t.style.pointerEvents='none';
+  for(let n=0;n<2;n++){
+    const top=a.bottom-b-h, bot=a.bottom-b, x0=a.left+a.width/2-w/2; let min=1e9;
+    for(let x=x0+6;x<x0+w;x+=14) for(let y=top+4;y<bot;y+=10){
+      const el=document.elementFromPoint(x,y), bt=el&&el.closest&&el.closest('button');
+      if(bt && !t.contains(bt)){ const q=bt.getBoundingClientRect(); if(q.width>a.width*0.6 && q.top>a.bottom-220) min=Math.min(min,q.top); }
+    }
+    if(min===1e9) break;
+    b=a.bottom-min+12; t.style.bottom=b+'px';
+  }
+  t.style.pointerEvents=pe;
+}
+(function(){ const base=toast; toast=function(){ const r=base.apply(this,arguments); try{ feedToastAuDessus(); }catch(e){} return r; }; })();
 </script>
 
 <script id="feedDemoSeed">
