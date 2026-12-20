@@ -33589,12 +33589,12 @@ renderAdminGrowth=function(){
 .fpc .t b{flex:1;font-size:15px;font-weight:800;color:var(--white)}
 .fpc .t em{font-style:normal;font-size:13px;font-weight:800;color:var(--orange);white-space:nowrap}
 .fpc .fps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
-.fpc .fps button{min-height:44px;padding:4px 2px;border-radius:12px;border:1.5px solid var(--border);background:none;color:var(--gray);font:700 12px Inter,sans-serif;cursor:pointer}
+.fpc .fps button{min-height:44px;padding:4px 2px;border-radius:12px;border:1.5px solid var(--border);background:none;color:var(--gray);font:700 13px Inter,sans-serif;cursor:pointer}
 .fpc .fps button.on{background:var(--orange);border-color:var(--orange);color:var(--ink-on-accent,#0E1114)}
 .fpc .fps button:focus-visible{outline:2px solid var(--white);outline-offset:2px}
-.fpc .d{margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--white)}
-.fpc .x{margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--gray)}
-.fpc .nb{margin-top:7px;font-size:12.5px;font-weight:700;line-height:1.4;color:var(--orange)}
+.fpc .d{margin-top:8px;font-size:15px;line-height:1.45;color:var(--white)}
+.fpc .x{margin-top:5px;font-size:13px;line-height:1.4;color:var(--gray)}
+.fpc .nb{margin-top:7px;font-size:13px;font-weight:700;line-height:1.4;color:var(--orange)}
 #profPrio .pm{display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:6px}
 #profPrio .pm svg{flex:none}
 #profPrio .pm .rs{flex:1;min-width:0}
@@ -33618,16 +33618,16 @@ const FAM_MOT=[['Pas du tout','Not at all'],['Un peu','A little'],['Beaucoup','A
 const famIdx=n=>n<=1?0 : n===2?1 : n===3?2 : 3;
 const famMot=n=>{ const m=FAM_MOT[famIdx(n)]; return FT(m[0],m[1]); };
 const FAM_CARTE={
-  Renforcement:{nom:['Renforcement musculaire','Muscular strength'], d:['Des répétitions lentes et appuyées, comptées pour toi (15 à 20).','Slow, hard reps, counted for you (15 to 20).'], x:['Curl biceps','Press incliné','Tirage buste penché']},
-  Cardio:{nom:['Shadow Cardio','Shadow Cardio'], d:['Des gestes rapides, sans bande, qui font monter le rythme (1 min à 1 min 30).','Fast moves, no band, that get your heart rate up (1 to 1.5 min).'], x:['Shadow boxing','Scie alternée']},
-  Endurance:{nom:['Endurance musculaire','Muscular endurance'], d:['Les mêmes mouvements, en plus rapide et plus longtemps : 45 s à 1 min au-dessus du seuil.','The same moves, faster and for longer: 45 s to 1 min above the threshold.'], x:['Tirage horizontal','Développé militaire assis','Kayak simulé']},
-  Coordination:{nom:['Coordination','Coordination'], d:['Des jeux de réflexes, d’équilibre et de précision avec la barre.','Games of reflexes, balance and precision with the bar.'], x:['Flèche, fais le geste','Bille sur le plateau']},
-  Mobilité:{nom:['Mobilité active','Active mobility'], d:['Des mouvements lents, fluides et amples, à cadence régulière. On te les propose quand tu fatigues.','Slow, smooth, wide moves at a steady pace. We suggest them when you tire.'], x:['Cercles d’épaules','Balancements de jambe']}
+  Renforcement:{nom:['Renforcement musculaire','Muscular strength'], d:['Répétitions lentes, comptées pour toi.','Slow, hard reps, counted for you.'], x:['Curl biceps','Press incliné','Tirage buste penché']},
+  Cardio:{nom:['Shadow Cardio','Shadow Cardio'], d:['Gestes rapides pour monter le rythme.','Fast moves to raise your pace.'], x:['Shadow boxing','Scie alternée']},
+  Endurance:{nom:['Endurance musculaire','Muscular endurance'], d:['Mêmes gestes, plus rapides, plus longs.','Same moves, faster and for longer.'], x:['Tirage horizontal','Développé militaire assis','Kayak simulé']},
+  Coordination:{nom:['Coordination','Coordination'], d:['Réflexes, équilibre et précision.','Reflexes, balance and precision.'], x:['Flèche, fais le geste','Bille sur le plateau']},
+  Mobilité:{nom:['Mobilité active','Active mobility'], d:['Lents et amples, quand tu fatigues.','Slow and wide, for when you tire.'], x:['Cercles d’épaules','Balancements de jambe']}
 };
 let famSel='Renforcement', famDrag=null;
 
 /* ---------- Le pentagone ---------- */
-function famPentaGeo(){ const cx=180, cy=134, R=98; return {cx,cy,R, pt:(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }}; }
+function famPentaGeo(){ const cx=180, cy=140, R=106; return {cx,cy,R, pt:(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }}; }
 /* L'étiquette autour du pentagone porte le nom complet ; « Endurance musculaire » passe sur deux lignes (elle sortirait du dessin). */
 function famLab(k,x,y){
   const c=FAM_CARTE[k], n=FT(c.nom[0],c.nom[1]);
@@ -33636,7 +33636,7 @@ function famLab(k,x,y){
 }
 function famPentaHtml(ctx){
   const p=famPrio(), g=famPentaGeo(), ft=v=>v.map(n=>n.toFixed(1)).join(',');
-  let s='<svg class="fpg" viewBox="0 0 360 262" role="group" aria-label="'+FT('Équilibre entre les cinq familles','Balance across the five families')+'">';
+  let s='<svg class="fpg" viewBox="0 0 360 268" role="group" aria-label="'+FT('Équilibre entre les cinq familles','Balance across the five families')+'">';
   s+=[1,2,3].map(k=>'<polygon points="'+FAMS.map((_,i)=>ft(g.pt(i,g.R*FAM_RAD[k]))).join(' ')+'" fill="none" stroke="var(--border)" stroke-width="1"/>').join('');
   s+=FAMS.map((_,i)=>{ const q=g.pt(i,g.R); return '<line x1="'+g.cx+'" y1="'+g.cy+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'" stroke="var(--border)"/>'; }).join('');
   s+='<polygon points="'+FAMS.map((f,i)=>ft(g.pt(i,g.R*FAM_RAD[famIdx(p[f.k])]))).join(' ')+'" fill="rgba(var(--orange-rgb),.28)" stroke="var(--orange)" stroke-width="2.5" stroke-linejoin="round"/>';
@@ -33648,13 +33648,11 @@ function famPentaHtml(ctx){
       +'<text class="fpn" data-fn="'+f.k+'" data-ctx="'+ctx+'" x="'+l[0].toFixed(1)+'" y="'+(l[1]+4).toFixed(1)+'" text-anchor="'+anc+'" fill="'+(on?'var(--white)':'var(--gray)')+'">'+famLab(f.k,l[0].toFixed(1),(l[1]+4).toFixed(1))+'</text>';
   }).join('');
   s+='</svg>';
-  const k=famSel, c=FAM_CARTE[k], ex=c.x.map(x=>typeof feedNom==='function'?feedNom(x):x).join(', ');
+  const k=famSel, c=FAM_CARTE[k], ex=c.x.map(x=>typeof feedNom==='function'?feedNom(x):x).map((n,i)=>[n,i]).sort((a,b)=>a[0].length-b[0].length).slice(0,2).sort((a,b)=>a[1]-b[1]).map(a=>a[0]).join(' · '); 
   const pc=famParts(p)[FAMS.findIndex(f=>f.k===k)], sem=typeof feedSemCible==='function'?Math.round(feedSemCible()):0, mn=Math.round(sem*pc/100), lv=famIdx(p[k]);
   s+='<div class="fpc" aria-live="polite"><div class="t"><div class="ic">'+famIc(k,17)+'</div><b>'+FT(c.nom[0],c.nom[1])+'</b><em>'+pc+' %'+(sem&&pc?' · ≈ '+mn+' min':'')+'</em></div>'
     +'<div class="fps" role="group" aria-label="'+FT('Niveau','Level')+'">'+FAM_MOT.map((m,i)=>'<button type="button" data-lv="'+i+'" aria-pressed="'+(i===lv)+'" class="'+(i===lv?'on':'')+'" onclick="famPentaChoix(\''+k+'\','+i+',\''+ctx+'\')">'+FT(m[0],m[1])+'</button>').join('')+'</div>'
-    +(sem?'<div class="x">'+FT('Sur tes '+sem+' min par semaine.','Out of your '+sem+' min a week.')+'</div>':'')
-    +'<div class="d">'+FT(c.d[0],c.d[1])+'</div><div class="x">'+FT('Par exemple : ','For example: ')+ex+'</div>'
-    +(famIdx(p[k])===0 ? '<div class="x">'+FT('On ne te la proposera pas dans tes séances du jour.','We won’t suggest it in your daily sessions.')+'</div>' : '')
+    +'<div class="d">'+FT(c.d[0],c.d[1])+'</div><div class="x">'+(famIdx(p[k])===0 ? FT('Jamais dans tes séances du jour.','Never in your daily sessions.') : ex)+'</div>'
     +(ctx==='ob' && famIdx(p[k])>0 && userParcours==='B' && profile.barre===false && /^(Renforcement|Endurance|Coordination)$/.test(k) ? '<div class="nb">'+FT('Disponible dès que tu as la barre.','Available as soon as you have the bar.')+'</div>' : '')+'</div>';
   return '<div class="fpz" data-ctx="'+ctx+'" data-notranslate>'+s+'</div>';
 }
@@ -33719,10 +33717,10 @@ famObRender=function(){
   const nx=document.getElementById('obObjectifNext'); if(nx){ nx.setAttribute('onclick','famObSuite()'); nx.disabled=false; nx.textContent=FT('Continuer →','Continue →'); }
   if(!feedPrefs.prio) famPrioEcrit({Renforcement:3,Cardio:3,Endurance:3,Coordination:3,Mobilité:3},[]);   // le départ : cinq parts égales
   let lnk=document.getElementById('famObLien');
-  if(!lnk && nx){ lnk=document.createElement('button'); lnk.id='famObLien'; lnk.className='fam-lnk'; lnk.setAttribute('data-notranslate',''); nx.after(lnk); }
+  if(!lnk){ lnk=document.createElement('button'); lnk.id='famObLien'; lnk.className='fam-lnk'; lnk.setAttribute('data-notranslate',''); lnk.style.marginTop='-16px'; el.after(lnk); }   // dans la zone qui défile : il ne rogne plus la place du pentagone
   if(lnk){ lnk.textContent=FT('Tout remettre à égalité','Reset to equal'); lnk.onclick=famEgales; }
   h2.textContent=FT('Qu’as-tu envie de faire ?','What do you feel like doing?');
-  sub.textContent=FT('Une forme complète, c’est cinq façons de bouger. Touche une famille, choisis son niveau.','Being fit means five ways of moving. Touch a family, pick its level.');
+  sub.textContent=FT('Une forme complète, c’est cinq façons de bouger. Tire un point pour régler son niveau.','Being fit means five ways of moving. Drag a point to set its level.');
   el.style.gap='0';
   el.innerHTML=famPentaHtml('ob'); famObLienMaj();
 };
