@@ -1695,6 +1695,53 @@ button.pv-hsem{cursor:pointer}
 .pv-row .r b{font-weight:700}
 .pv-row .r small{font-size:13px;font-weight:500;color:var(--gray2)}
 .pv-row .pv-ch2{flex:none;font-style:normal;font-size:20px;line-height:1;font-weight:700;color:var(--gray2)}
+
+/* ---- Progrès : échelle 28 / 17 / 15 / 13 (24 déc.) : plancher 13, graisse 700 au plus, une taille par rôle ---- */
+#progression .pv-seg button{font-size:15px;font-weight:600}
+#progression .pv-card .k{font-size:13px;font-weight:500}
+#progression .pv-card .v{font-size:30px;font-weight:700}
+#progression .pv-card .v small,#progression .pv-gros small{font-weight:500}
+#progression .pv-card .e{font-size:13px;font-weight:600}
+#progression .pv-back{font-size:15px;font-weight:500}
+#progression .pv-back span{font-size:20px;font-weight:700}
+#progression .pv-k{font-size:13px;font-weight:500}
+#progression .pv-gros{font-size:30px;font-weight:700;letter-spacing:-.8px}
+#progression .pv-sous,#progression .pv-tot{font-size:13px;font-weight:500}
+#progression .pv-note{font-size:15px}
+#progression .pv-rec~.pv-note{font-size:13px}
+#progression .fam-card .h b{font-size:17px;font-weight:700;color:var(--white)}
+#progression .fam-card .h span,#progression .fam-card .lg{font-size:13px}
+#progression .bln-plus,#progression .pv-aide summary{font-size:15px;font-weight:600}
+#progression .bln-demo{font-size:13px}
+#progression .pv-rec .n em{font-size:13px;font-weight:700}
+/* Historique */
+#progression .pv-hsem{align-items:baseline;font-weight:500;color:var(--gray2);padding:22px 2px 8px}
+#progression .pv-hsem span:first-child{font-family:var(--font-head);font-size:17px;font-weight:700;color:var(--white)}
+#progression .pv-hsem span:last-child{font-size:13px;font-weight:500}
+#progression .pv-jour .dj,#progression .pv-jour .g b{font-size:15px;font-weight:500}
+#progression .pv-jour .m{font-size:15px;font-weight:500;color:var(--gray2)}
+#progression .pv-jour .g small,#progression .pv-jour .m small{font-size:13px;font-weight:400}
+/* Pages de détail */
+#progression .pv-goal span,#progression .pv-rax,#progression .pv-yax .t,#progression .pv-yax .b,#progression .pv-axg,#progression .pv-axg span{font-size:13px}
+#progression .pv-leg{font-size:13px;font-weight:500}
+#progression .pv-tip{font-size:15px}#progression .pv-tip b{font-weight:600}
+#progression .pv-rc{font-size:15px}
+#progression .pv-rl{font-size:15px}#progression .pv-rl b{font-weight:500}#progression .pv-rl span{font-weight:600}
+#progression .pv-rl.t b,#progression .pv-rl.t span{font-weight:700}
+#progression .pv-cc p{font-size:15px}
+#progression .pv-cc h6{font:700 17px var(--font-head);letter-spacing:-.2px;text-transform:none;color:var(--white);margin:20px 0 4px}
+#progression .pv-cc .li b{font-size:15px;font-weight:600}
+#progression .pv-cc .li span{font-size:13px}
+#progression .pv-axe span{font-size:13px;font-weight:500}
+#progression .pv-rc b{font-weight:600}
+#progression .pv-hero .tx em{font-size:13px}
+/* Zones à toucher : 44 px, barres touchables */
+#progression .pv-seg button{height:44px}
+.pr-tabs button{min-height:44px}
+#pvBarSvg{display:block;max-width:100%;height:auto}
+#pvBarSvg rect.hit{fill:transparent;cursor:pointer;pointer-events:all}
+#pvBarSvg rect.hit.sel{fill:rgba(237,239,242,.08);stroke:var(--white);stroke-width:2;rx:4}
+#progression .pv-lect.calm{color:var(--gray2)}
 </style>
 <style id="feedLiveCss">
 /* ===== INSTALLE-TOI ===== */
@@ -31230,10 +31277,18 @@ function feedStatsPeriode(p){
 }
 
 /* ---------- Les dessins ---------- */
-function feedPvBars(v,w,h){
+/* tap=true : chaque barre se touche et dit sa valeur dans #pvBarTip (comme les fenêtres de Régularité). */
+function feedPvHit(i,x,bw,h){ return '<rect class="hit" data-i="'+i+'" x="'+x+'" y="0" width="'+bw.toFixed(1)+'" height="'+h+'" onclick="feedBarSel('+i+')" role="button" aria-label="'+(window._feedBar&&window._feedBar.t[i]||'')+'"/>'; }
+function feedPvBars(v,w,h,tap){
   const n=v.length, mx=Math.max(1,...v), g=n>8?3:5, bw=(w-g*(n-1))/n;
-  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+v.map((x,i)=>{ const H=Math.max(3,x/mx*h);
-    return '<rect x="'+(i*(bw+g)).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+H.toFixed(1)+'" rx="3" style="fill:'+(!x?'var(--border)':i===n-1?'var(--brand-fixed)':'rgba(var(--brand-fixed-rgb),.45)')+'"/>'; }).join('')+'</svg>';
+  return '<svg'+(tap?' id="pvBarSvg"':'')+' width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"'+(tap?'':' aria-hidden="true"')+'>'+v.map((x,i)=>{ const H=Math.max(3,x/mx*h), X=(i*(bw+g)).toFixed(1);
+    return '<rect x="'+X+'" y="'+(h-H).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+H.toFixed(1)+'" rx="3" style="fill:'+(!x?'var(--border)':i===n-1?'var(--brand-fixed)':'rgba(var(--brand-fixed-rgb),.45)')+'"/>'+(tap?feedPvHit(i,X,bw,h):''); }).join('')+'</svg>';
+}
+function feedBarLabels(s){ return s.T.map(t=>s.p===7 ? feedDateCourte(t[0]) : feedDateCourte(t[0])+' – '+feedDateCourte(t[1]-43200000)); }
+function feedBarSel(i){
+  const R=window._feedBar, el=document.getElementById('pvBarTip'); if(!R||!el||R.t[i]==null) return;
+  el.innerHTML='<b>'+R.t[i]+' · '+(R.p||'')+R.v[i]+R.u+'</b>'+(R.x?'<span>'+R.x[i]+'</span>':'');
+  document.querySelectorAll('#pvBarSvg rect.hit').forEach(e=>e.classList.toggle('sel',+e.dataset.i===i));
 }
 function feedPvLine(v,w,h,lo,hi){
   if(v.length<2) return '';
@@ -31241,11 +31296,11 @@ function feedPvLine(v,w,h,lo,hi){
   return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><path d="'+P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+'" fill="none" style="stroke:var(--brand-fixed)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+l[0].toFixed(1)+'" cy="'+l[1].toFixed(1)+'" r="5" style="fill:var(--brand-fixed)"/></svg>';
 }
 /* Deux tons par barre : le soutenu (total) et, dedans, ce qui était intense. */
-function feedPvBars2(v,f,w,h){
+function feedPvBars2(v,f,w,h,tap){
   const n=v.length, mx=Math.max(1,...v), g=n>8?3:5, bw=(w-g*(n-1))/n;
-  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+v.map((x,i)=>{ const H=Math.max(3,x/mx*h), F=x?Math.min(H,f[i]/mx*h):0, X=(i*(bw+g)).toFixed(1);
+  return '<svg'+(tap?' id="pvBarSvg"':'')+' width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"'+(tap?'':' aria-hidden="true"')+'>'+v.map((x,i)=>{ const H=Math.max(3,x/mx*h), F=x?Math.min(H,f[i]/mx*h):0, X=(i*(bw+g)).toFixed(1);
     return '<rect x="'+X+'" y="'+(h-H).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+H.toFixed(1)+'" rx="3" style="fill:'+(!x?'var(--border)':'rgba(var(--brand-fixed-rgb),.45)')+'"/>'
-      +(F>=2 ? '<rect x="'+X+'" y="'+(h-F).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+F.toFixed(1)+'" rx="3" style="fill:var(--brand-fixed)"/>' : ''); }).join('')+'</svg>';
+      +(F>=2 ? '<rect x="'+X+'" y="'+(h-F).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+F.toFixed(1)+'" rx="3" style="fill:var(--brand-fixed)"/>' : '')+(tap?feedPvHit(i,X,bw,h):''); }).join('')+'</svg>';
 }
 const feedSigne=n=>n>0?'+'+n:n<0?'−'+(-n):'=';
 const feedMilliers=n=>n.toLocaleString(FT('fr-FR','en-GB'));
@@ -31271,21 +31326,19 @@ function feedEvoHtml(){
   const segH=feedSegHtml(p); let h='';
   const fm=feedFlammeMax(p), un=fm.now===1 ? FT('fenêtre d’affilée','window in a row') : FT('fenêtres d’affilée','windows in a row');
   h+=feedPvCarte('reg', FT('Régularité','Consistency'), f.n || f.record ? '<span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,24)+'</span>'+f.n+' <small>'+un+'</small>' : '<small>'+FT('pas encore','not yet')+'</small>',
-    fm.max ? (fm.now>=fm.max ? FT('Ton max, atteint','Your best, reached') : FT('Ton max : ','Your best: ')+fm.max) : FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window'), fm.max>0 && fm.now>=fm.max,
+    fm.max ? (fm.now>=fm.max ? FT('Ton max est atteint','Your best is reached') : FT('Ton max : ','Your best: ')+fm.max) : FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window'), fm.max>0 && fm.now>=fm.max,
     fm.max ? '<span class="pv-vs"><i style="width:'+Math.min(100,Math.round(fm.now/fm.max*100))+'%"></i></span>' : '');
   const pReg=h; h='';
-  /* Ce qui a monté, Ressenti, Énergie : une seule carte, une ligne chacune (24 déc. 2026). Le dessin vit dans la page de détail. */
+  /* Ressenti, Énergie : une seule carte, une ligne chacune (24 déc. 2026). Le dessin vit dans la page de détail. « Ce qui a monté » vit dans la tuile « Ton niveau ». */
   const ligne=(k,nom,val,sous,haut)=>'<button class="pv-row" onclick="feedProgDetailOpen(\''+k+'\')"><span class="g"><span class="n">'+nom+'</span>'+(sous?'<span class="s'+(haut?' up':'')+'">'+sous+'</span>':'')+'</span><span class="r">'+val+'</span><i class="pv-ch2" aria-hidden="true">›</i></button>';
   const none='<small>'+FT('pas encore','not yet')+'</small>';
-  h+=ligne('ex', FT('Ce qui a monté','What went up'), s.montes ? '<b>'+s.montes+'</b> <small>'+FT(s.montes>1?'exercices':'exercice',s.montes>1?'exercises':'exercise')+'</small>' : (s.perf.length ? '<b>'+FT('Stable','Steady')+'</b>' : none),
-    s.battus ? s.battus+' '+FT(s.battus>1?'records battus':'record battu',s.battus>1?'records beaten':'record beaten') : '', s.battus>0);
   h+=ligne('res', FT('Ressenti des séries','How sets felt'), s.res ? '<b>'+feedResMot(s.res)+'</b>' : none, s.res ? feedResLecture(s.res) : '', false);
   if(feedProfil().calories!==false){
     const dk=s.kcal0 ? Math.round((s.kcal-s.kcal0)/s.kcal0*100) : null;
     h+=ligne('cal', FT('Énergie dépensée','Energy spent'), '<b>≈ '+feedMilliers(s.kcal)+'</b> <small>kcal</small>', s.compare && dk!=null ? feedSigne(dk)+' % '+FT('vs avant','vs before') : '', s.compare && dk>0);
   }
   h='<div class="pv-rows">'+h+'</div>';
-  /* Ordre (23 déc. 2026) : Régularité, Répartition (insérée par familles_js), Ce qui a monté, Ressenti, Énergie. */
+  /* Ordre : tuiles Minutes + Niveau, Régularité, Répartition (insérée par familles_js), Ressenti, Énergie. */
   /* La tête (20 déc. 2026) : minutes d'activité, tous exercices confondus, et niveau sur l'échelle. */
   const dm=s.min0 ? Math.round((s.min-s.min0)/s.min0*100) : null, nv=s.niv, dn=nv ? nv.now-nv.ref : 0;
   const tete='<div class="pv-tete"><button class="pv-tl" onclick="feedProgDetailOpen(\'act\')"><span class="k">'+FT('Minutes d’activité','Active minutes')+'</span><span class="v">'+(s.min ? s.min+' <small>min</small>' : '<small>'+FT('pas encore','not yet')+'</small>')+'</span><span class="e'+(s.compare && dm>0?' up':'')+'">'+(s.min && s.compare && dm!=null ? feedSigne(dm)+' % '+FT('vs avant','vs before') : '&nbsp;')+'</span><span class="d">'+(s.min ? feedPvBars(s.barsMin,120,30) : '')+'</span><i class="pv-ch" aria-hidden="true">›</i></button>'
@@ -31307,7 +31360,7 @@ function feedDetailHtml(k){
   if(k==='reg'){
     const f=feedFlamme(), o=feedObjectif(), F=s.fen, fm=feedFlammeMax(p), un=fm.now===1 ? FT('fenêtre d’affilée','window in a row') : FT('fenêtres d’affilée','windows in a row');
     return feedPvTete(FT('Régularité','Consistency'), f.n || f.record ? '<span class="pv-fl'+(f.allumee?'':' off')+'">'+feedFlammeIco(f.allumee,26)+'</span>'+f.n+' <small>'+un+'</small>' : '<small>'+FT('Ta flamme s’allume à ta première fenêtre','Your flame lights up with your first window')+'</small>')
-      +'<div class="pv-lect">'+(fm.max ? (fm.now>=fm.max ? FT('Ton max, atteint.','Your best, reached.') : FT('Ton max : ','Your best: ')+fm.max+'.') : FT('Une fenêtre tenue allume ta flamme.','One held window lights your flame.'))+'</div>'
+      +'<div class="pv-lect">'+(fm.max ? (fm.now>=fm.max ? FT('Ton max est atteint.','Your best is reached.') : FT('Ton max : ','Your best: ')+fm.max+'.') : FT('Une fenêtre tenue allume ta flamme.','One held window lights your flame.'))+'</div>'
       +feedRegBarresHtml(p)
       +'<div class="pv-sous pv-jrs">'+FT(s.jours+(s.jours>1?' jours actifs':' jour actif')+' · '+s.min+' min',s.jours+(s.jours>1?' active days':' active day')+' · '+s.min+' min')+'</div>'
       +'<button class="bln-plus pv-plus" onclick="feedProfilMinutes()">'+FT('Changer mon temps','Change my time')+'</button>'
@@ -31334,17 +31387,19 @@ function feedDetailHtml(k){
   if(k==='act'){
     const w=computeACWR(), pr=feedProfil();
     const mot=w==null ? '' : w<.8 ? FT('plus calme que d’habitude','calmer than usual') : w<1.15 ? FT('comme d’habitude','as usual') : w<1.3 ? FT('un peu plus soutenue que d’habitude','a bit more sustained than usual') : FT('plus soutenue que d’habitude','more sustained than usual');
+    window._feedBar={t:feedBarLabels(s), v:s.barsMin, u:' min', x:s.barsFond.map((f,i)=>s.barsMin[i] ? FT('dont '+f+' min '+(f>1?'intenses':'intense'),'including '+f+' min of high effort') : FT('pas de séance','no session'))}; setTimeout(()=>feedBarSel(s.T.length-1),0);
     return feedPvTete(FT('Minutes d’activité','Active minutes'), s.min ? s.min+' <small>min</small>' : '<small>'+FT('pas encore','not yet')+'</small>')
       +(s.min ? '<div class="pv-lect">'+FT('Dont '+s.fond+' min '+(s.fond>1?'intenses':'intense')+'.','Including '+s.fond+' min of high effort.')+'</div>' : '')
-      +'<div class="pv-graph">'+feedPvBars2(s.barsMin,s.barsFond,320,110)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div>'
+      +'<div class="pv-graph">'+feedPvBars2(s.barsMin,s.barsFond,320,110,true)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div><div class="pv-tip" id="pvBarTip"></div>'
       +'<div class="pv-leg2"><span><i class="s"></i>'+FT('Activité','Activity')+'</span><span><i class="f"></i>'+FT('Dont intense','Of which high effort')+'</span></div>'
       +(mot ? '<div class="pv-note pv-mot">'+FT('Cette semaine : ','This week: ')+mot+'.</div>' : '')
       +'<div class="pv-note pv-src">'+(pr.hr ? FT('Toutes tes séries comptent, mobilité comprise. L’intense est mesuré avec ton capteur de fréquence cardiaque.','Every set counts, mobility included. High effort is measured with your heart-rate sensor.') : FT('Toutes tes séries comptent, mobilité comprise. L’intense est estimé d’après l’intensité que tu as tenue.','Every set counts, mobility included. High effort is estimated from the intensity you held.'))+'</div>';
   }
   if(k==='cal'){
     const cal=feedProfil().calories!==false;
+    window._feedBar={t:feedBarLabels(s), v:cal?s.barsKcal:s.barsMin, u:cal?' kcal':' min', p:cal?'≈ ':''}; setTimeout(()=>feedBarSel(s.T.length-1),0);
     return feedPvTete((cal?FT('Énergie dépensée','Energy spent'):'Minutes'), cal ? '≈ '+feedMilliers(s.kcal)+' <small>kcal</small>' : s.min+' <small>min</small>')
-      +'<div class="pv-graph">'+feedPvBars(cal?s.barsKcal:s.barsMin,320,110)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div>'
+      +'<div class="pv-graph">'+feedPvBars(cal?s.barsKcal:s.barsMin,320,110,true)+'<div class="pv-axe"><span>'+feedDateCourte(s.a)+'</span><span>'+feedDateCourte(Date.now())+'</span></div></div><div class="pv-tip" id="pvBarTip"></div>'
       +(cal?'<div class="pv-note">'+FT('Une estimation, à 20 à 30 % près.','An estimate, give or take 20 to 30%.')+'</div>':'')+'';
   }
   const L=s.perf.slice().sort((a,b)=>b.gain-a.gain || b.dans[b.dans.length-1].ts-a.dans[a.dans.length-1].ts);
@@ -31354,8 +31409,13 @@ function feedDetailHtml(k){
         +Array.from({length:NN},(_,k)=>k+1).map(i=>'<u class="'+(i<=Math.min(a,b>a?a:der)?'a':i<=(b>a?b:der)?'b':'')+'"></u>').join('')+'</span></button>'; };
   const fams=FAMS.map(f=>f.k).filter(k=>L.some(x=>feedFamille(feedExById(x.id))===k));
   const sans=[];
+  sans.push(FT('Ton niveau : le cran le plus haut atteint sur chaque exercice, en moyenne, sur l’échelle de l’exercice.','Your level: the highest step reached on each exercise, averaged, on that exercise’s scale.'));
   sans.push(FT('Mobilité : pas de score. Ton amplitude est dans la fiche de chaque exercice.','Mobility: no score. Your range is in each exercise’s page.'));
-  return feedPvTete(FT('Ce qui a monté','What went up'), s.montes ? s.montes+' <small>'+FT(s.montes>1?'exercices montés':'exercice monté',s.montes>1?'exercises up':'exercise up')+'</small>' : (L.length?FT('Stable','Steady'):'<small>'+FT('pas encore','not yet')+'</small>'))
+  const nv=s.niv, dn=nv ? nv.now-nv.ref : 0;
+  const lect=[ nv ? (dn>0 ? '+'+dn+' '+FT('pts sur la période','pts over the period')+' · '+FT('avant : ','before: ')+nv.ref+' %' : FT('Stable sur la période','Steady over the period')) : '',
+    s.montes ? s.montes+' '+FT(s.montes>1?'exercices montés':'exercice monté',s.montes>1?'exercises up':'exercise up') : '', s.battus ? s.battus+' '+FT(s.battus>1?'records battus':'record battu',s.battus>1?'records beaten':'record beaten') : '' ].filter(Boolean);
+  return feedPvTete(FT('Ton niveau','Your level'), nv ? nv.now+' <small>%</small>' : '<small>'+FT('pas encore','not yet')+'</small>')
+    +(lect.length ? '<div class="pv-lect'+(dn>0?'':' calm')+'">'+lect.join(' · ')+'</div>' : '')
     +fams.map(k=>'<div class="pv-sec">'+famIc(k,15)+famNom(k)+'</div>'+L.filter(x=>feedFamille(feedExById(x.id))===k).map(ligne).join('')).join('')
     +'<div class="pv-note">'+sans.join('<br>')+'</div>';
 }
