@@ -33795,8 +33795,19 @@ function feedAide(){
 }
 function feedConfid(){
   feedChoix(FT('Confidentialité et données','Privacy and data'),[
+    {t:FT('Ce que kinmio garde','What kinmio keeps'), s:FT('Et pourquoi, en clair','And why, in plain words'), fn:'feedConfidTexte()'},
     {t:FT('Exporter mes données','Export my data'), s:FT('Tu reçois un fichier par e-mail','You get a file by e-mail'), fn:"closeModal();toast(FT('Un fichier avec tes données t’est envoyé par e-mail.','A file with your data is on its way by e-mail.'))"},
     {t:FT('Supprimer mon compte','Delete my account'), s:FT('Définitif : ton compte et tes données','Permanent: your account and your data'), fn:'feedSupprimeAsk()'}]);
+}
+function feedConfidTexte(){
+  const bloc=(t,x)=>'<div style="margin-bottom:14px"><div style="font-size:17px;font-weight:700;color:var(--white);margin-bottom:4px">'+t+'</div><p style="font-size:15px;line-height:1.45;color:var(--gray2);margin:0">'+x+'</p></div>';
+  showModal('<div data-notranslate><div style="font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">'+FT('Ce que kinmio garde','What kinmio keeps')+'</div>'
+    +bloc(FT('Ce qu’on garde','What we keep'),FT('Ton profil, tes séances, ton historique et tes réglages. Rien d’autre.','Your profile, your sessions, your history and your settings. Nothing else.'))
+    +bloc(FT('Pourquoi','Why'),FT('Pour te proposer la bonne séance, calculer ta semaine et ta progression.','To offer you the right session and work out your week and progress.'))
+    +bloc(FT('La caméra','The camera'),FT('Elle sert pendant la séance à suivre ton geste. Les images ne sont pas enregistrées.','It follows your movement during a session. The images are not recorded.'))
+    +bloc(FT('Ta montre','Your watch'),FT('Les données de ta montre ne sont lues que si tu la connectes. Tu peux la déconnecter quand tu veux.','Your watch data is read only if you connect it. You can disconnect it any time.'))
+    +bloc(FT('Ton choix','Your choice'),FT('Tu peux exporter tes données ou supprimer ton compte ici, à tout moment.','You can export your data or delete your account here, any time.'))
+    +'<button class="btn-ghost" style="width:100%;margin-top:2px;color:var(--gray2)" onclick="feedConfid()">'+FT('Retour','Back')+'</button></div>');
 }
 function feedSupprimeAsk(){
   showModal('<div data-notranslate><div style="font-size:17px;font-weight:700;color:var(--white);margin-bottom:8px">'+FT('Supprimer ton compte ?','Delete your account?')+'</div>'
