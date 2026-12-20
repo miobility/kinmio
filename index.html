@@ -32261,7 +32261,7 @@ function famLecture(){
   const M=FAMS.map(f=>({k:f.k, m:Math.round(min[f.k]), part:min[f.k]/tot, cible:famPoids(prio[f.k])/W})).filter(x=>x.cible>0 && x.part<.6*x.cible).sort((a,b)=>(b.cible-b.part)-(a.cible-a.part));
   if(!M.length) return FT('Tes minutes suivent tes priorités.','Your minutes follow your priorities.');
   const x=M[0];
-  return famNom(x.k)+' : '+x.m+' min'+(famHaut(prio[x.k]) ? FT(', ta priorité',', your priority') : FT(', sous ce que tu voulais',', under what you wanted'));
+  return famNom(x.k)+' : '+x.m+' min'+(famHaut(prio[x.k]) ? FT(', ta priorité',', your priority') : FT(', moins que voulu',', less than wanted'));
 }
 function famEquilibreHtml(){
   const p=feedPer(), prio=famPrio(), min=famMinutes(p), tot=FAMS.reduce((s,f)=>s+min[f.k],0);
@@ -32282,7 +32282,7 @@ function famEquilibreHtml(){
   const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   return '<div class="fam-card tap" role="button" tabindex="0" onclick="famMinOuvre()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();famMinOuvre();}" aria-label="'+FT('Répartition : voir les minutes par famille','Split: see minutes per family')+'"><div class="h"><b>'+FT('Répartition','Split')+'</b><i class="pv-ch" aria-hidden="true">›</i></div>'
     +(famLecture() ? '<div class="vd">'+famLecture()+'</div>' : '')
-    +'<svg width="380" height="300" viewBox="0 0 380 300" role="img" aria-label="'+FT('Répartition entre les cinq familles','Split across the five families')+'">'+g+'</svg>'
+    +'<svg width="380" height="286" viewBox="0 8 380 286" role="img" aria-label="'+FT('Répartition entre les cinq familles','Split across the five families')+'">'+g+'</svg>'
     +'<div class="lg">'+(tot?'<span><i style="width:14px;height:10px;border-radius:3px;background:rgba(var(--orange-rgb),.4);border:1.5px solid var(--orange)"></i>'+FT('Ce que tu as fait','What you did')+'</span>':'')
     +'<span><i style="width:16px;border-top:2px dashed var(--white);height:0"></i>'+FT('Tes priorités','Your priorities')+'</span></div>'
     +(note?'<div class="nt">'+note+'</div>':'')+'</div>';
