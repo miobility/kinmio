@@ -2586,6 +2586,12 @@ button.pv-hsem{cursor:pointer}
 #login .ps-title,#creation_centre .ps-title,#ob_consent .eyebrow,#ob_summary_centre .eyebrow,#login [style*="text-transform:uppercase"],#ob_habitude [style*="text-transform:uppercase"],#ob_temps [style*="text-transform:uppercase"],#ob_barre [style*="text-transform:uppercase"],#ob_objectif [style*="text-transform:uppercase"],#ob1 [style*="text-transform:uppercase"],#ob_about [style*="text-transform:uppercase"],#ob_consent [style*="text-transform:uppercase"],#centre_entry [style*="text-transform:uppercase"],#ob_summary_centre [style*="text-transform:uppercase"],#signup_centre [style*="text-transform:uppercase"],#creation_centre [style*="text-transform:uppercase"]{font-size:13px!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important}
 #screen2 [style*="text-transform:uppercase"]{text-transform:uppercase!important}
 #centreBtn{font-weight:700!important}
+
+/* Étagères d'exercices : même carte que les séances, « + » en bas à droite de l'image */
+#feedLib .flib-sc.ex .add{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;background:rgba(10,10,15,.55);border:0;color:#EDEFF2;display:flex;align-items:center;justify-content:center;padding:0}
+#feedLib .flib-sc.ex .add svg{width:20px;height:20px;display:block}
+#feedLib .flib-sc.ex .add.in{background:#EDEFF2;color:#0a0a0f}
+#feedLib .flib-sc .sb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 
 </head>
@@ -32166,6 +32172,70 @@ renderRoleSwitcher=function(elId){
   const lo=document.querySelector('#profil button[onclick*="resetDemoState"]');   // juste au-dessus de « Se déconnecter », après « Démo du prototype »
   if(lo && lo.parentNode){ if(lo.previousElementSibling!==el){ el.style.padding='6px 0 0'; lo.parentNode.insertBefore(el,lo); } }
   else { const sc=el.parentNode; if(sc && sc.lastElementChild!==el) sc.appendChild(el); }
+};
+
+
+/* ============================================================================================
+   FAUSSES PHOTOS (20 déc. 2026) — le temps de juger la présentation en étagères.
+   Une image distincte pour chaque exercice et chaque séance, générée (dégradé, flou, grain, silhouette floue).
+   Pour revenir aux vraies images : FEED_FAKE_PHOTOS=false. Rien d'autre n'est touché (le direct et le fil gardent les vrais clips).
+   ============================================================================================ */
+const FEED_FAKE_PHOTOS=true;
+const FEED_FAKE_HUE={Renforcement:176,Cardio:24,Endurance:212,Coordination:268,Mobilité:142};
+const _fakeCache={};
+function feedFakePhoto(key,fam){
+  const ck=key+'|'+fam; if(_fakeCache[ck]) return _fakeCache[ck];
+  let h=0; for(let i=0;i<key.length;i++) h=(h*31+key.charCodeAt(i))>>>0;
+  const r=n=>{ h=(h*1103515245+12345)>>>0; return (h>>>8)%n; };
+  const base=(FEED_FAKE_HUE[fam]!=null?FEED_FAKE_HUE[fam]:r(360)), hu=(base+r(41)-20+360)%360, hu2=(hu+25+r(30))%360;
+  const px=70+r(160), py=150+r(40), sc=.8+r(40)/100;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 372" preserveAspectRatio="xMidYMid slice">'
+   +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl('+hu+',42%,34%)"/><stop offset="1" stop-color="hsl('+hu2+',50%,9%)"/></linearGradient>'
+   +'<filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter><filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>'
+   +'<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="'+(h%97)+'"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .10 0"/></filter></defs>'
+   +'<rect width="300" height="372" fill="url(#g)"/>'
+   +'<circle cx="'+(60+r(180))+'" cy="'+(40+r(90))+'" r="'+(70+r(40))+'" fill="hsl('+hu+',75%,62%)" opacity=".34" filter="url(#b1)"/>'
+   +'<circle cx="'+(40+r(220))+'" cy="'+(250+r(90))+'" r="'+(60+r(40))+'" fill="hsl('+hu2+',70%,45%)" opacity=".30" filter="url(#b1)"/>'
+   +'<g transform="translate('+px+' '+py+') scale('+sc+')" fill="hsl('+hu+',30%,7%)" opacity=".78" filter="url(#b2)"><circle cx="40" cy="22" r="19"/><path d="M4 140c0-48 14-82 36-82s36 34 36 82v70H4z"/></g>'
+   +'<rect width="300" height="372" filter="url(#n)"/></svg>';
+  return _fakeCache[ck]='data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g,'%27');
+}
+if(FEED_FAKE_PHOTOS){
+  const _thumbBase=feedExThumb;
+  feedExThumb=function(e,cls,style){ return '<div class="'+cls+'" style="'+(style||'')+'background-image:url(\''+feedFakePhoto(e.id,feedFamille(e))+'\')"></div>'; };
+  feedSessPhoto=function(s){ const f=feedSessFams(s); const k=(f&&f[0]&&(f[0].k||f[0][0]||f[0]))||''; return feedFakePhoto('S:'+s.id,typeof k==='string'?k:''); };
+}
+/* Onglet Exercices : les mêmes étagères que Séances (une par famille, coupée par zone du corps quand elle est longue).
+   Une recherche ou un filtre actif garde la liste, comme pour les séances. */
+function feedZoneGroupe(e){
+  const z=(e.zones||[])[0]||'';
+  return /Jambes|Fessiers/.test(z) ? FT('Jambes','Legs') : /Abdos|Obliques|Corps entier/.test(z) ? FT('Centre du corps','Core') : FT('Haut du corps','Upper body');
+}
+function feedExCard(e){
+  const on=feedPrefs.kept.includes(e.id), hit=onbZoneHit(e), pos=onbPosFor(e);
+  const sb=hit.length ? onbZoneCourt(hit)+FT(' : à éviter',': to avoid') : feedGoLabel(e)+' · '+feedPosTxt(pos);
+  return '<div class="flib-sc ex" onclick="feedPlayExercise(\''+e.id+'\')"><div class="im" style="background-image:url(\''+feedFakePhoto(e.id,feedFamille(e))+'\')">'
+    +'<button class="mk'+(on?' on':'')+'" aria-label="'+FT('Favori','Favourite')+'" onclick="event.stopPropagation();feedToggleKeepEx(\''+e.id+'\',this)">'+feedMark(on)+'</button>'
+    +(hit.length?'':feedLibAddBtn(e.id))+'</div><div class="nm">'+e.nom+'</div><div class="sb">'+sb+'</div></div>';
+}
+const feedExGroupesListe=feedExGroupes;
+feedExGroupes=function(l){
+  if(feedLibQ || feedLibActif()) return feedExGroupesListe(l);
+  const fams=[]; l.forEach(e=>{ const k=feedFamille(e); if(!fams.includes(k)) fams.push(k); });
+  const out=[];
+  fams.forEach(k=>{
+    const L=l.filter(e=>feedFamille(e)===k);
+    let shelves=[[famNom(k),L]];
+    if(L.length>8){
+      const g={}; L.forEach(e=>{ const z=feedZoneGroupe(e); (g[z]=g[z]||[]).push(e); });
+      const names=Object.keys(g), big=names.reduce((a,b)=>g[b].length>g[a].length?b:a);
+      names.forEach(n=>{ if(n!==big && g[n].length<3){ g[big]=g[big].concat(g[n]); delete g[n]; } });
+      if(Object.keys(g).length>1) shelves=Object.keys(g).map(n=>[famNom(k)+' · '+n,L.filter(e=>g[n].includes(e))]);
+    }
+    shelves=shelves.reduce((a,sh)=>{ if(sh[1].length>10){ const m=Math.ceil(sh[1].length/2); a.push([sh[0],sh[1].slice(0,m)],[sh[0]+FT(', suite',', continued'),sh[1].slice(m)]); } else a.push(sh); return a; },[]);
+    shelves.forEach(sh=>out.push('<div class="flib-sh"><div class="t">'+sh[0]+'</div><div class="rail">'+sh[1].map(feedExCard).join('')+'</div></div>'));
+  });
+  return out.join('');
 };
 
 /* Au démarrage, et quand on revient sur l'Accueil */
