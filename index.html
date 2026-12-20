@@ -2592,6 +2592,30 @@ button.pv-hsem{cursor:pointer}
 #feedLib .flib-sc.ex .add svg{width:20px;height:20px;display:block}
 #feedLib .flib-sc.ex .add.in{background:#EDEFF2;color:#0a0a0f}
 #feedLib .flib-sc .sb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- Check-in et fenêtres (20 déc.) : titre 17/700, bouton principal en pastille, secondaire sans cadre ---- */
+#feed .fck-h{font-size:13px;color:var(--gray);text-align:center;padding:10px 0 2px}
+#kmModal .modal-card [style*="font-size:19px;font-weight:800"],#kmModal .modal-card [style*="font-size:20px;font-weight:800"]{font-family:var(--font-head)!important;font-size:17px!important;font-weight:700!important;letter-spacing:-.2px}
+#kmModal .modal-card .btn.btn-orange{min-height:52px;height:auto;border-radius:26px;font-size:16px;font-weight:700}
+#kmModal .modal-card .btn.btn-outline{min-height:44px;height:auto;border:0;background:none;border-radius:22px;font-size:15px;font-weight:600;color:var(--white)}
+#kmModal .modal-card .btn-ghost{min-height:44px;font-size:15px;font-weight:600;color:var(--white)}
+#kmModal .modal-card .fbl-btn{min-height:52px;font-size:16px;font-weight:700}
+
+/* ---- Messages en pastille sombre et fenêtres en feuille du bas (20 déc.) ---- */
+.km-toast{left:50%;right:auto;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:10px;background:rgba(26,28,34,.86);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--white);border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:24px;padding:9px 16px 9px 10px;font-size:15px;font-weight:500;text-align:left;transform:translate(-50%,10px);transition:opacity .22s ease,transform .24s cubic-bezier(.2,.8,.2,1)}
+.km-toast.show{transform:translate(-50%,0)}
+.km-toast .km-toast-ic{width:22px;height:22px;background:var(--orange,#00c0ba);color:#04201f}
+.km-toast .km-toast-ic .ki{stroke-width:3}
+.km-toast button,.km-toast .fco-voir{margin-left:6px!important;color:var(--orange,#00c0ba)!important;font:700 15px/1 var(--font-sans,Inter,sans-serif)!important;text-decoration:none!important;padding:8px 2px!important;background:none!important;border:0!important}
+#kmModal.modal-ov{align-items:flex-end;padding:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#kmModal.modal-ov.show{animation:kmFade .2s ease}
+#kmModal .modal-card{max-width:520px;margin:0 auto;border-radius:28px 28px 0 0;border-width:1px 0 0;padding:28px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:88%;overflow-y:auto;box-sizing:border-box;touch-action:pan-y}
+#kmModal.show .modal-card{animation:kmSheet .3s cubic-bezier(.2,.8,.2,1)}
+#kmModal .modal-card::before{content:'';position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#3a3b46}
+#kmModal .modal-x{top:12px}
+@keyframes kmFade{from{opacity:0}to{opacity:1}}
+@keyframes kmSheet{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#kmModal.show,#kmModal.show .modal-card{animation:none}}
 </style>
 
 </head>
@@ -27279,11 +27303,11 @@ function feedReasons(ex){
 function feedCheckinDue(){ return !feedPlaylist && !feedRest && !checkInDone && feedPrefs.ckDay!==feedDayKey(); }
 /* Trois réponses, une par effet réel, écrit dessous. Le prénom est dans la question. */
 function feedCheckinHtml(){
-  const opts=[['fatigue',FT('À plat','Tired'),FT('on allège','we ease off')],['neutre',FT('Normal','Normal'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('cardio +1 intensité','cardio +1 intensity')]];
+  const opts=[['fatigue',FT('À plat','Tired'),FT('séance plus douce','a gentler session')],['neutre',FT('Ça va','Fine'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('cardio un cran au-dessus','cardio one notch up')]];
   const pn=(userProfileData.prenom||'').trim().replace(/</g,'&lt;');
-  return '<div class="fck"><div class="fck-t">'+FT('Comment tu te sens'+(pn?', '+pn:'')+' ?','How are you feeling'+(pn?', '+pn:'')+'?')+'</div><div class="fci-row">'
+  return '<div class="fck"><div class="fck-t">'+FT('Comment tu te sens aujourd’hui'+(pn?', '+pn:'')+' ?','How are you feeling today'+(pn?', '+pn:'')+'?')+'</div><div class="fci-row">'
     +opts.map(o=>'<button onclick="feedCheckin(\''+o[0]+'\')"><svg class="ki" style="width:34px;height:34px;"><use href="#ki-f-'+o[0]+'"/></svg><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')
-    +'</div></div>';
+    +'</div><div class="fck-h">'+FT('Fais défiler pour passer','Scroll to skip')+'</div></div>';
 }
 function feedCheckinDismiss(card){
   feedPrefs.ckDay=feedDayKey(); feedSave();
@@ -27309,9 +27333,8 @@ function feedCheckin(val){
   try{ recordCheckinHistory(val); }catch(e){}
   if(val==='fatigue') feedTrace('Allégé : tu étais à plat','Eased off: you were tired','ck');
   else if(val==='forme') feedTrace('Un cran de plus sur le cardio : tu étais en forme','One notch up on cardio: you felt great','ck');
-  if(val==='fatigue'){ feedCap=1; toast(FT('On allège : jauge 1 aujourd’hui.','Taking it easy: gauge 1 today.')); }
-  else if(val==='forme'){ feedUp=true; toast(FT('En forme : une intensité de plus sur les cardios.','Feeling great: one step up on cardio.')); }
-  else toast(FT('Noté.','Noted.'));
+  if(val==='fatigue'){ feedCap=1; toast(FT('Séance plus douce aujourd’hui.','A gentler session today.')); }
+  else if(val==='forme'){ feedUp=true; toast(FT('Cardio un cran au-dessus aujourd’hui.','Cardio one notch up today.')); }
   try{ logCoachHistory({type:'checkin', theme:'ajustement', message: trDyn('Check-in')+' '+checkinIcon(val)}); }catch(e){}
   renderFeed();
 }
@@ -27389,8 +27412,8 @@ function feedPass(id,w){
 function feedMarkActed(id){ const c=document.querySelector('#feed .fcard[data-id="'+id+'"]'); if(c) c.dataset.acted='1'; }
 function feedKeep(id,btn){   /* utilisé par la bibliothèque */
   feedMarkActed(id); const k=feedPrefs.kept, i=k.indexOf(id);
-  if(i>=0){ k.splice(i,1); if(btn) btn.classList.remove('on'); toast(FT('Retiré de tes favoris.','Removed from favourites.')); }
-  else { k.push(id); if(btn) btn.classList.add('on'); toast(FT('Ajouté aux favoris.','Added to favourites.')); }
+  if(i>=0){ k.splice(i,1); if(btn) btn.classList.remove('on'); }
+  else { k.push(id); if(btn) btn.classList.add('on'); }
   feedSave();
 }
 /* ---------- Lancer une série de 45 s avec le moteur existant ---------- */
@@ -27601,7 +27624,7 @@ function feedOpenStory(id){
 }
 function feedCloseStory(){ const o=document.getElementById('feedStory'); if(o) o.remove(); }
 function feedBravo(id,btn){ feedPrefs.bravo=feedPrefs.bravo||{}; feedPrefs.bravo[id]=feedDayKey(); feedSave(); btn.classList.add('on'); btn.textContent=FT('Bravo envoyé','Bravo sent'); }
-function feedRemoveMyStory(){ delete feedPrefs.myStory; feedSave(); feedCloseStory(); feedRenderBubbles(); toast(FT('Bulle retirée','Bubble removed')); }
+function feedRemoveMyStory(){ delete feedPrefs.myStory; feedSave(); feedCloseStory(); feedRenderBubbles(); }
 /* ----- Proposition de partage : au bilan (quand on arrête), une fois par jour, jamais seul ----- */
 /* Carte « Ta semaine » (9 déc. 2026) : proposée au bilan, une fois par semaine calendaire, dès 3 jours faits. Remplace la carte du jour ce jour-là. */
 function feedWeekKey(){ const wd=(new Date().getDay()+6)%7; return String(feedDayStart(wd)); }
@@ -27905,7 +27928,7 @@ function feedLibAdd(id,btn){ feedDraftToggle(id); btn.outerHTML=feedLibAddBtn(id
 function feedToggleKeepEx(id,btn){ feedKeep(id,null); const on=feedPrefs.kept.includes(id); if(btn){ btn.classList.toggle('on',on); btn.innerHTML=feedMark(on); } }
 function feedToggleKeepSess(id,btn){
   const k=feedKeptSess(), i=k.indexOf(id);
-  if(i>=0){ k.splice(i,1); toast(FT('Retiré de tes favoris.','Removed from favourites.')); } else { k.push(id); toast(FT('Ajouté aux favoris.','Added to favourites.')); }
+  if(i>=0){ k.splice(i,1); } else { k.push(id); }
   feedSave(); const on=k.includes(id); if(btn){ btn.classList.toggle('on',on); btn.innerHTML=feedMark(on); }
 }
 function feedLibRender(){
@@ -28910,7 +28933,7 @@ function feedFav(id,btn){
   const k=feedPrefs.kept, i=k.indexOf(id), d=i>=0?-1:1;
   const bump=key=>{ feedPrefs.liked[key]=Math.max(0,(feedPrefs.liked[key]||0)+d); };
   bump('t:'+ex.type); (ex.zones||[]).forEach(z=>bump('z:'+z));
-  if(i>=0){ k.splice(i,1); toast(FT('Retiré de tes favoris.','Removed from favourites.')); } else { k.push(id); toast(FT('Ajouté aux favoris.','Added to favourites.')); }
+  if(i>=0){ k.splice(i,1); } else { k.push(id); }
   if(btn){ btn.classList.toggle('on',d>0); btn.setAttribute('aria-pressed',d>0); }
   feedSave();
 }
@@ -32237,6 +32260,33 @@ feedExGroupes=function(l){
   });
   return out.join('');
 };
+
+
+/* ============================================================================================
+   MESSAGES ET FENÊTRES D'AUJOURD'HUI (20 déc. 2026)
+   - toast : pastille sombre et vitrée, icône, texte 15/500, action en accent ; elle se ferme d'un geste vers le bas.
+   - fenêtres : feuille qui monte du bas (CSS), poignée ; elle se ferme en la tirant vers le bas.
+   ============================================================================================ */
+toast=function(msg){
+  let t=document.getElementById('kmToast');
+  if(!t){ t=document.createElement('div'); t.id='kmToast'; t.className='km-toast'; document.getElementById('app').appendChild(t); }
+  msg=String(msg).replace(/^✓\s*/,'');
+  t.innerHTML='<span class="km-toast-ic"><svg class="ki" style="width:12px;height:12px;"><use href="#ki-check"/></svg></span><span class="km-toast-tx">'+msg+'</span>';
+  t.style.pointerEvents='auto'; t.style.transform='';
+  t.classList.add('show');
+  clearTimeout(window._toastT); window._toastT=setTimeout(()=>{ t.classList.remove('show'); t.style.pointerEvents=''; },3000);
+};
+(function(){
+  let d=null;
+  document.addEventListener('pointerdown',e=>{
+    const t=e.target.closest&&e.target.closest('#kmToast'); if(t && !e.target.closest('button')){ d={el:t,y:e.clientY,mode:'toast'}; return; }
+    const c=e.target.closest&&e.target.closest('#kmModal .modal-card'); if(c && !e.target.closest('button,input,select,textarea') && e.clientY-c.getBoundingClientRect().top<56){ d={el:c,y:e.clientY,mode:'sheet'}; }
+  });
+  document.addEventListener('pointermove',e=>{ if(!d) return; const dy=Math.max(0,e.clientY-d.y); d.el.style.transition='none'; d.el.style.transform=d.mode==='toast' ? 'translate(-50%,'+dy+'px)' : 'translateY('+dy+'px)'; d.dy=dy; });
+  const fin=()=>{ if(!d) return; const x=d; d=null; x.el.style.transition=''; if((x.dy||0)>(x.mode==='toast'?18:70)){ if(x.mode==='toast'){ x.el.classList.remove('show'); x.el.style.pointerEvents=''; clearTimeout(window._toastT); } else closeModal(); }
+    setTimeout(()=>{ x.el.style.transform=''; },260); };
+  document.addEventListener('pointerup',fin); document.addEventListener('pointercancel',fin);
+})();
 
 /* Au démarrage, et quand on revient sur l'Accueil */
 (function(){
