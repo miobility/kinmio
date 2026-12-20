@@ -28948,7 +28948,7 @@ function feedRenderPlaylistBar(){
   const n=feedPlaylist.ids.length, i=Math.max(0,Math.min(n-1,feedActiveIdx));
   const faits=feedPlaylist.ids.filter((id,k)=>feedSegPct(id,k)>=100).length;   // rempli = fait (séries complètes), liseré = celui qu'on regarde
   bar.innerHTML='<div class="seg" role="img" aria-label="'+faits+(faits>1?FT(' exercices faits sur ',' exercises done out of '):FT(' exercice fait sur ',' exercise done out of '))+n+'">'+feedPlaylist.ids.map((id,k)=>'<i class="'+(k===i?'cur':'')+((feedPlaylist.passed||{})[k] && k!==i && feedSegPct(id,k)<100 ? ' h' : '')+'" style="--p:'+feedSegPct(id,k)+'%"></i>').join('')+'</div>'
-    +'<div class="row"><span class="pill">'+feedPlaylist.nom+' · '+(i+1)+FT(' sur ',' of ')+n+'</span><button class="pill" onclick="feedQuitAsk()">'+FT('Quitter','Leave')+'</button></div>';
+    +'<div class="row"><span class="pill">'+feedPlaylist.nom+' · '+(i+1)+FT(' sur ',' of ')+n+'</span><button class="pill" onclick="feedQuitAsk()">'+FT('Terminer','Finish')+'</button></div>';
 }
 
 /* Glisser vers un autre exercice reste libre : celui qu'on quitte sans l'avoir fini est « passé » (segment hachuré),
@@ -28971,6 +28971,8 @@ function feedPassToast(k){
 }
 function feedPassBack(k){
   const t=document.getElementById('kmToast'); if(t){ t.classList.remove('show'); t.style.pointerEvents=''; }
+  const lv=document.getElementById('feedLive'), st=document.getElementById('flStage');
+  if(lv && lv.classList.contains('active') && st && st.classList.contains('feeding') && feedPlaylist){ feedPlaylist.passed=feedPlaylist.passed||{}; delete feedPlaylist.passed[k]; feedActiveIdx=k; feedLandRender(); feedRenderPlaylistBar(); return; }
   const list=document.querySelector('#feed .feed-list'), c=list&&list.querySelector('.fcard[data-i="'+k+'"]');
   if(c) list.scrollTo({top:c.offsetTop,behavior:'smooth'});
 }
@@ -28978,10 +28980,10 @@ function feedQuitAsk(){
   const pl=feedPlaylist; if(!pl) return;
   const sets=(feedRunSession&&feedRunSession.sets)||[], nf=new Set(sets.map(x=>x.id)).size, n=pl.ids.length;
   if(!sets.length && !feedRest){ window._feedBilanPlan=null; feedEndPlaylist(true); return; }
-  showModal('<div style="font-size:19px;font-weight:800;color:var(--white);">'+FT('Quitter '+feedNom(pl.nom)+' ?','Leave '+feedNom(pl.nom)+'?')+'</div>'
-    +'<div style="font-size:14px;color:var(--gray);line-height:1.45;margin:8px 0 16px;">'+(nf ? nf+FT(nf>1?' exercices faits sur ':' exercice fait sur ',nf>1?' exercises done out of ':' exercise done out of ')+n+(nf>1 ? FT('. Ils sont gardés dans ton bilan.','. They are kept in your summary.') : FT('. Il est gardé dans ton bilan.','. It is kept in your summary.')) : FT('Aucun exercice fait pour l’instant.','No exercise done yet.'))+'</div>'
+  showModal('<div style="font-size:19px;font-weight:800;color:var(--white);">'+FT('Terminer '+feedNom(pl.nom)+' ?','Finish '+feedNom(pl.nom)+'?')+'</div>'
+    +'<div style="font-size:14px;color:var(--gray);line-height:1.45;margin:8px 0 16px;">'+(nf ? nf+FT(nf>1?' exercices faits sur ':' exercice fait sur ',nf>1?' exercises done out of ':' exercise done out of ')+n+(nf>1 ? FT('. Ton bilan les garde.','. Your summary keeps them.') : FT('. Ton bilan le garde.','. Your summary keeps it.')) : FT('Aucun exercice fait pour l’instant.','No exercise done yet.'))+'</div>'
     +'<button class="btn btn-orange" style="width:100%;" onclick="closeModal()">'+FT('Je continue la séance','I keep going')+'</button>'
-    +'<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="feedQuitDo()">'+FT('Je quitte','I leave')+'</button>');
+    +'<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="feedQuitDo()">'+FT('Je termine, je vois mon bilan','I finish and see my summary')+'</button>');
 }
 function feedQuitDo(){
   closeModal();
@@ -29880,6 +29882,7 @@ function feedLiveFinish(why){
   try{ resetFeedbackScreen(); }catch(e){ console.error(e); }   // l'ancien moteur banque la série
   feedRestOpen(f.ex, set, why);
   if(why!=='stop' && f.cheer===2) feedSay(FT('Bien joué','Well done'));
+  if(feedRest && feedRest.kind==='end') feedRestDone();   // 20 déc. : la dernière série d'une séance mène droit au bilan, sans écran intermédiaire
 }
 function feedRestOpen(ex, set, why){
   const total=feedNbSeries(ex), n=feedSetsDone(ex.id);
@@ -29951,13 +29954,24 @@ function feedRestWhere(r,to){ return feedNom(to.nom)+' · '+(feedSameSetup(r.ex,
 /* Trois issues, les mêmes partout (18 déc. 2026) : recommencer, un autre exercice, voir mon bilan. Un bouton principal, deux boutons de même taille autour. */
 function feedRestActions(r){
   const alt=(fn,t)=>'<button class="rs-alt" onclick="'+fn+'">'+t+'</button>';
-  const bilan=alt('feedRestDone()',FT('Voir mon bilan','See my summary')), autre=(r.alt ? '<button class="rs-alt rs-autre" onclick="feedLandOpen()"><b>'+FT('Un autre exercice','Another exercise')+'</b><small>'+feedRestWhere(r,r.alt)+'</small></button>' : alt('feedLandOpen()',FT('Un autre exercice','Another exercise'))), encore=alt('feedRestAgain()',FT('Je recommence','I try again'));
+  const seance=!!feedPlaylist;   // 20 déc. : en séance, trois sorties, trois mots : Je continue, Passer à…, Terminer la séance
+  const bilan=seance ? alt('feedQuitAsk()',FT('Terminer la séance','Finish the session')) : alt('feedRestDone()',FT('Voir mon bilan','See my summary'));
+  const autre=r.alt
+    ? (seance ? '<button class="rs-alt rs-autre" onclick="feedPassNow()"><b>'+FT('Passer à ','Skip to ')+feedNom(r.alt.nom)+'</b><small>'+(feedSegPct(r.ex.id,r.slot!=null?r.slot:feedSlotOf(r.ex.id))<100 ? FT('Tu pourras revenir à ','You can come back to ')+feedNom(r.ex.nom) : feedRestWhere(r,r.alt))+'</small></button>' : '<button class="rs-alt rs-autre" onclick="feedLandOpen()"><b>'+FT('Un autre exercice','Another exercise')+'</b><small>'+feedRestWhere(r,r.alt)+'</small></button>')
+    : alt('feedLandOpen()',FT('Un autre exercice','Another exercise')), encore=alt('feedRestAgain()',FT('Je recommence','I try again'));
   const bas=(...l)=>'<div class="rs-bas">'+(r.coach ? '<button class="rs-coach" onclick="feedRestLighter()">'+FT('Tu ralentis : plus léger ?','Slowing down: go lighter?')+'</button>' : '')+l.join('')+'</div>';
   const peutAutre=(!feedPlaylist||r.alt||r.kind==='end');
   if(r.kind==='end') return feedRestBtn('rs-go','feedRestDone()',FT('Voir mon bilan','See my summary'))+bas(encore,autre);
   if(r.kind==='next') return feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on'),feedRestWhere(r,r.next))+bas(encore,bilan);
   if(r.kind==='stop') return feedRestGo(r,feedRestBtn('rs-go','feedRestAgain()',FT('Je recommence','I try again')))+bas(peutAutre?autre:'',bilan);
   return feedRestGo(r,feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on')))+bas(peutAutre?autre:'',bilan);
+}
+/* « Passer à… » : l'exercice qu'on laisse est marqué passé (hachuré), avec un retour d'un geste. */
+function feedPassNow(){
+  const r=feedRest, pl=feedPlaylist; if(!r||!pl){ feedLandOpen(); return; }
+  const k=r.slot!=null ? r.slot : feedSlotOf(r.ex.id), laisse=k>=0 && feedSegPct(r.ex.id,k)<100;
+  feedLandOpen();
+  if(laisse){ pl.passed=pl.passed||{}; pl.passed[k]=true; feedRenderPlaylistBar(); feedPassToast(k); }
 }
 /* La dose de la série suivante se règle ici, au repos : une pastille sur le bouton fait défiler 20 / 30 / 40 rép. (30 / 45 / 60 s). */
 function feedRestGo(r,btn){
