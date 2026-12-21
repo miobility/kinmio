@@ -2714,6 +2714,34 @@ button.pv-hsem{cursor:pointer}
 #app #famSheet .fp{padding-left:12px;padding-right:12px}
 #app #famSheet .fpc{padding-left:10px;padding-right:10px}
 #ob_vision p[style*="font-size:20px;font-weight:800;color:var(--brand-fixed)"]{font-size:17px!important;font-weight:700!important;white-space:nowrap}
+
+/* 21 déc. : aperçu d'un exercice à venir en séance : on voit, on ne lance pas */
+#feed .fcard.peek .fgo{display:none}
+#feed .fcard.peek .fpeek{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:4;padding:9px 18px;border-radius:22px;background:rgba(10,12,14,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);color:#EDEFF2;font-size:15px;font-weight:700;pointer-events:none;white-space:nowrap}
+
+/* 21 déc. : tout ce qui se pose sur l'écran est au centre — check-in, messages, langue, voix */
+#app #feed .fck{top:50%;bottom:auto;left:20px;right:20px;max-width:420px;margin:0 auto;transform:translateY(-50%);border-radius:24px;padding:20px 14px 14px}
+#app #feed .fcard.ck::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:4;pointer-events:none}
+#app .km-toast,#app .km-toast.fco-haut{top:50%;bottom:auto;transform:translate(-50%,calc(-50% + 10px))}
+#app .km-toast.show{transform:translate(-50%,-50%)}
+#app #langPopup,#app #voicePopup{align-items:center!important;padding:24px 20px;box-sizing:border-box}
+#app #langPopup>div,#app #voicePopup>div{max-width:420px;margin:0 auto;border-radius:24px!important;border:1px solid var(--border)!important;padding:22px 20px 18px!important;max-height:100%;overflow-y:auto}
+
+/* 21 déc. : fenêtre « Compléter ma séance » */
+#kmModal .cc-t{font-size:17px;font-weight:700;color:var(--white);text-align:center;margin:0 0 14px}
+#kmModal .cc-l{font-size:13px;font-weight:600;color:var(--gray2,#9a9ca6);margin:0 0 6px}
+#kmModal .cc-p{margin-top:16px}
+#kmModal .cc-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#kmModal .cc-chip{position:relative;min-height:36px;padding:7px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg3,#1b1e22);color:var(--white);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+#kmModal .cc-chip::after{content:"";position:absolute;inset:-4px}
+#kmModal .cc-chip.on{background:var(--brand-fixed);border-color:var(--brand-fixed);color:#06231A;font-weight:700}
+#kmModal .cc-go{width:100%;margin-top:10px}
+#feedCompose .fco-two button:not(.c){flex:1}
+
+/* 21 déc. : ce qu'on lit se déplie sur place */
+.pv-inl{margin:8px 0 14px;padding:14px 16px 12px;background:rgb(20,23,26);border:1px solid var(--border);border-radius:20px;color:var(--white)}
+.pv-inl .bln-plus{margin-top:6px}
+#defis .pv-open,#progBilans .pv-open{border-color:rgba(255,255,255,.3)}
 </style>
 
 </head>
@@ -27288,6 +27316,7 @@ function feedStats(){
 }
 
 /* ---------- Choix des exercices ---------- */
+const feedDownOn=()=>feedPrefs.ckVal==='fatigue' && feedPrefs.ckDay===feedDayKey();   // le check-in « À plat » du jour : un cran en dessous, conservé
 let feedCap=null, feedUp=false;   // plafond de jauge du jour (check-in fatigué / signal confirmé) ou cran en plus (en forme)
 let feedQueue=[], feedLastEx=null, feedActiveIdx=0, feedEnter=0, feedObserver=null;
 function feedAllEx(){ return [...EXERCICES,...userExercices]; }
@@ -27401,7 +27430,7 @@ function feedReasons(ex){
 function feedCheckinDue(){ return !feedPlaylist && !feedRest && !checkInDone && feedPrefs.ckDay!==feedDayKey(); }
 /* Trois réponses, une par effet réel, écrit dessous. Le prénom est dans la question. */
 function feedCheckinHtml(){
-  const opts=[['fatigue',FT('À plat','Tired'),FT('séance plus douce','a gentler session')],['neutre',FT('Ça va','Fine'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('cardio un cran au-dessus','cardio one notch up')]];
+  const opts=[['fatigue',FT('À plat','Tired'),FT('un cran en dessous','one notch lower')],['neutre',FT('Ça va','Fine'),FT('comme prévu','as planned')],['forme',FT('En forme','Great'),FT('monte d’un cran si tu veux','go up a notch if you like')]];
   const pn=(userProfileData.prenom||'').trim().replace(/</g,'&lt;');
   return '<div class="fck"><div class="fck-t">'+FT('Comment tu te sens aujourd’hui'+(pn?', '+pn:'')+' ?','How are you feeling today'+(pn?', '+pn:'')+'?')+'</div><div class="fci-row">'
     +opts.map(o=>'<button onclick="feedCheckin(\''+o[0]+'\')"><svg class="ki" style="width:34px;height:34px;"><use href="#ki-f-'+o[0]+'"/></svg><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')
@@ -27427,12 +27456,12 @@ function feedHeadSlides(){
 }
 function feedHeadCount(){ const l=document.querySelector('#feed .feed-list'); return l? l.querySelectorAll('.fhead').length : 0; }
 function feedCheckin(val){
-  todayCheckin=val; checkInDone=true; feedPrefs.ckDay=feedDayKey(); feedSave();
+  todayCheckin=val; checkInDone=true; feedPrefs.ckDay=feedDayKey(); feedPrefs.ckVal=val; feedSave();
   try{ recordCheckinHistory(val); }catch(e){}
-  if(val==='fatigue') feedTrace('Allégé : tu étais à plat','Eased off: you were tired','ck');
-  else if(val==='forme') feedTrace('Un cran de plus sur le cardio : tu étais en forme','One notch up on cardio: you felt great','ck');
-  if(val==='fatigue'){ feedCap=1; toast(FT('Séance plus douce aujourd’hui.','A gentler session today.')); }
-  else if(val==='forme'){ feedUp=true; toast(FT('Cardio un cran au-dessus aujourd’hui.','Cardio one notch up today.')); }
+  if(val==='fatigue') feedTrace('Un cran en dessous : tu étais à plat','One notch lower: you were tired','ck');
+  /* 21 déc. : « À plat » baisse d'un cran, pour la journée, et ça tient après un rechargement. « En forme » ne change rien tout seul : le cran ne monte que par choix (ou après une note d'effort). */
+  if(val==='fatigue') toast(FT('Un cran en dessous aujourd’hui.','One notch lower today.'));
+  else if(val==='forme') toast(FT('Bonne séance.','Have a good session.'));
   try{ logCoachHistory({type:'checkin', theme:'ajustement', message: trDyn('Check-in')+' '+checkinIcon(val)}); }catch(e){}
   renderFeed();
 }
@@ -27475,7 +27504,7 @@ function feedObserve(){
         // Défiler passe le check-in (sans compter comme un désintérêt pour l'exercice caché dessous).
         if(c.classList.contains('ck') && Math.abs(list.scrollTop-c.offsetTop)>list.clientHeight*.4){ feedCheckinDismiss(c); c.dataset.acted='1'; }
         // Swipe appris : on est parti en moins de 4 s sans lancer, ni aimer, ni garder → un signe de désintérêt léger.
-        if(!c.dataset.acted && Date.now()-parseInt(c.dataset.t||'0')<4000){ feedPass(id,1); }
+        if(!c.dataset.acted && !feedPlaylist && Date.now()-parseInt(c.dataset.t||'0')<4000){ feedPass(id,1); }
         if(v){ try{ v.pause(); }catch(e){} }
       }
       if(en.isIntersecting && en.intersectionRatio>=.6){ c.dataset.live='1'; c.dataset.t=String(Date.now()); }
@@ -28670,11 +28699,13 @@ function feedLevelBase(ex){
   if(feedLadder(ex)){   // bande + cran : on avance d'un cran à la fois sur les bandes qu'on a
     let n=feedLvSnap(ex, mine!=null ? mine : ((feedPrefs.auto||{})[ex.id] || feedStart(ex)));
     if(feedCap!=null) n=Math.min(n,feedLvFromN(ex,feedCap)); else if(feedUp && mine==null) n=feedLvMove(ex,n,1);
+    if(feedDownOn()) n=feedLvMove(ex,n,-1);
     if(typeof feedLight!=='undefined' && feedLight>0) n=feedLvMove(ex,n,-feedLight);
     return n;
   }
   let n = mine || (feedPrefs.auto||{})[ex.id] || p.jauge || p.resistance || 3;
   if(feedCap!=null) n=Math.min(n,feedCap); else if(feedUp && !mine) n=n+1;
+  if(feedDownOn()) n-=1;
   if(typeof feedLight!=='undefined' && feedLight>0) n-=feedLight;
   return Math.max(1,Math.min(5,n));
 }
@@ -29080,31 +29111,9 @@ function feedRenderPlaylistBar(){
     +'<div class="row"><span class="pill">'+feedPlaylist.nom+' · '+(i+1)+FT(' sur ',' of ')+n+'</span><button class="pill" onclick="feedQuitAsk()">'+FT('Terminer','Finish')+'</button></div>';
 }
 
-/* Glisser vers un autre exercice reste libre : celui qu'on quitte sans l'avoir fini est « passé » (segment hachuré),
-   avec un retour d'un geste. Y revenir, en glissant ou avec « Revenir », le reprend. Seul « Quitter » ferme la séance. (20 déc. 2026) */
-function feedPlaylistMoved(prev,cur){
-  const pl=feedPlaylist; if(!pl) return; pl.passed=pl.passed||{};
-  delete pl.passed[cur];
-  if(prev>=cur) return;   // seul un glissement vers l'avant « passe » les exercices laissés derrière
-  let last=-1;
-  for(let k=prev;k<cur;k++){ const id=pl.ids[k]; if(id && feedSegPct(id,k)<100){ pl.passed[k]=true; last=k; } }
-  const f=document.getElementById('feed'); if(last>=0 && f && f.classList.contains('active')) feedPassToast(last);
-}
-function feedPassToast(k){
-  const ex=feedExById(feedPlaylist.ids[k]); if(!ex) return;
-  toast(FT('Passé : ','Skipped: ')+feedNom(ex.nom));
-  const t=document.getElementById('kmToast'); if(!t) return;
-  t.style.pointerEvents='auto';
-  t.insertAdjacentHTML('beforeend','<button class="fco-voir" onclick="feedPassBack('+k+')">'+FT('Revenir','Back')+'</button>');
-  clearTimeout(window._toastT); window._toastT=setTimeout(()=>{ t.classList.remove('show'); t.style.pointerEvents=''; },4000);
-}
-function feedPassBack(k){
-  const t=document.getElementById('kmToast'); if(t){ t.classList.remove('show'); t.style.pointerEvents=''; }
-  const lv=document.getElementById('feedLive'), st=document.getElementById('flStage');
-  if(lv && lv.classList.contains('active') && st && st.classList.contains('feeding') && feedPlaylist){ feedPlaylist.passed=feedPlaylist.passed||{}; delete feedPlaylist.passed[k]; feedActiveIdx=k; feedLandRender(); feedRenderPlaylistBar(); return; }
-  const list=document.querySelector('#feed .feed-list'), c=list&&list.querySelector('.fcard[data-i="'+k+'"]');
-  if(c) list.scrollTo({top:c.offsetTop,behavior:'smooth'});
-}
+/* En séance, glisser vers l'avant montre l'exercice suivant en aperçu, puis le fil revient à l'exercice en cours : on ne saute pas, on ne revient pas en arrière.
+   Seul « Terminer » ferme la séance (21 déc. 2026). */
+function feedPlaylistMoved(prev,cur){ try{ feedPeekMark(); }catch(e){} }
 function feedQuitAsk(){
   const pl=feedPlaylist; if(!pl) return;
   const sets=(feedRunSession&&feedRunSession.sets)||[], nf=new Set(sets.map(x=>x.id)).size, n=pl.ids.length;
@@ -29142,7 +29151,7 @@ function feedSkinNav(){
 /* Toucher la vidéo fait comme le bouton rond. Pas sur le bandeau du haut, ni pendant « Comment tu te sens ? ». */
 document.addEventListener('click',e=>{
   const t=e.target; if(!t.closest || !t.closest('#feed .feed-list') || t.closest('button,a,input,.frail,.fck,.frest-strip')) return;
-  const c=t.closest('.fcard[data-id]'); if(!c || c.classList.contains('ck')) return;
+  const c=t.closest('.fcard[data-id]'); if(!c || c.classList.contains('ck') || c.classList.contains('peek')) return;
   const scr=document.getElementById('feed');
   if(scr.classList.contains('zzopen')){ scr.classList.remove('zzopen'); return; }
   const haut=scr.querySelector('.ftop'); if(haut && e.clientY<haut.getBoundingClientRect().bottom) return;
@@ -29245,7 +29254,7 @@ function feedComposeRender(){
       +'</div>'; }).join('')
       +'<button class="fco-add" onclick="feedCoChoisir()">+ '+FT('Ajouter un exercice','Add an exercise')+'</button>'
       +'<div class="fco-two">'
-      +'<button class="c" onclick="'+(c.filled?'feedCoFill()':'feedCoComplete()')+'">'+FEED_ICO.spark.replace('width="14" height="14"','width="17" height="17"')+(c.filled?FT('Autre proposition','Another one'):FT('Compléter pour moi','Complete it'))+'</button></div>'
+      +(c.filled ? '<button onclick="feedCoFill()">'+FT('Autre proposition','Another one')+'</button>' : '')+'<button class="c" onclick="feedCoCompleter()">'+FEED_ICO.spark.replace('width="14" height="14"','width="17" height="17"')+(c.filled?FT('Compléter encore','Add more'):FT('Compléter','Complete'))+'</button></div>'
       +(feedPrefs.coGeste?'':'<div class="fco-hint">'+FT('Glisse pour retirer, maintiens ≡ pour déplacer','Swipe to remove, hold ≡ to move')+'</div>');
     feedCoGestes();
     foot.innerHTML='<button class="fco-go" onclick="feedCoStart()">'+FT('Lancer la séance','Start the session')+'</button><button class="fco-save" onclick="feedCoSave()">'+(c.src ? FT('Enregistrer','Save') : FT('Enregistrer pour plus tard','Save for later'))+'</button>';
@@ -29318,10 +29327,14 @@ function feedCoSeries(i,d){ const it=feedCo.items[i]; it.s=Math.max(1,Math.min(6
 function feedCoRemove(i){ feedCo.items.splice(i,1); feedCo.open=null; feedComposeRender(); }
 /* Ce qu'il manque aujourd'hui pour la durée choisie (5 à 15 min) ; 5 après une pause ; 10 de plus si c'est fait. Les
    favoris d'abord, cardio et renfo mêlés, le moins de changements de set-up possible. */
-function feedCoFill(){
-  const o=feedObjectif(), target=o.held ? 10 : o.reprise ? FEED_MIN_JOUR : Math.max(FEED_MIN_JOUR,Math.min(15,o.left));
-  const mine=feedCo.items.filter(i=>!i.a), items=mine.slice();
-  const pool=getExercicesCompatibles().filter(e=>!feedMob(e) && feedMatOk(e,feedMat()) && !mine.some(i=>i.id===e.id)); let prev=mine.length?feedExById(mine[mine.length-1].id):null, guard=0;
+function feedCoFill(opt){
+  /* 21 déc. : « Compléter » ouvre une fenêtre ; opt = { add: minutes à ajouter, nat: familles, int: 'leger'|'intense'|'', mat: '' | 'barre' | 'rien' }.
+     Sans option (séance vide, « Autre proposition » d'avant), on vise ce qu'il manque aujourd'hui, 5 à 15 min. */
+  if(opt===undefined) opt=feedCo.fillOpt||null; feedCo.fillOpt=opt||null;
+  const o=feedObjectif(), mine=feedCo.items.filter(i=>!i.a), items=mine.slice();
+  const target=opt && opt.add ? feedCoMin(mine)+opt.add : (o.held ? 10 : o.reprise ? FEED_MIN_JOUR : Math.max(FEED_MIN_JOUR,Math.min(15,o.left)));
+  const fx=opt ? Object.assign(feedFiltreVierge(),{mat:opt.mat!=null?opt.mat:feedMat(), nat:opt.nat||[], int:opt.int||''}) : null;
+  const pool=getExercicesCompatibles().filter(e=>(fx ? (feedExOk(e,fx) && (opt.int==='leger' || (opt.nat||[]).includes('Mobilité') || !feedMob(e))) : (!feedMob(e) && feedMatOk(e,feedMat()))) && !mine.some(i=>i.id===e.id)); let prev=mine.length?feedExById(mine[mine.length-1].id):null, guard=0;
   while(pool.length && feedCoMin(items)<target && guard++<12){
     const dose=onbDose(), want=dose[items.length%dose.length];
     let cand=pool.filter(onbNiveauOk); if(!cand.length) cand=pool;
@@ -29335,10 +29348,49 @@ function feedCoFill(){
     items.push({id:ex.id, s, a:1}); prev=ex;
   }
   feedCo.items=items; feedCo.filled=items.length>mine.length; feedComposeRender();
-  if(!feedCo.filled) toast(FT('Ta séance remplit déjà ton temps.','Your session already fills your time.'));
+  if(!feedCo.filled) toast(opt ? FT('Rien à ajouter avec ces critères.','Nothing to add with these criteria.') : FT('Ta séance couvre déjà ce qu’il te manque aujourd’hui.','Your session already covers what you need today.'));
 }
 /* Sur « Ma séance » : tout ce qui est à l'écran est gardé, on ajoute seulement ce qui manque. */
-function feedCoComplete(){ feedCo.items.forEach(i=>{ delete i.a; }); feedCoFill(); }
+function feedCoComplete(opt){ feedCo.items.forEach(i=>{ delete i.a; }); feedCoFill(opt||null); }
+/* La fenêtre « Compléter ma séance » : combien ajouter, selon quoi. Tout est prérempli d'après le profil ; on peut y toucher sans le modifier. */
+let feedCoCpl=null;
+function feedCoCompleter(){
+  const c=feedCo; if(!c) return;
+  const ob=feedObjectif(), need=Math.max(0,Math.round((ob.left||0)-feedCoMin(c.items))), prio=famPrio();
+  feedCoCpl={ add: need>0 ? 'need' : 5, need, nat:FAMS.filter(f=>famPoids(prio[f.k])>0).map(f=>f.k), int:'', mat:feedMat() };
+  const chip=(k,v,t)=>'<button class="cc-chip" data-cc="'+k+'" data-v="'+v+'" onclick="feedCoCplSet(\''+k+'\',\''+v+'\')">'+t+'</button>';
+  const fam=FEED_FILTRES.find(d=>d.k==='nat').o, mat=FEED_FILTRES.find(d=>d.k==='mat').o;
+  const lab=o=>o[3] ? FT(o[3][0],o[3][1]) : FT(o[1],o[2]);
+  showModal('<div class="cc"><div class="cc-t">'+FT('Compléter ma séance','Complete my session')+'</div>'
+    +'<div class="cc-l">'+FT('Ajouter environ','Add about')+'</div><div class="cc-row">'
+    +(need>0 ? chip('add','need',FT('Ce qu’il manque · '+need+' min','What’s missing · '+need+' min')) : '')+[5,10,15].map(n=>chip('add',n,n+' min')).join('')+'</div>'
+    +'<div class="cc-l cc-p">'+FT('Selon ton profil','Based on your profile')+'</div>'
+    +'<div class="cc-row">'+fam.map(o=>chip('nat',o[0],FT(o[0],o[2]))).join('')+'</div>'
+    +'<div class="cc-row">'+chip('int','leger',FT('Léger','Light'))+chip('int','intense',FT('Intense','Intense'))+'</div>'
+    +'<div class="cc-row">'+mat.map(o=>chip('mat',o[0]===''?'_':o[0],lab(o))).join('')+'</div>'
+    +'<button class="btn btn-orange cc-go" onclick="feedCoCplGo()">'+FT('Ajouter','Add')+'</button></div>');
+  feedCoCplPaint();
+}
+function feedCoCplPaint(){
+  const s=feedCoCpl; if(!s) return;
+  document.querySelectorAll('#kmModal .cc-chip').forEach(b=>{
+    const k=b.dataset.cc, v=b.dataset.v;
+    const on= k==='add' ? String(s.add)===v : k==='nat' ? s.nat.includes(v) : k==='int' ? s.int===v : (s.mat===''?'_':s.mat)===v;
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
+  });
+}
+function feedCoCplSet(k,v){
+  const s=feedCoCpl; if(!s) return;
+  if(k==='add') s.add=v==='need'?'need':+v;
+  else if(k==='nat') s.nat = s.nat.includes(v) ? s.nat.filter(x=>x!==v) : s.nat.concat(v);
+  else if(k==='int') s.int = s.int===v ? '' : v;
+  else s.mat = v==='_' ? '' : v;
+  feedCoCplPaint();
+}
+function feedCoCplGo(){
+  const s=feedCoCpl; if(!s) return; closeModal();
+  feedCoComplete({ add: s.add==='need' ? s.need : s.add, nat:s.nat, int:s.int, mat:s.mat });
+}
 /* Le muscle principal d'un exercice, les noms voisins confondus. */
 const FEED_MUSCLE_VOISIN={'Grands dorsaux':'Dos','Deltoïdes':'Épaules','Obliques':'Abdos','Quadriceps':'Jambes'};
 function feedCoMuscle(e){ const z=(e&&e.zones||[])[0]||''; return FEED_MUSCLE_VOISIN[z]||z; }
@@ -29455,7 +29507,7 @@ function feedSetupLignes(ex){
   if(ex.equipement==='Barre avec élastique'){
     const ac=ex.accroche||'';
     l.push({t:FT('Bande','Band'), s: /Sans accroche$/.test(ac)||!ac ? FT('Rien à fixer','Nothing to attach') : ac});
-    l.push({t:feedCranTxt(ex,feedLevel(ex),1), s:feedCap!=null ? FT('Allégé aujourd’hui','Eased today') : FT('Réglé pour toi','Set for you'), cran:true, act:feedBandesDe(ex).length>1});
+    l.push({t:feedCranTxt(ex,feedLevel(ex),1), s:(feedCap!=null||feedDownOn()) ? FT('Allégé aujourd’hui','Eased today') : FT('Réglé pour toi','Set for you'), cran:true, act:feedBandesDe(ex).length>1});
   }
   if(feedIntenKind(ex)){ const g=feedIntenKind(ex)==='game'; l.push({t:(g?FT('Difficulté ','Difficulty '):FT('Intensité ','Intensity '))+feedInten(ex), s:(feedPrefs.inten||{})[ex.id]!=null ? FT('Ton réglage','Your setting') : FT('Réglée pour toi','Set for you')}); }
   l.push(ex.equipement!=='Aucun'
@@ -30086,22 +30138,17 @@ function feedRestActions(r){
   const seance=!!feedPlaylist;   // 20 déc. : en séance, trois sorties, trois mots : Je continue, Passer à…, Terminer la séance
   const bilan=seance ? alt('feedQuitAsk()',FT('Terminer la séance','Finish the session')) : alt('feedRestDone()',FT('Voir mon bilan','See my summary'));
   const autre=r.alt
-    ? (seance ? '<button class="rs-alt rs-autre" onclick="feedPassNow()"><b>'+FT('Passer à ','Skip to ')+feedNom(r.alt.nom)+'</b><small>'+(feedSegPct(r.ex.id,r.slot!=null?r.slot:feedSlotOf(r.ex.id))<100 ? FT('Tu pourras revenir à ','You can come back to ')+feedNom(r.ex.nom) : feedRestWhere(r,r.alt))+'</small></button>' : '<button class="rs-alt rs-autre" onclick="feedLandOpen()"><b>'+FT('Un autre exercice','Another exercise')+'</b><small>'+feedRestWhere(r,r.alt)+'</small></button>')
+    ? (seance ? (r.kind==='stop' ? '<button class="rs-alt rs-autre" onclick="feedPassNow()"><b>'+FT('Je continue','I carry on')+'</b><small>'+FT('Suivant : ','Next: ')+feedRestWhere(r,r.alt)+'</small></button>' : '') : '<button class="rs-alt rs-autre" onclick="feedLandOpen()"><b>'+FT('Un autre exercice','Another exercise')+'</b><small>'+feedRestWhere(r,r.alt)+'</small></button>')
     : alt('feedLandOpen()',FT('Un autre exercice','Another exercise')), encore=alt('feedRestAgain()',FT('Je recommence','I try again'));
   const bas=(...l)=>'<div class="rs-bas">'+(r.coach ? '<button class="rs-coach" onclick="feedRestLighter()">'+FT('Tu ralentis : plus léger ?','Slowing down: go lighter?')+'</button>' : '')+l.join('')+'</div>';
-  const peutAutre=(!feedPlaylist||r.alt||r.kind==='end');
+  const peutAutre=feedPlaylist ? (r.kind==='stop' && !!r.alt) : true;   // 21 déc. : dans une séance, on ne saute pas un exercice : on continue ou on termine
   if(r.kind==='end') return feedRestBtn('rs-go','feedRestDone()',FT('Voir mon bilan','See my summary'))+bas(encore,autre);
   if(r.kind==='next') return feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on'),feedRestWhere(r,r.next))+bas(encore,bilan);
   if(r.kind==='stop') return feedRestGo(r,feedRestBtn('rs-go','feedRestAgain()',FT('Je recommence','I try again')))+bas(peutAutre?autre:'',bilan);
   return feedRestGo(r,feedRestBtn('rs-go','feedRestStart(true)',FT('Je continue','I carry on')))+bas(peutAutre?autre:'',bilan);
 }
-/* « Passer à… » : l'exercice qu'on laisse est marqué passé (hachuré), avec un retour d'un geste. */
-function feedPassNow(){
-  const r=feedRest, pl=feedPlaylist; if(!r||!pl){ feedLandOpen(); return; }
-  const k=r.slot!=null ? r.slot : feedSlotOf(r.ex.id), laisse=k>=0 && feedSegPct(r.ex.id,k)<100;
-  feedLandOpen();
-  if(laisse){ pl.passed=pl.passed||{}; pl.passed[k]=true; feedRenderPlaylistBar(); feedPassToast(k); }
-}
+/* Après un exercice arrêté en séance : on passe au suivant, l'exercice arrêté reste tel qu'il a été fait (21 déc. : plus de « Passé », plus de retour). */
+function feedPassNow(){ feedLandOpen(); }
 /* La dose de la série suivante se règle ici, au repos : une pastille sur le bouton fait défiler 20 / 30 / 40 rép. (30 / 45 / 60 s). */
 function feedRestGo(r,btn){
   return '<div class="rs-gow">'+btn+'<button class="rs-dose" onclick="feedRestDose()" aria-label="'+FT('Changer la durée ou les répétitions de la série suivante','Change the length of the next set')+'">'+feedDose(r.ex)+FEED_DOSE_ICO+'</button></div>';
@@ -30538,7 +30585,7 @@ function onbNiveauOk(ex){ const n=onbNiveaux(); return !n || n.includes(ex.nivea
 /* Après chacune des deux premières séries d'un exercice : un cran de plus ou de moins.
    Le cran choisi à la main prime toujours. */
 function onbTune(ex,set,eff){
-  if(feedMob(ex) || (set&&set.libre) || !feedSolo() || (feedPrefs.level||{})[ex.id]!=null || feedCap!=null) return;
+  if(feedMob(ex) || (set&&set.libre) || !feedSolo() || (feedPrefs.level||{})[ex.id]!=null || feedCap!=null || feedDownOn()) return;
   const T=feedPrefs.tuned=feedPrefs.tuned||{}; if((T[ex.id]||0)>=2) return;
   const timed=feedFmt(ex)==='s', part=set.wall>0 ? set.effort/set.wall : 1;
   let d=0;
@@ -34198,6 +34245,90 @@ function feedNoOrphans(){
     L.forEach(n=>{ const v=n.nodeValue.replace(/ ([:;?!»%])/g,'\u00A0$1').replace(/« /g,'«\u00A0').replace(/(\d) (min|kcal|bpm|kg|pts|ans|h|s|%)(?![\wÀ-ÿ])/g,'$1\u00A0$2'); if(v!==n.nodeValue) n.nodeValue=v; });
   });
 }
+
+/* ============================================================================================
+   21 déc. 2026 : EN SÉANCE, ON NE SAUTE PAS ET ON NE REVIENT PAS
+   Glisser vers l'avant montre l'exercice suivant en aperçu (« Ensuite »), puis le fil revient à l'exercice en cours.
+   ============================================================================================ */
+function feedPlCur(){ return feedPlaylist ? (feedPlaylist.cur!=null ? feedPlaylist.cur : 0) : -1; }
+function feedPeekMark(){
+  const list=document.querySelector('#feed .feed-list'); if(!list) return;
+  const cur=feedPlCur();
+  list.querySelectorAll('.fcard[data-i]').forEach(c=>{
+    const i=+c.dataset.i, peek=!!feedPlaylist && i!==cur;
+    c.classList.toggle('peek',peek);
+    let l=c.querySelector('.fpeek');
+    if(!peek){ if(l) l.remove(); return; }
+    const txt= i>cur ? FT('Ensuite','Up next') : FT('Déjà fait','Already done');
+    if(!l){ l=document.createElement('div'); l.className='fpeek'; l.setAttribute('data-notranslate',''); c.appendChild(l); }
+    if(l.textContent!==txt) l.textContent=txt;
+  });
+}
+(function(){
+  const suit=(nom)=>{ const f=window[nom]; if(typeof f!=='function') return; window[nom]=function(){ const r=f.apply(this,arguments); if(feedPlaylist) feedPlaylist.cur=feedActiveIdx; try{ feedPeekMark(); }catch(e){} return r; }; };
+  suit('feedLandOpen'); suit('feedRestStart');
+  const rb=window.feedRenderPlaylistBar; window.feedRenderPlaylistBar=function(){ const r=rb.apply(this,arguments); try{ feedPeekMark(); }catch(e){} return r; };
+  let t; document.addEventListener('scroll',e=>{
+    const l=e.target; if(!feedPlaylist || !l || !l.classList || !l.classList.contains('feed-list')) return;
+    clearTimeout(t); t=setTimeout(()=>{
+      const f=document.getElementById('feed'); if(!feedPlaylist || !f || !f.classList.contains('active')) return;
+      const c=l.querySelector('.fcard[data-i="'+feedPlCur()+'"]');
+      if(c && Math.abs(l.scrollTop-c.offsetTop)>8) l.scrollTo({top:c.offsetTop,behavior:'smooth'});
+    },420);
+  },true);
+})();
+
+/* ============================================================================================
+   21 déc. 2026 : CE QU'ON LIT SE DÉPLIE SUR PLACE (Records, Historique, Défis)
+   Une seule ligne ouverte à la fois ; la page entière reste derrière « Tout le détail » / « Le bilan complet ».
+   ============================================================================================ */
+let feedInl=null;
+function feedInlClose(){ if(feedInl){ const {t,el}=feedInl; if(el && el.isConnected) el.remove(); if(t && t.classList){ t.classList.remove('pv-open'); t.setAttribute('aria-expanded','false'); } feedInl=null; } }
+function feedInlOpen(key){ if(feedInl && !(feedInl.el && feedInl.el.isConnected)) feedInl=null; if(feedInl && feedInl.key===key){ feedInlClose(); return true; } return false; }
+function feedInlShow(trigger,key,html){
+  feedInlClose();
+  const el=document.createElement('div'); el.className='pv-inl'; el.innerHTML=html;
+  trigger.after(el); trigger.classList.add('pv-open'); trigger.setAttribute('aria-expanded','true');
+  feedInl={key,t:trigger,el};
+  setTimeout(()=>{ try{ el.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} },40);
+}
+const feedInlArg=b=>{ const m=(b.getAttribute('onclick')||'').match(/\(\s*'?([^')]+)'?\s*\)/); return m ? m[1] : null; };
+function feedInlRecord(b){
+  const id=feedInlArg(b), key='rec:'+id; if(!id || feedInlOpen(key)) return;
+  feedPxId=id; feedPxWeeks=12; feedProgExoRender();
+  const src=document.getElementById('fpeBody');
+  const part=['.bl-sub','svg','.bl-hist'].map(s=>src.querySelector(s)).filter(Boolean).map(n=>{ if(n.classList.contains('bl-hist')){ n=n.cloneNode(true); [...n.children].slice(3).forEach(x=>x.remove()); } return n.outerHTML; }).join('');
+  feedInlShow(b,key,part+'<button class="bln-plus pv-plus" onclick="feedProgExoOpen(\''+id+'\')">'+FT('Tout le détail','Full detail')+' ›</button>');
+}
+function feedInlHist(b){
+  const j=feedInlArg(b), key='hist:'+j; if(j==null || feedInlOpen(key)) return;
+  const S=(feedPrefs.archive||{})[j]; let rows=[];
+  if(S && S.length){ const by={}; S.forEach(s=>{ (by[s.id]=by[s.id]||[]).push(s); });
+    rows=Object.keys(by).filter(id=>feedExById(id)).map(id=>{ let p=null; try{ const L=by[id].filter(s=>!s.mob && !s.libre); p=L.length ? feedScorePct(L) : null; }catch(e){} return [id,p]; }); }
+  else { const d=feedBilanJours().find(x=>String(x.j)===String(j)); if(d) rows=d.ids.map(id=>{ const s=feedSerieDuJour(id,d.j); return [id,s ? s.x.pct : null]; }); }
+  feedInlShow(b,key,'<div class="bl-list">'+rows.map(([id,p])=>'<button class="bln-ex" onclick="feedProgExoOpen(\''+id+'\')"><span>'+feedNom(feedExById(id).nom)+'</span><b>'+(p!=null ? Math.round(p)+' %' : '')+'</b><i aria-hidden="true">›</i></button>').join('')+'</div>'
+    +'<button class="bln-plus pv-plus" onclick="feedHistOpen('+j+')">'+FT('Le bilan complet','Full summary')+' ›</button>');
+}
+function feedInlDefi(b,kind){
+  const id=feedInlArg(b), key=kind+':'+id; if(!id || feedInlOpen(key)) return;
+  const real=window.go; window.go=function(){};
+  try{ kind==='dd' ? openDefiDetail(id) : openDefiPartage(id); } finally{ window.go=real; }
+  setTimeout(()=>{
+    const sc=document.querySelector(kind==='dd' ? '#defi_detail .scroll' : '#defi_partage_detail .scroll'); if(!sc) return;
+    const cl=sc.cloneNode(true); cl.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+    [...cl.children].forEach(n=>{ if(!n.innerHTML.trim()) n.remove(); });
+    feedInlShow(b,key,cl.innerHTML);
+  },90);
+}
+document.addEventListener('click',e=>{
+  const t=e.target; if(!t.closest || t.closest('.pv-inl')) return;
+  const stop=()=>{ e.stopImmediatePropagation(); e.preventDefault(); };
+  let b;
+  if((b=t.closest('#progBilans [onclick*="feedProgExoOpen("]')) && feedProgSub==='rec'){ stop(); feedInlRecord(b); }
+  else if((b=t.closest('#progBilans [onclick*="feedHistOpen("]'))){ stop(); feedInlHist(b); }
+  else if((b=t.closest('#defis [onclick*="openDefiDetail("]'))){ stop(); feedInlDefi(b,'dd'); }
+  else if((b=t.closest('#defis [onclick*="openDefiPartage("]'))){ stop(); feedInlDefi(b,'dp'); }
+},true);
 </script>
 
 <script id="feedDemoSeed">
